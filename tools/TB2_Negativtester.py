@@ -34,6 +34,7 @@ from tb2 import ignore as tb2_ignore
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
 from tb2.glyphs import PROFILES, find_all, has_glyph_80_marker_80_pattern, has_glyph_80_marker_81_pattern, has_glyph_587_variable_pattern, has_glyph_80_marker_82_pattern, has_glyph_98_variable_pattern, has_glyph_106_variable_pattern
 from tb2.counter import counter_lines, SPACE_CODE
+from tb2.file_preview import FilePreview
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 import tkinter as tk
@@ -255,6 +256,7 @@ class App(tk.Tk):
         center_window(self, 900, 560)
         self.minsize(800, 480)
         self.events: queue.Queue = queue.Queue()
+        self.preview = None
         self.scanning = False
         self.exporting = False
         self.cancel_scan_event = threading.Event()
@@ -315,6 +317,8 @@ class App(tk.Tk):
         # Erst nach einer Prüfung mit Zugriffsproblemen sichtbar.
         self.open_button = self._localized(ttk.Button, actions, text=lambda: tr("Datei öffnen"), command=self.open_selected, state="disabled")
         self.open_button.pack(side="left", padx=(8, 0))
+        self.preview_button = self._localized(ttk.Button, actions, text=lambda: tr("Prüfen"), command=self.show_preview, state="disabled")
+        self.preview_button.pack(side="left", padx=(8, 0))
         self.ignore_button = self._localized(ttk.Button, actions, text=lambda: tr("Ignorieren"), command=self.toggle_ignore, state="disabled")
         self.ignore_button.pack(side="left", padx=(8, 0))
         self.copy_button = self._localized(ttk.Button, actions, text=lambda: tr("Pfade kopieren"), command=self.copy_paths, state="disabled")
@@ -537,6 +541,9 @@ class App(tk.Tk):
         self.copy_row_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
         self.open_button.configure(state="disabled")
+        self.preview_button.configure(state="disabled")
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(None)
         self.ignore_button.configure(state="disabled")
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
@@ -1055,6 +1062,10 @@ class App(tk.Tk):
         self.selected_repair_button.configure(state="normal" if can_repair else "disabled")
         self.open_button.configure(
             state="normal" if len(paths) == 1 and not self.scanning else "disabled")
+        path = paths[0] if len(paths) == 1 and not self.scanning and not self.exporting else None
+        self.preview_button.configure(state="normal" if path else "disabled")
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(path)
         states = {self.is_ignored(path) for path in paths}
         uniform = bool(paths) and len(states) == 1 and not self.scanning
         self.copy_row_button.configure(state="normal" if paths and not self.scanning else "disabled")
@@ -1098,6 +1109,15 @@ class App(tk.Tk):
             return None
         values = self.tree.item(selected[0], "values")
         return str(values[1]) if len(values) > 1 else None
+
+    def show_preview(self):
+        path = self.selected_path()
+        if not path or self.scanning or self.exporting:
+            return
+        if self.preview is None or not self.preview.winfo_exists():
+            self.preview = FilePreview(self, self.open_path)
+        self.preview.select(path)
+        self.preview.lift()
 
     def open_selected(self):
         path = self.selected_path()
