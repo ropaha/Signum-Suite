@@ -16,7 +16,7 @@ def test_variable_grotesk_records():
         glyph[1:10] = signature
         if size == 129:
             glyph[51] = char
-            glyph[52:72] = bytes.fromhex("00001234") * 5
+            glyph[54:70] = bytes.fromhex("00001234") * 4
             glyph[72:75] = b"\x81\x00\x00"
         elif size > 129:
             glyph[78:80] = b"\x04\x00"
