@@ -169,7 +169,7 @@ def _glyph_variable_98(data, start, boundary):
         elif data[p + 130:p + 139] == signature:
             if (p + 129 > boundary or data[p + 72:p + 75] != b"\x81\x00\x00"
                     or data[p + 51:p + 54] != bytes((data[p], 0, 0))
-                    or data[p + 52:p + 56] * 5 != data[p + 52:p + 72]):
+                    or data[p + 54:p + 58] * 4 != data[p + 54:p + 70]):
                 return None
             p += 129
             extended = True
@@ -594,9 +594,10 @@ def extract_counter_lines(data: bytes, *, file_header=None):
             variable = _glyph_variable_98(data, start, boundary)
             if variable is None:
                 warnings.append(f"{font}: historische Zeile unvollstaendig.")
+                pos, stride, legacy = start + 343, 98, False
             else:
                 lines.append((font, variable))
-            continue
+                continue
         if legacy == "variable_contour_72":
             variable = _glyph_variable_contour_72(data, start, boundary, file_header)
             if variable is None:
