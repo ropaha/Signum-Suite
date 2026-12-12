@@ -1686,3 +1686,18 @@ msgstr "Werkelijk resultaat:"
 
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr "Voeg bij herkenningsfouten de TB2/TBL- en LST-bestanden handmatig toe."
+
+msgid "Dateivorschau"
+msgstr "Bestandsvoorbeeld"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Datei wird gelesen …"
+msgstr "Bestand wordt gelezen …"
+
+msgid "Text möglicherweise unvollständig."
+msgstr "Tekst mogelijk onvolledig."
+
+msgid "Keine Textzeilen erkannt."
+msgstr "Geen tekstregels herkend."
