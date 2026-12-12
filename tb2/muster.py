@@ -160,11 +160,13 @@ def _glyph_variable_98(data, start, boundary):
         return None
     glyphs = bytearray()
     extended = False
-    for _ in range(count):
+    for index in range(count):
         if p + 98 > boundary or data[p + 1:p + 10] != signature or data[p] < 32:
             return None
         glyphs.append(data[p])
-        if data[p + 41:p + 44] != b"\x81\x00\x00":
+        if index == count - 1 or data[p + 99:p + 108] == signature:
+            p += 98
+        elif data[p + 130:p + 139] == signature:
             if (p + 129 > boundary or data[p + 72:p + 75] != b"\x81\x00\x00"
                     or data[p + 49:p + 52] != bytes((data[p], 0, 0))
                     or data[p + 52:p + 56] * 5 != data[p + 52:p + 72]):
@@ -181,7 +183,7 @@ def _glyph_variable_98(data, start, boundary):
             p = end
             extended = True
         else:
-            p += 98
+            return None
     return bytes(glyphs) if extended else None
 
 
