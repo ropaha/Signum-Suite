@@ -1686,3 +1686,18 @@ msgstr "Risultato effettivo:"
 
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr "Per errori di riconoscimento, allega manualmente i file TB2/TBL e LST."
+
+msgid "Dateivorschau"
+msgstr "Anteprima del file"
+
+msgid "Text"
+msgstr "Testo"
+
+msgid "Datei wird gelesen …"
+msgstr "Lettura del file …"
+
+msgid "Text möglicherweise unvollständig."
+msgstr "Il testo potrebbe essere incompleto."
+
+msgid "Keine Textzeilen erkannt."
+msgstr "Nessuna riga di testo rilevata."
