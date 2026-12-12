@@ -342,7 +342,7 @@ msgstr ""
 #: tb2/analyzer_resource_dialog.py:65
 #: tools/Signum_Regressiontester.py:369
 #: tools/TB2_Negativtester.py:318
-#: tb2/file_preview.py:61
+#: tb2/file_preview.py:60
 msgid "Datei öffnen"
 msgstr ""
 
@@ -1198,7 +1198,7 @@ msgstr ""
 #: tools/Signum_Regressiontester.py:404
 #: tools/TB2_Negativtester.py:975
 #: tb2/error_reporting.py:46
-#: tb2/file_preview.py:64
+#: tb2/file_preview.py:63
 msgid "Schließen"
 msgstr ""
 
@@ -1234,7 +1234,7 @@ msgid ""
 msgstr ""
 
 #: tb2/analyzer_resource_dialog.py:26
-#: tb2/file_preview.py:47
+#: tb2/file_preview.py:46
 msgid "Schrift"
 msgstr ""
 
@@ -1890,7 +1890,7 @@ msgstr ""
 msgid "Dateivorschau"
 msgstr ""
 
-#: tb2/file_preview.py:48
+#: tb2/file_preview.py:47
 msgid "Text"
 msgstr ""
 
