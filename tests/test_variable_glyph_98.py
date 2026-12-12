@@ -25,4 +25,5 @@ def test_variable_grotesk_records():
 
     for char, size in zip(b"ABCDZ", (98, 323, 129, 408, 98)):
         data.extend(record(char, size))
+    del data[-57:]
     assert extract_counter_lines(bytes(data)) == ([("GROTESK5V2", b"ABCDZ")], [])
