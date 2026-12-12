@@ -27,8 +27,8 @@ class FilePreview(tk.Toplevel):
         super().__init__(parent)
         self.title(tr("Dateivorschau"))
         apply_window_icon(self)
-        center_window(self, 700, 400)
-        self.minsize(480, 260)
+        self.minsize(480, 300)
+        center_window(self, *self.minsize())
         self.path = None
         self.running = False
         self.results = queue.Queue()
@@ -39,7 +39,6 @@ class FilePreview(tk.Toplevel):
         self.filename = ttk.Label(frame, wraplength=650)
         self.filename.pack(fill="x", pady=(0, 8))
         table = ttk.Frame(frame)
-        table.pack(fill="both", expand=True)
         table.columnconfigure(0, weight=1)
         table.rowconfigure(0, weight=1)
         self.tree = ttk.Treeview(table, columns=("font", "text"), show="headings")
@@ -55,13 +54,14 @@ class FilePreview(tk.Toplevel):
         horizontal.grid(row=1, column=0, sticky="ew")
         self.tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
         self.status = ttk.Label(frame, wraplength=650)
-        self.status.pack(fill="x", pady=8)
+        self.status.pack(side="bottom", fill="x", pady=8)
         actions = ttk.Frame(frame)
-        actions.pack()
+        actions.pack(side="bottom", before=self.status)
         self.open_button = ttk.Button(actions, text=tr("Datei öffnen"),
                                       command=lambda: open_file(self.path) if self.path else None)
         self.open_button.pack(side="left", padx=4)
         ttk.Button(actions, text=tr("Schließen"), command=self.destroy).pack(side="left", padx=4)
+        table.pack(fill="both", expand=True)
         self.bind("<Escape>", lambda event: self.destroy())
         self.select(None)
 
