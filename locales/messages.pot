@@ -562,7 +562,7 @@ msgid "Fehlende Schriftressource ersetzen"
 msgstr ""
 
 #: tools/TB2_Negativtester.py:166
-#: tb2/file_preview.py:108
+#: tb2/file_preview.py:109
 msgid "Fehler"
 msgstr ""
 
@@ -1898,10 +1898,10 @@ msgstr ""
 msgid "Datei wird gelesen …"
 msgstr ""
 
-#: tb2/file_preview.py:110
+#: tb2/file_preview.py:111
 msgid "Text möglicherweise unvollständig."
 msgstr ""
 
-#: tb2/file_preview.py:112
+#: tb2/file_preview.py:113
 msgid "Keine Textzeilen erkannt."
 msgstr ""
