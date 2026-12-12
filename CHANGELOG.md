@@ -6,6 +6,9 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Parser: variable Glyphenabstände in GROTESK5V2 (ABCD0854) einschließlich zusätzlicher Konturdaten und verkürztem letztem Datensatz erkennen. Bei fehlgeschlagener erweiterter Erkennung bleibt die Teilerkennung mit Warnhinweis erhalten.
+- Synthetischer Regressionstest für gemischte Datensatzlängen; Signum-Gegenprobe mit 122 Zeichen in vier vollständigen Zeilen. Bestandsvergleich gegen 2.3.0: 14.548 Dateien, genau eine erwartete Ergebnisänderung, keine weiteren Ergebnisabweichungen und keine Ordnerfehler.
+
 - Textfinder: nicht modale Dateivorschau über **Prüfen** mit Schrift und Text, automatischer Aktualisierung bei Auswahlwechsel, dynamischen Spaltenbreiten und Öffnen des angezeigten Entwurfs.
 - Hintergrundverarbeitung mit bestehendem Textcounter-Parser, CP850-Dekodierung und Signum-Leerzeichen (0xFA); Hinweise bei unsicherer Erkennung. Such- und Zähllogik unverändert.
 - Übersetzungen in allen sieben Oberflächensprachen und automatisierte Tests für Dekodierung und Parser-Anbindung. Praxistest aller 47 Teilworttreffer der Referenzsuche ohne beobachtete Textauffälligkeiten; lokaler EXE-Build und Windows EXE Test-Build erfolgreich.
