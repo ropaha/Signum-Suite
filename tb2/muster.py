@@ -168,12 +168,12 @@ def _glyph_variable_98(data, start, boundary):
             p += 98
         elif data[p + 130:p + 139] == signature:
             if (p + 129 > boundary or data[p + 72:p + 75] != b"\x81\x00\x00"
-                    or data[p + 49:p + 52] != bytes((data[p], 0, 0))
+                    or data[p + 51:p + 54] != bytes((data[p], 0, 0))
                     or data[p + 52:p + 56] * 5 != data[p + 52:p + 72]):
                 return None
             p += 129
             extended = True
-        elif data[p + 76:p + 78] == b"\x04\x00":
+        elif data[p + 78:p + 80] == b"\x04\x00":
             if p + 114 > boundary:
                 return None
             size = int.from_bytes(data[p + 110:p + 114], "little")
