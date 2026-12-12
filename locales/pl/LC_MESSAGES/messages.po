@@ -1686,3 +1686,18 @@ msgstr "Rzeczywisty wynik:"
 
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr "W przypadku błędów rozpoznawania dołącz ręcznie pliki TB2/TBL i LST."
+
+msgid "Dateivorschau"
+msgstr "Podgląd pliku"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Datei wird gelesen …"
+msgstr "Odczytywanie pliku …"
+
+msgid "Text möglicherweise unvollständig."
+msgstr "Tekst może być niekompletny."
+
+msgid "Keine Textzeilen erkannt."
+msgstr "Nie wykryto wierszy tekstu."
