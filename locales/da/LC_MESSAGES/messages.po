@@ -1686,3 +1686,18 @@ msgstr "Faktisk resultat:"
 
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr "Ved genkendelsesfejl skal TB2/TBL- og LST-filerne vedhæftes manuelt."
+
+msgid "Dateivorschau"
+msgstr "Filvisning"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Datei wird gelesen …"
+msgstr "Læser fil …"
+
+msgid "Text möglicherweise unvollständig."
+msgstr "Teksten kan være ufuldstændig."
+
+msgid "Keine Textzeilen erkannt."
+msgstr "Ingen tekstlinjer fundet."
