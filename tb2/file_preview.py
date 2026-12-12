@@ -3,7 +3,7 @@ from pathlib import Path
 import queue
 import threading
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, font as tkfont
 
 from tb2.counter import counter_lines
 from tb2.i18n import _ as tr
@@ -47,7 +47,7 @@ class FilePreview(tk.Toplevel):
         self.tree.heading("font", text=tr("Schrift"))
         self.tree.heading("text", text=tr("Text"))
         self.tree.column("font", width=200, minwidth=80, stretch=False)
-        self.tree.column("text", width=500, minwidth=100, stretch=True)
+        self.tree.column("text", width=500, minwidth=100, stretch=False)
         self.tree.grid(row=0, column=0, sticky="nsew")
         vertical = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
         vertical.grid(row=0, column=1, sticky="ns")
@@ -104,6 +104,7 @@ class FilePreview(tk.Toplevel):
             return
         for index, row in enumerate(rows):
             self.tree.insert("", "end", values=row, tags=row_tags(index))
+        self._fit_columns(rows)
         if error is not None:
             self.status.configure(text=f"{tr('Fehler')}: {error}")
         elif warnings:
@@ -112,6 +113,16 @@ class FilePreview(tk.Toplevel):
             self.status.configure(text=tr("Keine Textzeilen erkannt."))
         else:
             self.status.configure(text="")
+
+    def _fit_columns(self, rows):
+        style = ttk.Style(self)
+        body = tkfont.Font(root=self, font=style.lookup("Treeview", "font") or "TkDefaultFont")
+        heading = tkfont.Font(root=self, font=style.lookup("Treeview.Heading", "font") or "TkHeadingFont")
+        for index, column in enumerate(("font", "text")):
+            width = max(heading.measure(self.tree.heading(column, "text")) + 32,
+                        max((body.measure(row[index]) for row in rows), default=0) + 24,
+                        int(self.tree.column(column, "minwidth")))
+            self.tree.column(column, width=width)
 
     def destroy(self):
         if self.timer is not None:
