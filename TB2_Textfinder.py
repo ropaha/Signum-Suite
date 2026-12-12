@@ -17,6 +17,7 @@ from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
+from tb2.file_preview import FilePreview
 from tb2.settings_dialog import show_settings
 from tb2.resource_notice import ResourceNotice
 from tb2.formatting import format_number
@@ -71,6 +72,7 @@ class App(tk.Tk):
         self.access_issues: list[str] = []
         self.language_bindings = LanguageBindings()
         self._issues_renderer = lambda: None
+        self.preview = None
         self._build_ui()
         self.folder_var.trace_add("write", self._update_search_button)
         self._update_search_button()
@@ -115,6 +117,9 @@ class App(tk.Tk):
             actions, text=lambda: tr("Datei öffnen"), command=self.open_selected_file, state="disabled"
         )
         self.open_button.pack(side="left", padx=(8, 0))
+        self.preview_button = self._localized(ttk.Button, actions, text=lambda: tr("Prüfen"),
+                                              command=self.show_preview, state="disabled")
+        self.preview_button.pack(side="left", padx=(8, 0))
         self.copy_button = self._localized(ttk.Button, actions, text=lambda: tr("Pfade kopieren"), command=self.copy_paths, state="disabled")
         self.copy_button.pack(side="left", padx=(8, 0))
         self.save_button = self._localized(ttk.Button, actions, text=lambda: tr("TXT speichern …"), command=self.save_paths, state="disabled")
@@ -264,6 +269,9 @@ class App(tk.Tk):
         self.clear_button.configure(state="disabled")
         self.copy_button.configure(state="disabled")
         self.open_button.configure(state="disabled")
+        self.preview_button.configure(state="disabled")
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(None)
         self.save_button.configure(state="disabled")
         for item in self.tree.get_children():
             self.tree.delete(item)
@@ -418,8 +426,27 @@ class App(tk.Tk):
     def _update_open_button_state(self, _event=None):
         """Enable 'Datei öffnen' only when one result is selected."""
         selected = self.tree.selection()
-        state = "normal" if len(selected) == 1 else "disabled"
+        state = "normal" if len(selected) == 1 and not self.scanning else "disabled"
         self.open_button.configure(state=state)
+        self.preview_button.configure(state=state)
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(self.selected_path())
+
+    def selected_path(self):
+        selected = self.tree.selection()
+        if self.scanning or len(selected) != 1:
+            return None
+        values = self.tree.item(selected[0], "values")
+        return str(values[0]) if values else None
+
+    def show_preview(self):
+        path = self.selected_path()
+        if path is None:
+            return
+        if self.preview is None or not self.preview.winfo_exists():
+            self.preview = FilePreview(self, self._open_file_path)
+        self.preview.select(path)
+        self.preview.lift()
 
     def open_selected_file(self):
         """Open the selected result using the Windows file association."""

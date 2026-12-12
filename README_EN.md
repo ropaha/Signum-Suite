@@ -2,7 +2,7 @@
 
 A small Windows utility for searching text in `.TB2` files from different Signum / SignumNext file-format generations.
 
-**Current development version:** 2.3.2-dev (latest release: 2.3.1)
+**Current development version:** 2.4.1-dev (latest release: 2.4.0)
 
 ![TB2-Textfinder project banner](images/banner.svg)
 
@@ -26,6 +26,15 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 - Copy or save matching paths as a text file.
 - Open a selected result with the Windows application associated with `.TB2` files, by double-clicking or using the **Datei öffnen** button.
 - TB2 files are read-only; the tool does not modify them.
+
+## Textfinder: file preview
+
+After searching, select one result and click **Prüfen** (Inspect). A separate non-modal window displays the file path and recognized text lines with their respective fonts in a table, without launching Signum.
+
+- The preview automatically follows the selection in the results list. Arrange the main and preview windows side by side or vertically and use the arrow keys to browse results.
+- Column widths adapt to the contents and can be adjusted manually. Long lines can be scrolled horizontally.
+- **Datei öffnen** (Open file) opens the displayed design using the Windows file association.
+- The preview reads the file in the background using the existing text counter parser. It does not modify files or render the graphical design. Unknown formats and special characters may result in incomplete or differing text.
 
 ## Additional tools and settings
 

@@ -4,6 +4,12 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
+## [Unreleased]
+
+- Textfinder: nicht modale Dateivorschau über **Prüfen** mit Schrift und Text, automatischer Aktualisierung bei Auswahlwechsel, dynamischen Spaltenbreiten und Öffnen des angezeigten Entwurfs.
+- Hintergrundverarbeitung mit bestehendem Textcounter-Parser, CP850-Dekodierung und Signum-Leerzeichen (0xFA); Hinweise bei unsicherer Erkennung. Such- und Zähllogik unverändert.
+- Übersetzungen in allen sieben Oberflächensprachen und automatisierte Tests für Dekodierung und Parser-Anbindung. Praxistest aller 47 Teilworttreffer der Referenzsuche ohne beobachtete Textauffälligkeiten; lokaler EXE-Build und Windows EXE Test-Build erfolgreich.
+
 ## [2.4.0] – Release (2026-12-12)
 
 - Gemeinsame Validierung der Signum-Stamm- und TBL-Ordner bei Auswahl und Verarbeitung.
