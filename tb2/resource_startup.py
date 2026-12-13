@@ -22,13 +22,34 @@ def ensure_signum_root():
     parent = tk.Tk()
     parent.withdraw()
     try:
-        if not messagebox.askokcancel(
-            _("Signum – Ersteinrichtung"),
-            _("Willkommen!\n\nBitte wähle den Stammordner deiner Signum-Installation aus.\n\n"
-              "Dieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\n"
-              "Anschließend wird der Ressourcenkatalog automatisch erstellt."),
-            parent=parent,
-        ):
+        accepted = tk.BooleanVar(parent, value=False)
+        dialog = tk.Toplevel(parent)
+        dialog.title(_("Signum – Ersteinrichtung"))
+        apply_window_icon(dialog)
+        dialog.resizable(False, False)
+        body = ttk.Frame(dialog, padding=20)
+        body.pack(fill="both", expand=True)
+        ttk.Label(body, text=_("Willkommen!"), font=("TkDefaultFont", 14, "bold")).pack(anchor="w")
+        ttk.Label(body, wraplength=420, justify="left", text=_(
+            "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\n"
+            "Dieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\n"
+            "Anschließend wird der Ressourcenkatalog automatisch erstellt."
+        )).pack(anchor="w", pady=12)
+        buttons = ttk.Frame(body)
+        buttons.pack(fill="x")
+
+        def proceed():
+            accepted.set(True)
+            dialog.destroy()
+
+        ttk.Button(buttons, text=_("Ordner auswählen …"), command=proceed).pack(side="right")
+        ttk.Button(buttons, text=_("Abbrechen"), command=dialog.destroy).pack(side="right", padx=8)
+        dialog.bind("<Escape>", lambda _event: dialog.destroy())
+        dialog.update_idletasks()
+        center_window(dialog, dialog.winfo_reqwidth(), dialog.winfo_reqheight())
+        dialog.grab_set()
+        parent.wait_window(dialog)
+        if not accepted.get():
             return False
         while True:
             selected = filedialog.askdirectory(parent=parent, title=_("Signum-Ordner …"))
