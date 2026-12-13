@@ -33,7 +33,7 @@ msgstr ""
 msgid " | Geprüfte Dokumente: {count}"
 msgstr ""
 
-#: TB2_Analyzer.py:368 TB2_Textcounter.py:287 TB2_Textfinder.py:269 tools/Signum_Regressiontester.py:507 tools/TB2_Negativtester.py:856 tools/TB2_Negativtester.py:1220 tb2/settings_dialog.py:164
+#: TB2_Analyzer.py:368 TB2_Textcounter.py:287 TB2_Textfinder.py:269 tools/Signum_Regressiontester.py:507 tools/TB2_Negativtester.py:856 tools/TB2_Negativtester.py:1220 tb2/settings_dialog.py:164 tb2/resource_startup.py:46
 msgid "Abbrechen"
 msgstr ""
 
@@ -464,7 +464,7 @@ msgstr ""
 msgid "Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"
 msgstr ""
 
-#: TB2_Analyzer.py:138 TB2_Textcounter.py:168 TB2_Textfinder.py:167 tools/Signum_Regressiontester.py:294 tools/TB2_Negativtester.py:407 tb2/settings_dialog.py:36 tb2/settings_dialog.py:146 tb2/settings_dialog.py:156 tb2/resource_startup.py:32
+#: TB2_Analyzer.py:138 TB2_Textcounter.py:168 TB2_Textfinder.py:167 tools/Signum_Regressiontester.py:294 tools/TB2_Negativtester.py:407 tb2/settings_dialog.py:36 tb2/settings_dialog.py:146 tb2/settings_dialog.py:156 tb2/resource_startup.py:61
 msgid "Einstellungen"
 msgstr ""
 
@@ -1121,11 +1121,11 @@ msgstr ""
 msgid "Ressourcen überprüfen"
 msgstr ""
 
-#: tb2/resource_startup.py:88 tb2/resource_catalog_dialog.py:113
+#: tb2/resource_startup.py:117 tb2/resource_catalog_dialog.py:113
 msgid "Ressourcendateien werden gesucht …"
 msgstr ""
 
-#: tb2/settings_dialog.py:91 tb2/settings_dialog.py:99 tb2/settings_dialog.py:103 tb2/settings_dialog.py:106 tb2/resource_startup.py:83 tb2/resource_startup.py:116 tb2/resource_catalog_dialog.py:98 tb2/resource_catalog_dialog.py:106 tb2/resource_catalog_dialog.py:131
+#: tb2/settings_dialog.py:91 tb2/settings_dialog.py:99 tb2/settings_dialog.py:103 tb2/settings_dialog.py:106 tb2/resource_startup.py:112 tb2/resource_startup.py:145 tb2/resource_catalog_dialog.py:98 tb2/resource_catalog_dialog.py:106 tb2/resource_catalog_dialog.py:131
 msgid "Ressourcenkatalog"
 msgstr ""
 
@@ -1302,7 +1302,7 @@ msgstr ""
 msgid "Speichern"
 msgstr ""
 
-#: TB2_Textfinder.py:525 tb2/settings_dialog.py:156 tb2/resource_startup.py:32
+#: TB2_Textfinder.py:525 tb2/settings_dialog.py:156 tb2/resource_startup.py:61
 msgid "Speichern fehlgeschlagen"
 msgstr ""
 
@@ -1771,7 +1771,7 @@ msgstr ""
 
 
 
-#: tb2/resource_startup.py:26
+#: tb2/resource_startup.py:55
 msgid "Signum-Ordner …"
 msgstr ""
 
@@ -1890,4 +1890,20 @@ msgstr ""
 
 #: tb2/settings_dialog.py:85
 msgid "Letzte Fenstergröße merken"
+msgstr ""
+
+#: tb2/resource_startup.py:27
+msgid "Signum – Ersteinrichtung"
+msgstr ""
+
+#: tb2/resource_startup.py:32
+msgid "Willkommen!"
+msgstr ""
+
+#: tb2/resource_startup.py:33
+msgid "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\nDieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\nAnschließend wird der Ressourcenkatalog automatisch erstellt."
+msgstr ""
+
+#: tb2/resource_startup.py:45
+msgid "Ordner auswählen …"
 msgstr ""
