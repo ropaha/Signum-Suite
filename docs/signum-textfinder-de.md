@@ -2,6 +2,8 @@
 
 Lokales Anwenderprogramm zur Textsuche in TB2-/TBL-Dateien. Start über `Start_TB2_Textfinder.bat` oder `TB2_Textfinder.exe`.
 
+<!-- Screenshot: ../images/screenshots/signum-textfinder-de.png -->
+
 ## Bedienung
 
 1. Suchordner innerhalb des Signum-TBL-Ordners auswählen.
