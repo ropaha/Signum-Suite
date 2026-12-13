@@ -286,7 +286,7 @@ msgid "Datei"
 msgstr ""
 
 #: TB2_Textfinder.py:456
-#: tb2/file_preview.py:107
+#: tb2/file_preview.py:115
 msgid "Datei auswählen"
 msgstr ""
 
@@ -342,7 +342,7 @@ msgstr ""
 #: tb2/analyzer_resource_dialog.py:65
 #: tools/Signum_Regressiontester.py:369
 #: tools/TB2_Negativtester.py:318
-#: tb2/file_preview.py:84
+#: tb2/file_preview.py:92
 msgid "Datei öffnen"
 msgstr ""
 
@@ -562,7 +562,7 @@ msgid "Fehlende Schriftressource ersetzen"
 msgstr ""
 
 #: tools/TB2_Negativtester.py:167
-#: tb2/file_preview.py:159
+#: tb2/file_preview.py:167
 msgid "Fehler"
 msgstr ""
 
@@ -1025,7 +1025,6 @@ msgstr ""
 
 #: tools/Signum_Regressiontester.py:386
 #: tools/TB2_Negativtester.py:171
-#: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
 msgid "Prüfen"
 msgstr ""
 
@@ -1198,7 +1197,7 @@ msgstr ""
 #: tools/Signum_Regressiontester.py:404
 #: tools/TB2_Negativtester.py:975
 #: tb2/error_reporting.py:46
-#: tb2/file_preview.py:87
+#: tb2/file_preview.py:95
 msgid "Schließen"
 msgstr ""
 
@@ -1234,7 +1233,7 @@ msgid ""
 msgstr ""
 
 #: tb2/analyzer_resource_dialog.py:26
-#: tb2/file_preview.py:70
+#: tb2/file_preview.py:78
 msgid "Schrift"
 msgstr ""
 
@@ -1886,42 +1885,46 @@ msgstr ""
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr ""
 
-#: tb2/file_preview.py:43
+#: tb2/file_preview.py:51
 msgid "Dateivorschau"
 msgstr ""
 
-#: tb2/file_preview.py:71
+#: tb2/file_preview.py:79
 msgid "Text"
 msgstr ""
 
-#: tb2/file_preview.py:107
+#: tb2/file_preview.py:115
 msgid "Datei wird gelesen …"
 msgstr ""
 
-#: tb2/file_preview.py:161
+#: tb2/file_preview.py:169
 msgid "Text möglicherweise unvollständig."
 msgstr ""
 
-#: tb2/file_preview.py:163
+#: tb2/file_preview.py:171
 msgid "Keine Textzeilen erkannt."
 msgstr ""
 
-#: tb2/file_preview.py:60
+#: tb2/file_preview.py:68
 msgid "Schrifttexte"
 msgstr ""
 
-#: tb2/file_preview.py:62
+#: tb2/file_preview.py:70
 msgid "Entwurf"
 msgstr ""
 
-#: tb2/file_preview.py:149
+#: tb2/file_preview.py:157
 msgid "Entwurf möglicherweise veraltet."
 msgstr ""
 
-#: tb2/file_preview.py:152
+#: tb2/file_preview.py:160
 msgid "Entwurf nicht lesbar."
 msgstr ""
 
-#: tb2/file_preview.py:154
+#: tb2/file_preview.py:162
 msgid "Kein Entwurf gefunden."
+msgstr ""
+
+#: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
+msgid "Vorschau"
 msgstr ""
