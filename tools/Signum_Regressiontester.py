@@ -335,7 +335,8 @@ class App(tk.Tk):
         summary += tr(" | Geprüfte Dokumente: {count}").format(count=format_number(info.get("checked", 0)))
         summary += " | " + ", ".join(f"{labels.get(k,k)}: {format_number(v)}" for k,v in sorted(info.get("statuses", {}).items()))
         if comparison:
-            summary += "\n" + (tr("Verglichene Dokumente: {compared} | Ressourcenänderungen: {changes}").format(compared=format_number(comparison["compared"]), changes=format_number(len(comparison["changes"]))) if comparison["comparable"] else tr(comparison["reason"]))
+            reason = comparison.get("reason", "")
+            summary += "\n" + (tr("Verglichene Dokumente: {compared} | Ressourcenänderungen: {changes}").format(compared=format_number(comparison["compared"]), changes=format_number(len(comparison["changes"]))) if comparison["comparable"] else tr(reason))
         ttk.Label(window, text=summary, wraplength=810).pack(fill="x", padx=10, pady=10)
         tree = ttk.Treeview(window, columns=("file","reference","before","after"), show="headings", selectmode="browse")
         for key, label, width in (("file",tr("Datei"),320),("reference",tr("Ressource"),240),("before",tr("Vorher"),120),("after",tr("Aktuell"),120)):
