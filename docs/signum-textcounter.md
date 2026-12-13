@@ -31,3 +31,5 @@ Weitere Informationen: [Ressourcenkatalog](../README.md#ressourcenkatalog).
 Die Auswertung erfolgt lokal und verändert keine Originaldateien. Unbekannte Dateimuster oder Sonderzeichen können zu unvollständigen oder abweichenden Zählergebnissen führen.
 
 Bei Problemen siehe [Fehler melden](../README.md#fehler-melden).
+
+Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings.md).
