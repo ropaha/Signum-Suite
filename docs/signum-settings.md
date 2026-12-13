@@ -1,0 +1,64 @@
+# Signum – Einstellungen
+
+Textfinder, Textcounter und Analyzer verwenden einen gemeinsamen Einstellungsdialog. Die Einstellungen werden lokal gespeichert und programmübergreifend genutzt. Der Dialog ist über **Einstellungen** erreichbar.
+
+## Allgemein
+
+<!-- Screenshot: ../images/screenshots/settings-general.png -->
+
+- **Sprache:** Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch oder Polnisch auswählen. Die Oberfläche lässt sich ohne Neustart umstellen.
+- **Letzte Fenstergröße merken:** Speichert die Größe der einzelnen Fenster (standardmäßig aktiv). Fensterpositionen werden nicht gespeichert. Bei deaktivierter Option öffnen sich Fenster mit ihrer Mindestgröße. Bereits gespeicherte Größen bleiben erhalten.
+
+## Verzeichnisse
+
+<!-- Screenshot: ../images/screenshots/settings-directories.png -->
+
+- **Signum-Ordner:** Stammordner der Signum-Installation. Er muss die Unterordner `TBL`, `FNT`, `STN`, `ORN` und `BAU` enthalten. Der TBL-Ordner wird automatisch abgeleitet.
+- **Exportordner:** Gemeinsames Verzeichnis für Exporte.
+- **Ordner wählen …:** Öffnet die Ordnerauswahl. Die eingegebenen Verzeichnisse werden beim Speichern geprüft.
+
+Die Ordnerauswahl im Hauptfenster bietet den TBL-Ordner und bis zu zehn zuletzt verwendete Unterordner. Die Historie wird je Stammordner gespeichert. Beim Wechsel des Signum-Ordners wird der Ressourcenkatalog vor dem Speichern neu aufgebaut.
+
+## Ressourcenkatalog
+
+<!-- Screenshot: ../images/screenshots/settings-resources.png -->
+
+Der gemeinsame Katalog erfasst Schriftdateien (FNT, FN2, FN3), Steine (STN), Ornamente (ORN) und Bausteine (BAU) mit Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.
+
+- **Ressourcen beim Programmstart überprüfen:** Berücksichtigt neue, geänderte und entfernte Ressourcen. Unveränderte Dateien werden nicht erneut gehasht.
+- **Ressourcenkatalog neu erstellen:** Berechnet sämtliche Prüfsummen erneut. Ein geänderter Signum-Ordner muss zuvor gespeichert werden.
+
+Bei deaktivierter automatischer Prüfung können Änderungen am Ressourcenbestand unberücksichtigt bleiben. Die Anwenderprogramme zeigen einen entsprechenden Hinweis. Ein fehlender oder inkompatibler Katalog wird bei gültigem Stammordner trotzdem neu aufgebaut.
+
+Die Ressourcen selbst werden nicht verändert. Die automatische Katalogaktualisierung ist unabhängig von der Ressourcenprüfung des Analyzers.
+
+## Suche und Verarbeitung
+
+<!-- Screenshot: ../images/screenshots/settings-search.png -->
+
+- **Unterordner einbeziehen:** Bezieht Unterordner des ausgewählten Verzeichnisses in die Verarbeitung ein.
+- **Nur ganze Wörter:** Beschränkt die Textsuche auf Treffer an Wortgrenzen.
+- **Groß-/Kleinschreibung beachten:** Unterscheidet bei der Textsuche zwischen Groß- und Kleinbuchstaben.
+
+Die beiden letzten Optionen betreffen die Textsuche; nicht jede Einstellung ist für jedes Programm relevant.
+
+## Analyzer
+
+<!-- Screenshot: ../images/screenshots/settings-analyzer.png -->
+
+- **Ignorierte Prüffälle berücksichtigen:** Blendet zuvor ignorierte Prüffälle wieder in die Warnungs- und Prüfzahlen ein. Datei-, Zeichen- und Zeilensummen bleiben unverändert.
+- **Ressourcen überprüfen:** Prüft während der Analyse die Ressourcenreferenzen der untersuchten Dateien. Die Ergebnisse sind anschließend über **Ressourcen** verfügbar.
+
+Weitere Informationen: [Signum Analyzer](signum-analyzer.md).
+
+## Speichern und Abbrechen
+
+**Speichern** übernimmt die geänderten Einstellungen. **Abbrechen**, Escape oder das Schließen des Fensters verwirft nicht gespeicherte Änderungen nach einer Sicherheitsabfrage, sofern Änderungen vorliegen. Ein bereits ausgeführter manueller Katalogneuaufbau ist davon unabhängig.
+
+Die gemeinsamen Einstellungen liegen unter `%LOCALAPPDATA%\Signum Textfinder\TB2-Textfinder.json`.
+
+## Programmanleitungen
+
+- [Signum Textfinder](signum-textfinder.md)
+- [Signum Textcounter](signum-textcounter.md)
+- [Signum Analyzer](signum-analyzer.md)

@@ -26,3 +26,5 @@ Der gemeinsame Signum-Stammordner und die Ordnerhistorie werden programmübergre
 Die Suche erfolgt lokal und verändert keine Originaldateien. Die Erkennung basiert auf empirisch untersuchten Dateiformaten. Ein Nichttreffer beweist nicht, dass der gesuchte Text fehlt; auch die Vorschau kann unvollständig sein.
 
 Bei Problemen siehe [Fehler melden](../README.md#fehler-melden).
+
+Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings.md).
