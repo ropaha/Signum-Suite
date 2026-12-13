@@ -49,3 +49,22 @@ def test_design_corrupt(tmp_path):
     source.with_suffix(".jpg").write_bytes(b"invalid")
     with pytest.raises(OSError):
         file_preview.read_design(source)
+
+
+@pytest.mark.parametrize("rows, expected", [
+    ([], False),
+    ([("EVA4", "ö d")], False),
+    ([("EVA4", "a"), ("EVA4", "bc")], False),
+    ([("EVA4", "a b c")], True),
+])
+def test_preview_text_threshold(rows, expected):
+    assert file_preview.has_preview_text(rows) is expected
+
+
+@pytest.mark.parametrize("size, bounds, expected", [
+    ((160, 90), (640, 360), (640, 360)),
+    ((1600, 900), (640, 360), (640, 360)),
+    ((100, 100), (640, 360), (360, 360)),
+])
+def test_scale_design(size, bounds, expected):
+    assert file_preview.scale_design(Image.new("RGB", size), *bounds).size == expected
