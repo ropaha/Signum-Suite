@@ -5,6 +5,7 @@ dieselbe JPEG-Erkennung wie Benchmark V3.
 """
 from collections.abc import Iterator, Sequence
 
+from tb2.variable_search import matches_variable_contour
 from tb2.search_engine import contains_term
 from tb2.whole_words import contains_whole_word
 
@@ -88,6 +89,7 @@ def contains_term_fast(data: bytes, term: str, case_sensitive: bool = False,
     if spans is None:
         spans = jpeg_ranges(data)
     return any(contains_term(part, term, case_sensitive)
+               or matches_variable_contour(part, term, case_sensitive, file_header=data[:4])
                for part in _plain_segments(data, spans))
 
 
@@ -106,4 +108,5 @@ def search_data(data: bytes, term: str, case_sensitive: bool = False,
     if not whole_word:
         return True
     return any(contains_whole_word(part, term, case_sensitive)
+               or matches_variable_contour(part, term, case_sensitive, True, file_header=data[:4])
                for part in _plain_segments(data, spans) if part)
