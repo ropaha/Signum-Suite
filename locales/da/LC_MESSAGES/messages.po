@@ -168,9 +168,6 @@ msgstr "Klar. Indtast søgetekst og vælg en mappe."
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr "Bekræft, at filen ikke indeholder tekst?"
 
-#: tb2/resource_catalog_dialog.py:129
-msgid "Bitte die Erfassung abwarten."
-msgstr "Vent på, at registreringen afsluttes."
 
 #: tools/TB2_Negativtester.py:833
 msgid "Bitte einen Ersatzkandidaten auswählen:"
