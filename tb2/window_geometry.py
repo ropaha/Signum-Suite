@@ -16,6 +16,8 @@ def remember_window(window, key, *, parent=None):
     enabled = load_option("remember_window_size", True)
     size = valid_size(sizes.get(key), minimum) if enabled else minimum
     center_window(window, *size, parent=parent)
+    if not enabled:
+        return
     normal_size = size
     changed = False
 
