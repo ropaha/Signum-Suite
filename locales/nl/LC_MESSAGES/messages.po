@@ -1745,3 +1745,7 @@ msgstr "Map selecteren …"
 #: tb2/resource_startup.py:128
 msgid "Ressourcenprüfung wird abgebrochen …"
 msgstr "Resourcecontrole wordt afgebroken …"
+
+#: tb2/resource_startup.py:81
+msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
+msgstr "De bestaande resourcecatalogus blijft in gebruik."
