@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tb2.directory_validation import validate_directory
 from tb2.i18n import _, available_languages
-from tb2.settings import dialog_settings, save_options, settings_path
+from tb2.settings import dialog_settings, save_options
 from tb2.window_geometry import remember_window
 from tb2.app_identity import apply_window_icon
 from tb2.resource_startup import run_resource_refresh
@@ -85,9 +85,8 @@ def show_settings(parent):
     check(general, 1, "remember_window_size", _("Letzte Fenstergröße merken"))
 
     folders = tab(_("Verzeichnisse"))
-    directory(folders, 0, "last_folder", _("Signum-TBL-Ordner"))
     directory(folders, 1, "export_folder", _("Exportordner"))
-    directory(folders, 2, "signum_root", _("Signum-Ordner"))
+    directory(folders, 0, "signum_root", _("Signum-Ordner"))
 
     resources = tab(_("Ressourcenkatalog"))
     check(resources, 0, "resource_auto_check", _("Ressourcen beim Programmstart überprüfen"))
@@ -135,14 +134,12 @@ def show_settings(parent):
     def save():
         nonlocal result
         changes = current_changes()
-        for key in ("last_folder", "export_folder",
-                    "signum_root"):
-            if key not in changes or not changes[key]:
+        for key in ("export_folder", "signum_root"):
+            if key not in changes or (key == "export_folder" and not changes[key]):
                 continue
             try:
                 path = Path(changes[key]).resolve()
-                valid = path.is_dir() and not (
-                    key == "last_folder" and path in settings_path().resolve().parents)
+                valid = bool(changes[key].strip()) and path.is_dir()
             except (OSError, ValueError):
                 valid = False
             if not valid:
@@ -153,6 +150,8 @@ def show_settings(parent):
             if not validate_directory(dialog, path, key):
                 return
             changes[key] = str(path)
+        if "signum_root" in changes and not run_resource_refresh(dialog, changes["signum_root"], force=True):
+            return
         if changes and not save_options(changes):
             messagebox.showerror(_("Einstellungen"), _("Speichern fehlgeschlagen"),
                                  parent=dialog)
