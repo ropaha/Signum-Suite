@@ -129,7 +129,7 @@ class FilePreview(tk.Toplevel):
             try:
                 design, stale = read_design(path)
                 design_error = False
-            except (OSError, ValueError, Image.DecompressionBombError):
+            except Exception:
                 design, stale, design_error = None, False, True
             self.results.put((path, rows, warnings, error, design, stale, design_error))
 
