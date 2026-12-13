@@ -1729,3 +1729,19 @@ msgstr "Preview"
 #: tb2/settings_dialog.py:85
 msgid "Letzte Fenstergröße merken"
 msgstr "Remember last window size"
+
+#: tb2/resource_startup.py:27
+msgid "Signum – Ersteinrichtung"
+msgstr "Signum – Initial setup"
+
+#: tb2/resource_startup.py:32
+msgid "Willkommen!"
+msgstr "Welcome!"
+
+#: tb2/resource_startup.py:33
+msgid "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\nDieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\nAnschließend wird der Ressourcenkatalog automatisch erstellt."
+msgstr "Please select the root folder of your Signum installation.\n\nIt must contain the TBL, FNT, STN, ORN and BAU subfolders.\n\nThe resource catalog will then be created automatically."
+
+#: tb2/resource_startup.py:45
+msgid "Ordner auswählen …"
+msgstr "Select folder …"
