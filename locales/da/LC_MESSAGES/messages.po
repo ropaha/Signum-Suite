@@ -1701,3 +1701,23 @@ msgstr "Teksten kan være ufuldstændig."
 
 msgid "Keine Textzeilen erkannt."
 msgstr "Ingen tekstlinjer fundet."
+
+#: tb2/file_preview.py:60
+msgid "Schrifttexte"
+msgstr "Tekstlinjer"
+
+#: tb2/file_preview.py:62
+msgid "Entwurf"
+msgstr "Design"
+
+#: tb2/file_preview.py:149
+msgid "Entwurf möglicherweise veraltet."
+msgstr "Designet kan være forældet."
+
+#: tb2/file_preview.py:152
+msgid "Entwurf nicht lesbar."
+msgstr "Designet kan ikke læses."
+
+#: tb2/file_preview.py:154
+msgid "Kein Entwurf gefunden."
+msgstr "Intet design fundet."
