@@ -33,13 +33,7 @@ msgstr ""
 msgid " | Geprüfte Dokumente: {count}"
 msgstr ""
 
-#: TB2_Analyzer.py:368
-#: TB2_Textcounter.py:287
-#: TB2_Textfinder.py:269
-#: tb2/settings_dialog.py:164
-#: tools/Signum_Regressiontester.py:507
-#: tools/TB2_Negativtester.py:856
-#: tools/TB2_Negativtester.py:1220
+#: TB2_Analyzer.py:368 TB2_Textcounter.py:287 TB2_Textfinder.py:269 tools/Signum_Regressiontester.py:507 tools/TB2_Negativtester.py:856 tools/TB2_Negativtester.py:1220 tb2/settings_dialog.py:164
 msgid "Abbrechen"
 msgstr ""
 
@@ -200,7 +194,7 @@ msgstr ""
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:130
+#: tb2/resource_catalog_dialog.py:131
 msgid "Bitte die Erfassung abwarten."
 msgstr ""
 
@@ -212,7 +206,7 @@ msgstr ""
 msgid "Bitte einen Kandidaten auswählen."
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:105
+#: tb2/resource_catalog_dialog.py:106
 msgid "Bitte einen Ordner auswählen."
 msgstr ""
 
@@ -220,13 +214,7 @@ msgstr ""
 msgid "Bitte einen Suchtext eingeben."
 msgstr ""
 
-#: TB2_Analyzer.py:333
-#: TB2_Textcounter.py:278
-#: TB2_Textfinder.py:253
-#: tb2/settings_dialog.py:147
-#: tools/TB2_Negativtester.py:521
-#: tb2/directory_validation.py:38
-#: tb2/settings_dialog.py:103
+#: TB2_Analyzer.py:333 TB2_Textcounter.py:278 TB2_Textfinder.py:253 tools/TB2_Negativtester.py:521 tb2/settings_dialog.py:103 tb2/settings_dialog.py:147 tb2/directory_validation.py:41
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr ""
 
@@ -476,14 +464,7 @@ msgstr ""
 msgid "Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"
 msgstr ""
 
-#: TB2_Analyzer.py:138 tb2/resource_startup.py:32
-#: TB2_Textcounter.py:168
-#: TB2_Textfinder.py:167
-#: tb2/settings_dialog.py:36
-#: tb2/settings_dialog.py:146
-#: tb2/settings_dialog.py:156
-#: tools/Signum_Regressiontester.py:294
-#: tools/TB2_Negativtester.py:407
+#: TB2_Analyzer.py:138 TB2_Textcounter.py:168 TB2_Textfinder.py:167 tools/Signum_Regressiontester.py:294 tools/TB2_Negativtester.py:407 tb2/settings_dialog.py:36 tb2/settings_dialog.py:146 tb2/settings_dialog.py:156 tb2/resource_startup.py:32
 msgid "Einstellungen"
 msgstr ""
 
@@ -508,7 +489,7 @@ msgstr ""
 msgid "Ersatzschrift auswählen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:127
+#: tb2/resource_catalog_dialog.py:128
 msgid "Export"
 msgstr ""
 
@@ -716,7 +697,7 @@ msgstr ""
 msgid "Kandidatenpfad"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:135
+#: tb2/resource_catalog_dialog.py:136
 msgid "Katalog exportieren …"
 msgstr ""
 
@@ -1132,7 +1113,7 @@ msgstr ""
 msgid "Ressourcen beim Programmstart überprüfen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:133
+#: tb2/resource_catalog_dialog.py:134
 msgid "Ressourcen erfassen"
 msgstr ""
 
@@ -1140,20 +1121,11 @@ msgstr ""
 msgid "Ressourcen überprüfen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:112
-#: tb2/resource_startup.py:88
+#: tb2/resource_startup.py:88 tb2/resource_catalog_dialog.py:113
 msgid "Ressourcendateien werden gesucht …"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:98
-#: tb2/resource_catalog_dialog.py:105
-#: tb2/resource_catalog_dialog.py:130
-#: tb2/resource_startup.py:83
-#: tb2/resource_startup.py:116
-#: tb2/settings_dialog.py:91
-#: tb2/settings_dialog.py:99
-#: tb2/settings_dialog.py:103
-#: tb2/settings_dialog.py:106
+#: tb2/settings_dialog.py:91 tb2/settings_dialog.py:99 tb2/settings_dialog.py:103 tb2/settings_dialog.py:106 tb2/resource_startup.py:83 tb2/resource_startup.py:116 tb2/resource_catalog_dialog.py:98 tb2/resource_catalog_dialog.py:106 tb2/resource_catalog_dialog.py:131
 msgid "Ressourcenkatalog"
 msgstr ""
 
@@ -1185,19 +1157,7 @@ msgstr ""
 msgid "Ressourcenstatus"
 msgstr ""
 
-#: TB2_Analyzer.py:280
-#: tb2/analyzer_resource_dialog.py:64
-#: tb2/dialogs.py:33
-#: tb2/dialogs.py:58
-#: tb2/dialogs.py:80
-#: tb2/dialogs.py:100
-#: tb2/dialogs.py:123
-#: tb2/resource_catalog_dialog.py:137
-#: tools/Signum_Regressiontester.py:373
-#: tools/Signum_Regressiontester.py:406
-#: tools/TB2_Negativtester.py:981
-#: tb2/error_reporting.py:46
-#: tb2/file_preview.py:95
+#: TB2_Analyzer.py:280 tb2/analyzer_resource_dialog.py:64 tb2/dialogs.py:33 tb2/dialogs.py:58 tb2/dialogs.py:80 tb2/dialogs.py:100 tb2/dialogs.py:123 tools/Signum_Regressiontester.py:373 tools/Signum_Regressiontester.py:406 tools/TB2_Negativtester.py:981 tb2/error_reporting.py:46 tb2/file_preview.py:95 tb2/resource_catalog_dialog.py:138
 msgid "Schließen"
 msgstr ""
 
@@ -1338,13 +1298,11 @@ msgstr ""
 msgid "Sonstige Warnung"
 msgstr ""
 
-#: tb2/settings_dialog.py:165
-#: tools/Signum_Regressiontester.py:565
+#: tools/Signum_Regressiontester.py:565 tb2/settings_dialog.py:165
 msgid "Speichern"
 msgstr ""
 
-#: TB2_Textfinder.py:525 tb2/resource_startup.py:32
-#: tb2/settings_dialog.py:156
+#: TB2_Textfinder.py:525 tb2/settings_dialog.py:156 tb2/resource_startup.py:32
 msgid "Speichern fehlgeschlagen"
 msgstr ""
 
@@ -1830,7 +1788,7 @@ msgstr ""
 msgid "Ungültiger Signum-Stammordner. Fehlende Unterverzeichnisse: {folders}"
 msgstr ""
 
-#: tb2/directory_validation.py:35
+#: tb2/directory_validation.py:38
 msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
 msgstr ""
 
