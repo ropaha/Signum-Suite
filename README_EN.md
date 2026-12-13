@@ -39,6 +39,9 @@ After searching or scanning, select one result and click **Vorschau** (Preview).
 
 ## Additional tools and settings
 
+
+Under **Settings → General**, **Remember last window size** can be disabled (enabled by default). Window sizes are stored individually, not window positions. When disabled, windows open at their minimum size. Previously saved sizes are retained and restored when windows are reopened after re-enabling the option.
+
 - Text counter: count characters (excluding spaces) and lines by font.
 
 - Signum Analyzer: review file versions, character and line counts, and unresolved cases; persist manually confirmed review decisions. Start with `Start_TB2_Analyzer.bat`.
