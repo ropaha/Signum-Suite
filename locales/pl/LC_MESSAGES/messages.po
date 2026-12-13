@@ -1721,3 +1721,7 @@ msgstr "Nie można odczytać projektu."
 #: tb2/file_preview.py:154
 msgid "Kein Entwurf gefunden."
 msgstr "Nie znaleziono projektu."
+
+#: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
+msgid "Vorschau"
+msgstr "Podgląd"
