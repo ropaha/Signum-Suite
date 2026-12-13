@@ -1363,8 +1363,6 @@ msgid "Suchmodus:"
 msgstr ""
 
 
-msgid "Signum-TBL-Ordner"
-msgstr ""
 
 #: TB2_Textfinder.py:258
 msgid "Suchtext fehlt"
@@ -1900,7 +1898,7 @@ msgstr ""
 msgid "Willkommen!"
 msgstr ""
 
-#: tb2/resource_startup.py:33
+#: tb2/resource_startup.py:34
 msgid "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\nDieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\nAnschließend wird der Ressourcenkatalog automatisch erstellt."
 msgstr ""
 
