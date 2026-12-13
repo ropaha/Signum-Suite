@@ -443,5 +443,7 @@ if __name__ == "__main__":
     if not ensure_signum_root():
         raise SystemExit(0)
     app = App()
-    startup_resources(app)
+    if not startup_resources(app):
+        app.destroy()
+        raise SystemExit(0)
     app.mainloop()
