@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -32,7 +34,13 @@ class DirectoryValidationTests(unittest.TestCase):
             self.assertFalse(is_tbl_directory(backup))
             self.assertFalse(is_tbl_directory(tbl / "missing"))
 
-    @patch("tb2.directory_validation.messagebox.showerror")
+    def test_headless_imports(self):
+        subprocess.run([sys.executable, "-c",
+                        "import sys; sys.modules[\"tkinter\"] = None; "
+                        "import tb2.settings, tb2.directory_management, "
+                        "tb2.resource_catalog, tb2.font_consolidation"], check=True)
+
+    @patch("tkinter.messagebox.showerror")
     def test_invalid_selection(self, error):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertFalse(validate_directory(None, tmp, "signum_root"))

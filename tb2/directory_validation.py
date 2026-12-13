@@ -1,6 +1,5 @@
 """Validation of user-selected Signum directories."""
 from pathlib import Path
-from tkinter import messagebox
 from tb2.i18n import _
 
 REQUIRED_DIRECTORIES = ("TBL", "FNT", "STN", "ORN", "BAU")
@@ -38,5 +37,6 @@ def validate_directory(parent, folder, kind):
         message = _("Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen.")
     else:
         return True
+    from tkinter import messagebox
     messagebox.showerror(_("Bitte einen gültigen Ordner auswählen."), message, parent=parent)
     return False

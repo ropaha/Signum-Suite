@@ -68,3 +68,21 @@ def test_preview_text_threshold(rows, expected):
 ])
 def test_scale_design(size, bounds, expected):
     assert file_preview.scale_design(Image.new("RGB", size), *bounds).size == expected
+
+
+def test_worker_recovers_from_unexpected_design_error(monkeypatch):
+    import queue
+    from types import SimpleNamespace
+
+    def fail(path):
+        raise MemoryError("design too large")
+
+    monkeypatch.setattr(file_preview, "read_preview", lambda path: ([("EVA4", "Text")], []))
+    monkeypatch.setattr(file_preview, "read_design", fail)
+    monkeypatch.setattr(file_preview.threading, "Thread",
+                        lambda target, daemon: SimpleNamespace(start=target))
+    preview = SimpleNamespace(path="example.TB2", running=False, results=queue.Queue(),
+                              after=lambda delay, callback: None, _poll=lambda: None)
+    file_preview.FilePreview._start(preview)
+    assert preview.results.get_nowait() == (
+        "example.TB2", [("EVA4", "Text")], [], None, None, False, True)
