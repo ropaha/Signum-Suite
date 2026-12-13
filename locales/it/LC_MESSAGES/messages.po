@@ -1741,3 +1741,7 @@ msgstr "Seleziona la cartella principale della tua installazione Signum.\n\nDeve
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
 msgstr "Seleziona cartella …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Annullamento del controllo delle risorse …"
