@@ -42,14 +42,15 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 - Treffer lassen sich per Doppelklick oder über **Datei öffnen** mit der in Windows verknüpften Anwendung öffnen.
 - TB2-Dateien werden nur gelesen und nicht verändert.
 
-## Textfinder: Dateivorschau
+## Textfinder und Negativtester: Dateivorschau
 
-Nach einer Suche einen Treffer markieren und auf **Prüfen** klicken. Ein separates, nicht modales Fenster zeigt den Dateipfad und die erkannten Textzeilen mit ihrer jeweiligen Schrift in einer Tabelle an, ohne Signum zu starten.
+Nach einer Suche oder Prüfung einen Eintrag markieren und auf **Vorschau** klicken. Ein separates, nicht modales Fenster zeigt den Dateipfad und die erkannten Textzeilen mit ihrer jeweiligen Schrift in einer Tabelle an, ohne Signum zu starten.
 
 - Die Vorschau folgt automatisch der Auswahl in der Trefferliste. Haupt- und Vorschaufenster lassen sich nebeneinander oder untereinander anordnen; mit den Pfeiltasten können die Treffer durchgegangen werden.
 - Die Spaltenbreiten passen sich dem Inhalt an und lassen sich manuell ändern. Lange Zeilen können horizontal gescrollt werden.
 - **Datei öffnen** öffnet den angezeigten Entwurf über die Windows-Dateizuordnung.
-- Die Vorschau liest die Datei im Hintergrund mit dem vorhandenen Textcounter-Parser. Sie verändert keine Dateien und zeigt keine grafische Darstellung des Entwurfs. Unbekannte Formate und Sonderzeichen können zu unvollständiger oder abweichender Darstellung führen.
+- Der Reiter **Entwurf** zeigt eine gleichnamige JPG-Datei im selben Ordner proportional und an die Fenstergröße angepasst. Bei weniger als drei Zeichen pro Textzeile wird ein vorhandener Entwurf bevorzugt; kurze Textfragmente bleiben sichtbar. Fehlende, nicht lesbare oder möglicherweise veraltete JPG-Dateien werden durch einen Hinweis gekennzeichnet.
+- Die Vorschau liest die Datei im Hintergrund mit dem vorhandenen Textcounter-Parser. Sie verändert keine Dateien. Unbekannte Formate und Sonderzeichen können zu unvollständiger oder abweichender Darstellung führen.
 
 ## Weitere Werkzeuge
 
