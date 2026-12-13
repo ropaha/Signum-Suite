@@ -7,7 +7,7 @@ from pathlib import Path
 
 from tb2.directory_validation import validate_directory
 from tb2.i18n import _
-from tb2.resource_catalog import load_catalog, refresh_catalog
+from tb2.resource_catalog import load_catalog, refresh_catalog, ResourceRefreshCancelled
 from tb2.settings import load_option, save_option
 from tb2.directory_management import tbl_root
 from tb2.window_position import center_window
@@ -85,6 +85,8 @@ def run_resource_refresh(parent, root, *, force=False):
     previous_grab = parent.grab_current()
     results = queue.Queue()
     progress = queue.Queue(maxsize=1)
+    stop = threading.Event()
+    cancelled = object()
     finished = tk.BooleanVar(parent, value=False)
     dialog = None
     bar = None
@@ -99,8 +101,10 @@ def run_resource_refresh(parent, root, *, force=False):
 
     def worker():
         try:
-            refresh_catalog(root, progress=report, force=force)
+            refresh_catalog(root, progress=report, force=force, stop=stop)
             results.put(None)
+        except ResourceRefreshCancelled:
+            results.put(cancelled)
         except Exception as exc:
             results.put(str(exc))
 
@@ -111,14 +115,24 @@ def run_resource_refresh(parent, root, *, force=False):
         dialog = tk.Toplevel(parent)
         dialog.title(_("Ressourcenkatalog"))
         apply_window_icon(dialog)
-        dialog.protocol("WM_DELETE_WINDOW", lambda: None)
         body = ttk.Frame(dialog, padding=16)
         body.pack(fill="both", expand=True)
-        ttk.Label(body, text=_("Ressourcendateien werden gesucht …")).pack(anchor="w")
+        status = ttk.Label(body, text=_("Ressourcendateien werden gesucht …"))
+        status.pack(anchor="w")
         bar = ttk.Progressbar(body, length=340, mode="indeterminate")
         bar.pack(fill="x", pady=(12, 0))
         bar.start(15)
-        center_window(dialog, 390, 100)
+        def cancel():
+            stop.set()
+            button.configure(state="disabled")
+            status.configure(text=_("Ressourcenprüfung wird abgebrochen …"))
+
+        button = ttk.Button(body, text=_("Abbrechen"), command=cancel)
+        button.pack(anchor="e", pady=(12, 0))
+        dialog.protocol("WM_DELETE_WINDOW", cancel)
+        dialog.bind("<Escape>", lambda event: cancel())
+        dialog.update_idletasks()
+        center_window(dialog, max(390, dialog.winfo_reqwidth()), dialog.winfo_reqheight())
         dialog.grab_set()
 
     def poll():
@@ -141,7 +155,7 @@ def run_resource_refresh(parent, root, *, force=False):
             dialog.destroy()
         if previous_grab is not None:
             previous_grab.grab_set()
-        if error is not None:
+        if error is not None and error is not cancelled:
             messagebox.showerror(_("Ressourcenkatalog"), error, parent=parent)
         outcome.append(error is None)
         finished.set(True)
