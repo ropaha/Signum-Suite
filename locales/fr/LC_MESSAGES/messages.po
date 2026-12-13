@@ -1741,3 +1741,7 @@ msgstr "Sélectionnez le dossier racine de votre installation Signum.\n\nIl doit
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
 msgstr "Sélectionner un dossier …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Annulation de la vérification des ressources …"
