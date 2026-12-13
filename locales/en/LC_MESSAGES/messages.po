@@ -1741,3 +1741,7 @@ msgstr "Please select the root folder of your Signum installation.\n\nIt must co
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
 msgstr "Select folder …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Cancelling resource check …"
