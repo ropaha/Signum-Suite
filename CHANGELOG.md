@@ -9,9 +9,12 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 - Parser: variable Glyphenabstände in GROTESK5V2 (ABCD0854) einschließlich zusätzlicher Konturdaten und verkürztem letztem Datensatz erkennen. Bei fehlgeschlagener erweiterter Erkennung bleibt die Teilerkennung mit Warnhinweis erhalten.
 - Synthetischer Regressionstest für gemischte Datensatzlängen; Signum-Gegenprobe mit 122 Zeichen in vier vollständigen Zeilen. Bestandsvergleich gegen 2.3.0: 14.548 Dateien, genau eine erwartete Ergebnisänderung, keine weiteren Ergebnisabweichungen und keine Ordnerfehler.
 
-- Textfinder: nicht modale Dateivorschau über **Prüfen** mit Schrift und Text, automatischer Aktualisierung bei Auswahlwechsel, dynamischen Spaltenbreiten und Öffnen des angezeigten Entwurfs.
+- Textfinder und Negativtester: nicht modale Dateivorschau über **Vorschau** mit Schrift und Text, automatischer Aktualisierung bei Auswahlwechsel, dynamischen Spaltenbreiten und Öffnen des angezeigten Entwurfs.
+- JPG-Entwurfsvorschau mit proportionaler Skalierung, automatischer Reiterauswahl bei fehlendem Text oder kurzen Fragmenten, Hinweisen bei fehlendem, nicht lesbarem oder möglicherweise veraltetem JPG und reiterbezogenen Textwarnungen. Pillow als Entwicklungs- und Build-Abhängigkeit ergänzt.
 - Hintergrundverarbeitung mit bestehendem Textcounter-Parser, CP850-Dekodierung und Signum-Leerzeichen (0xFA); Hinweise bei unsicherer Erkennung. Such- und Zähllogik unverändert.
 - Übersetzungen in allen sieben Oberflächensprachen und automatisierte Tests für Dekodierung und Parser-Anbindung. Praxistest aller 47 Teilworttreffer der Referenzsuche ohne beobachtete Textauffälligkeiten; lokaler EXE-Build und Windows EXE Test-Build erfolgreich.
+
+- Ergänzende Tests für JPG-Laden, Skalierung und Fragmentgrenze; lokale GUI-Tests in Textfinder und Negativtester, CI, lokaler EXE-Build und Windows EXE Test-Build erfolgreich.
 
 ## [2.4.0] – Release (2026-12-12)
 

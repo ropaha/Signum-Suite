@@ -1701,3 +1701,27 @@ msgstr "Text may be incomplete."
 
 msgid "Keine Textzeilen erkannt."
 msgstr "No text lines detected."
+
+#: tb2/file_preview.py:60
+msgid "Schrifttexte"
+msgstr "Text lines"
+
+#: tb2/file_preview.py:62
+msgid "Entwurf"
+msgstr "Design"
+
+#: tb2/file_preview.py:149
+msgid "Entwurf möglicherweise veraltet."
+msgstr "Design may be outdated."
+
+#: tb2/file_preview.py:152
+msgid "Entwurf nicht lesbar."
+msgstr "Cannot read design."
+
+#: tb2/file_preview.py:154
+msgid "Kein Entwurf gefunden."
+msgstr "No design found."
+
+#: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
+msgid "Vorschau"
+msgstr "Preview"

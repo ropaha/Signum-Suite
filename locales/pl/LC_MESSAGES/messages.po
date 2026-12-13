@@ -1701,3 +1701,27 @@ msgstr "Tekst może być niekompletny."
 
 msgid "Keine Textzeilen erkannt."
 msgstr "Nie wykryto wierszy tekstu."
+
+#: tb2/file_preview.py:60
+msgid "Schrifttexte"
+msgstr "Wiersze tekstu"
+
+#: tb2/file_preview.py:62
+msgid "Entwurf"
+msgstr "Projekt"
+
+#: tb2/file_preview.py:149
+msgid "Entwurf möglicherweise veraltet."
+msgstr "Projekt może być nieaktualny."
+
+#: tb2/file_preview.py:152
+msgid "Entwurf nicht lesbar."
+msgstr "Nie można odczytać projektu."
+
+#: tb2/file_preview.py:154
+msgid "Kein Entwurf gefunden."
+msgstr "Nie znaleziono projektu."
+
+#: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
+msgid "Vorschau"
+msgstr "Podgląd"

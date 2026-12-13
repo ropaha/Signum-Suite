@@ -1701,3 +1701,27 @@ msgstr "Il testo potrebbe essere incompleto."
 
 msgid "Keine Textzeilen erkannt."
 msgstr "Nessuna riga di testo rilevata."
+
+#: tb2/file_preview.py:60
+msgid "Schrifttexte"
+msgstr "Righe di testo"
+
+#: tb2/file_preview.py:62
+msgid "Entwurf"
+msgstr "Progetto"
+
+#: tb2/file_preview.py:149
+msgid "Entwurf möglicherweise veraltet."
+msgstr "Il progetto potrebbe non essere aggiornato."
+
+#: tb2/file_preview.py:152
+msgid "Entwurf nicht lesbar."
+msgstr "Progetto illeggibile."
+
+#: tb2/file_preview.py:154
+msgid "Kein Entwurf gefunden."
+msgstr "Nessun progetto trovato."
+
+#: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
+msgid "Vorschau"
+msgstr "Anteprima"
