@@ -36,6 +36,7 @@ from tb2.glyphs import PROFILES, find_all, has_glyph_80_marker_80_pattern, has_g
 from tb2.counter import counter_lines, SPACE_CODE
 from tb2.file_preview import FilePreview
 from tb2.window_position import center_window
+from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk, font as tkfont
@@ -256,8 +257,8 @@ class App(tk.Tk):
         self.language_bindings = LanguageBindings()
         apply_window_icon(self)
         self.title(window_title("TB2-Negativtester", APP_VERSION))
-        center_window(self, 900, 560)
         self.minsize(800, 480)
+        remember_window(self, "negativtester")
         self.events: queue.Queue = queue.Queue()
         self.preview = None
         self.scanning = False
