@@ -91,6 +91,8 @@ def migrate_folder_history(data):
     result = dict(data)
     root = result.get("signum_root")
     legacy = result.get("last_folder")
+    if "last_folder" not in result:
+        return result
     if not root:
         inferred = root_from_folder(legacy)
         if inferred is not None:
@@ -102,5 +104,9 @@ def migrate_folder_history(data):
     histories = result.get("folder_history", {})
     if valid_folder(key, legacy) is not None:
         result["folder_history"] = add_recent_folder(key, legacy, histories)
+        selection = result.get("folder_at_root", {})
+        selection = dict(selection) if isinstance(selection, dict) else {}
+        selection[key] = valid_folder(key, legacy) == tbl_root(key)
+        result["folder_at_root"] = selection
         result.pop("last_folder", None)
     return result
