@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 
+from tb2.variable_search import matches_variable_contour
 from tb2.glyphs import WHOLE_WORD_ANCHORS, WHOLE_WORD_PROFILES, find_all, glyph_char_codes
 
 def _record(data, pos, matches):
@@ -164,4 +165,5 @@ def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
 
 def contains_whole_word(data: bytes, term: str, case_sensitive: bool = False) -> bool:
     return bool(term) and (_plain_match(data, term, case_sensitive) or
-                           _glyph_match(data, term, case_sensitive))
+                           _glyph_match(data, term, case_sensitive) or
+                           matches_variable_contour(data, term, case_sensitive, True))
