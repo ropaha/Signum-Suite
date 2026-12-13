@@ -1586,10 +1586,6 @@ msgstr "Language"
 msgid "Verzeichnisse"
 msgstr "Directories"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Signum TBL folder"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Export folder"
