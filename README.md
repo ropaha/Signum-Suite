@@ -30,7 +30,7 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 
 ## Programmdokumentation
 
-[Textfinder](docs/signum-textfinder.md) · [Textcounter](docs/signum-textcounter.md) · [Analyzer](docs/signum-analyzer.md)
+[Textfinder](docs/signum-textfinder.md) · [Textcounter](docs/signum-textcounter.md) · [Analyzer](docs/signum-analyzer.md) · [Einstellungen](docs/signum-settings.md)
 
 ## Funktionen
 
