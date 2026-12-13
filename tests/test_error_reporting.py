@@ -54,6 +54,18 @@ def test_email_url(monkeypatch, version):
     body = fields["body"][0]
     assert "Branch: dev | Commit: abc123" in body
     assert "Windows: 10.0.26300" in body
-    assert f"Signum: {version}\n" in body
+    assert f"Signum: {version}\r\n" in body
+    assert "%0D%0A" in url.query
+    assert "\n" not in body.replace("\r\n", "")
+    assert "\r" not in body.replace("\r\n", "")
     assert "Tatsächliches Ergebnis:" in body
     assert "TB2-/TBL- und LST-Datei" in body
+
+
+@pytest.mark.parametrize("version", ["2.5.0", "2.4.1-dev", "2.4.1-beta.123.1"])
+def test_issue_url(monkeypatch, version):
+    monkeypatch.setattr(error_reporting, "APP_VERSION", version)
+    url = urlsplit(error_reporting.issue_url())
+    assert url.netloc == "github.com"
+    assert url.path == "/ropaha/TB2-Textfinder/issues/new"
+    assert parse_qs(url.query) == {"template": ["bug_report.yml"], "version": [version]}

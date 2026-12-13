@@ -14,11 +14,16 @@ SUPPORT_EMAIL = "textfinder@hagen.me"
 ISSUE_URL = "https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_report.yml"
 
 
+def issue_url():
+    return ISSUE_URL + "&" + urlencode({"version": APP_VERSION}, quote_via=quote)
+
+
 def email_url(app_title):
     subject = f"{app_title} {APP_VERSION} – Bug report"
     body = f"{app_title} {APP_VERSION}\n{info_identity()}\nWindows: {platform.version()}\nSignum: {signum_version()}\n\n"
     body += _("Fehlerbeschreibung:") + "\n\n" + _("Erwartetes Ergebnis:") + "\n\n" + _("Tatsächliches Ergebnis:") + "\n\n"
     body += _("Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen.")
+    body = body.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r\n")
     return "mailto:" + SUPPORT_EMAIL + "?" + urlencode({"subject": subject, "body": body}, quote_via=quote)
 
 
@@ -40,7 +45,7 @@ def show_error_report(parent, app_title):
     buttons = ttk.Frame(body)
     buttons.pack(side="bottom", fill="x")
     ttk.Button(buttons, text=_("GitHub-Issue öffnen"),
-               command=lambda: webbrowser.open(ISSUE_URL)).pack(side="left")
+               command=lambda: webbrowser.open(issue_url())).pack(side="left")
     ttk.Button(buttons, text=_("E-Mail schreiben"),
                command=lambda: webbrowser.open(email_url(app_title))).pack(side="left", padx=8)
     ttk.Button(buttons, text=_("Schließen"), command=dialog.destroy).pack(side="right")

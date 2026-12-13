@@ -1154,7 +1154,7 @@ msgstr ""
 msgid "Ressourcenstatus"
 msgstr ""
 
-#: TB2_Analyzer.py:280 tb2/analyzer_resource_dialog.py:64 tb2/dialogs.py:33 tb2/dialogs.py:58 tb2/dialogs.py:80 tb2/dialogs.py:100 tb2/dialogs.py:123 tools/Signum_Regressiontester.py:374 tools/Signum_Regressiontester.py:407 tools/TB2_Negativtester.py:981 tb2/error_reporting.py:46 tb2/file_preview.py:96 tb2/resource_catalog_dialog.py:151
+#: TB2_Analyzer.py:280 tb2/analyzer_resource_dialog.py:64 tb2/dialogs.py:33 tb2/dialogs.py:58 tb2/dialogs.py:80 tb2/dialogs.py:100 tb2/dialogs.py:123 tools/Signum_Regressiontester.py:374 tools/Signum_Regressiontester.py:407 tools/TB2_Negativtester.py:981 tb2/error_reporting.py:51 tb2/file_preview.py:96 tb2/resource_catalog_dialog.py:151
 msgid "Schließen"
 msgstr ""
 
@@ -1799,43 +1799,43 @@ msgstr ""
 msgid "Alle zuklappen"
 msgstr ""
 
-#: tb2/error_reporting.py:27 tb2/dialogs.py:56
+#: tb2/error_reporting.py:32 tb2/dialogs.py:56
 msgid "Fehler melden …"
 msgstr ""
 
-#: tb2/error_reporting.py:34
+#: tb2/error_reporting.py:39
 msgid "Beschreibe den Fehler und das erwartete Ergebnis."
 msgstr ""
 
-#: tb2/error_reporting.py:35
+#: tb2/error_reporting.py:40
 msgid "Bei Erkennungsfehlern: TB2-/TBL-Datei und aus Signum exportierte LST-Datei privat per E-Mail senden."
 msgstr ""
 
-#: tb2/error_reporting.py:36
+#: tb2/error_reporting.py:41
 msgid "Keine vertraulichen Dateien öffentlich anhängen."
 msgstr ""
 
-#: tb2/error_reporting.py:42
+#: tb2/error_reporting.py:47
 msgid "GitHub-Issue öffnen"
 msgstr ""
 
-#: tb2/error_reporting.py:44
+#: tb2/error_reporting.py:49
 msgid "E-Mail schreiben"
 msgstr ""
 
-#: tb2/error_reporting.py:20
+#: tb2/error_reporting.py:24
 msgid "Fehlerbeschreibung:"
 msgstr ""
 
-#: tb2/error_reporting.py:20
+#: tb2/error_reporting.py:24
 msgid "Erwartetes Ergebnis:"
 msgstr ""
 
-#: tb2/error_reporting.py:20
+#: tb2/error_reporting.py:24
 msgid "Tatsächliches Ergebnis:"
 msgstr ""
 
-#: tb2/error_reporting.py:21
+#: tb2/error_reporting.py:25
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr ""
 
