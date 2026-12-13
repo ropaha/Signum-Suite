@@ -1741,3 +1741,7 @@ msgstr "Wybierz folder główny instalacji Signum.\n\nMusi on zawierać podfolde
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
 msgstr "Wybierz folder …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Anulowanie sprawdzania zasobów …"
