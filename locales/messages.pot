@@ -214,7 +214,7 @@ msgstr ""
 msgid "Bitte einen Suchtext eingeben."
 msgstr ""
 
-#: TB2_Analyzer.py:333 TB2_Textcounter.py:278 TB2_Textfinder.py:253 tools/TB2_Negativtester.py:521 tb2/settings_dialog.py:103 tb2/settings_dialog.py:147 tb2/directory_validation.py:40
+#: TB2_Analyzer.py:333 TB2_Textcounter.py:278 TB2_Textfinder.py:253 tools/TB2_Negativtester.py:521 tb2/settings_dialog.py:103 tb2/settings_dialog.py:147 tb2/directory_validation.py:41
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr ""
 
@@ -1786,7 +1786,7 @@ msgstr ""
 msgid "Ungültiger Signum-Stammordner. Fehlende Unterverzeichnisse: {folders}"
 msgstr ""
 
-#: tb2/directory_validation.py:38
+#: tb2/directory_validation.py:37
 msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
 msgstr ""
 
