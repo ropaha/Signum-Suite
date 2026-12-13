@@ -2,6 +2,8 @@
 
 Lokales Anwenderprogramm zur Ermittlung von Zeichen- und Zeilenanzahlen nach Schriftart in TB2-/TBL-Dateien. Start über `TB2_Textcounter.py` oder `TB2_Textcounter.exe`.
 
+<!-- Screenshot: ../images/screenshots/signum-textcounter-de.png -->
+
 ## Bedienung
 
 1. Ordner innerhalb des Signum-TBL-Ordners auswählen.

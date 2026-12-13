@@ -2,6 +2,8 @@
 
 Lokales Anwenderprogramm zur Qualitätskontrolle von TB2-/TBL-Beständen. Start über `Start_TB2_Analyzer.bat` oder `TB2_Analyzer.exe`.
 
+<!-- Screenshot: ../images/screenshots/signum-analyzer-de.png -->
+
 ## Bedienung
 
 1. Ordner auswählen und Analyse starten.
