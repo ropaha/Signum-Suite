@@ -1745,3 +1745,7 @@ msgstr "Sélectionner un dossier …"
 #: tb2/resource_startup.py:128
 msgid "Ressourcenprüfung wird abgebrochen …"
 msgstr "Annulation de la vérification des ressources …"
+
+#: tb2/resource_startup.py:81
+msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
+msgstr "Le catalogue de ressources existant reste utilisé."
