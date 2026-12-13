@@ -5,7 +5,7 @@ import threading
 import tkinter as tk
 from tkinter import ttk, font as tkfont
 
-from PIL import Image, ImageTk
+from PIL import Image, ImageOps, ImageTk
 
 from tb2.counter import counter_lines
 from tb2.i18n import _ as tr
@@ -35,6 +35,14 @@ def read_design(path):
         return None, False
     with Image.open(jpg) as image:
         return image.convert("RGB"), jpg.stat().st_mtime_ns < source.stat().st_mtime_ns
+
+
+def has_preview_text(rows):
+    return any(len(text.replace(" ", "")) >= 3 for _, text in rows)
+
+
+def scale_design(image, width, height):
+    return ImageOps.contain(image, (width, height), Image.Resampling.LANCZOS)
 
 
 class FilePreview(tk.Toplevel):
@@ -77,10 +85,10 @@ class FilePreview(tk.Toplevel):
         horizontal = ttk.Scrollbar(table, orient="horizontal", command=self.tree.xview)
         horizontal.grid(row=1, column=0, sticky="ew")
         self.tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
-        self.status = ttk.Label(frame, wraplength=650)
-        self.status.pack(side="bottom", fill="x", pady=8)
+        self.status = ttk.Label(table, wraplength=650)
+        self.status.grid(row=2, column=0, columnspan=2, sticky="ew", pady=8)
         actions = ttk.Frame(frame)
-        actions.pack(side="bottom", fill="x", before=self.status)
+        actions.pack(side="bottom", fill="x", pady=(8, 0))
         self.open_button = ttk.Button(actions, text=tr("Datei öffnen"),
                                       command=lambda: open_file(self.path) if self.path else None)
         self.open_button.pack(side="left", padx=4)
@@ -143,7 +151,7 @@ class FilePreview(tk.Toplevel):
         self.design = design
         if design is not None:
             self.tabs.tab(1, state="normal")
-            if not rows:
+            if not has_preview_text(rows):
                 self.tabs.select(1)
             if stale:
                 self.design_notice.configure(text=tr("Entwurf möglicherweise veraltet."))
@@ -171,8 +179,7 @@ class FilePreview(tk.Toplevel):
         height = self.design_frame.winfo_height()
         if width < 2 or height < 2:
             return
-        image = self.design.copy()
-        image.thumbnail((width, height), Image.Resampling.LANCZOS)
+        image = scale_design(self.design, width, height)
         self.photo = ImageTk.PhotoImage(image, master=self)
         self.image_label.configure(image=self.photo)
 
