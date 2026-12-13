@@ -6,6 +6,10 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Gemeinsame Verzeichnisverwaltung für alle fünf Programme: verbindlicher Signum-Stammordner, daraus abgeleiteter TBL-Ordner und bis zu zehn zuletzt verwendete Unterordner je Stammordner. Migration vorhandener Einstellungen; Auswahl auf den aktiven TBL-Baum begrenzt.
+- Lokalisierter Willkommensdialog bei fehlendem oder ungültigem Stammordner; beim Wechsel des Stammordners wird der Ressourcenkatalog vor dem Speichern neu aufgebaut, auch bei deaktivierter automatischer Prüfung. Interne Ressourcendialoge verwenden den gemeinsamen Stammordner.
+- Automatisierte Tests für Verzeichnisvalidierung, Migration und getrennte Historien; lokale Funktionsprüfung einschließlich Stammordnerwechsel und Ersteinrichtung, CI erfolgreich.
+
 - Gemeinsame Fenstergrößenverwaltung für alle fünf Programme, Vorschau, Analyzer-Detailansicht und Einstellungsdialog. Letzte normale Fenstergröße pro Fenster speichern; Mindestgrößen und Monitorzentrierung bleiben erhalten.
 - Option „Letzte Fenstergröße merken“ unter Allgemein, standardmäßig aktiv, in allen sieben Sprachen. Bei deaktivierter Option geöffnete Fenster überschreiben gespeicherte Größen auch nach Reaktivierung nicht. Automatisierte Validierungs- und Sitzungstests sowie lokale Funktionsprüfung.
 
