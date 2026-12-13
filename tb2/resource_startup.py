@@ -1,5 +1,7 @@
 """Shared startup resource check, with delayed progress UI."""
+import os
 import queue
+import tempfile
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
@@ -7,7 +9,7 @@ from pathlib import Path
 
 from tb2.directory_validation import validate_directory
 from tb2.i18n import _
-from tb2.resource_catalog import load_catalog, refresh_catalog, ResourceRefreshCancelled
+from tb2.resource_catalog import catalog_path, load_catalog, refresh_catalog, ResourceRefreshCancelled
 from tb2.settings import load_option, save_option
 from tb2.directory_management import tbl_root
 from tb2.window_position import center_window
@@ -56,32 +58,64 @@ def ensure_signum_root():
             if not selected:
                 return False
             if validate_directory(parent, selected, "signum_root"):
-                if save_option("signum_root", str(Path(selected).resolve())):
-                    return True
-                messagebox.showerror(_("Einstellungen"), _("Speichern fehlgeschlagen"), parent=parent)
+                root = str(Path(selected).resolve())
+                return switch_resource_root(parent, root, lambda: save_option("signum_root", root))
     finally:
         parent.destroy()
 
 
 def startup_resources(parent):
     root = load_option("signum_root", "")
-    if not root:
-        return
-    if not validate_directory(parent, root, "signum_root"):
-        return
-    if not load_option("resource_auto_check", True):
-        previous = load_catalog()
-        if previous is not None and not previous["errors"] and previous["resource_root"] == str(Path(root).resolve()):
-            return
+    if not root or not validate_directory(parent, root, "signum_root"):
+        return False
+    previous = load_catalog()
+    usable = previous is not None and not previous["errors"] and previous["resource_root"] == str(Path(root).resolve())
+    if not load_option("resource_auto_check", True) and usable:
+        return True
 
     parent.withdraw()
     try:
-        run_resource_refresh(parent, root)
+        if run_resource_refresh(parent, root):
+            return True
+        if usable:
+            messagebox.showwarning(_("Ressourcenkatalog"), _("Der bisherige Ressourcenkatalog wird weiterverwendet."), parent=parent)
+        return usable
     finally:
         parent.deiconify()
 
 
-def run_resource_refresh(parent, root, *, force=False):
+def switch_resource_root(parent, root, save_settings):
+    """Stage a new catalog and restore the old one if settings cannot be saved."""
+    try:
+        path = catalog_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+            staged = Path(folder) / "new.json"
+            backup = Path(folder) / "old.json"
+            if not run_resource_refresh(parent, root, force=True, path=staged):
+                return False
+            existed = path.exists()
+            if existed:
+                backup.write_bytes(path.read_bytes())
+            os.replace(staged, path)
+            try:
+                saved = save_settings()
+            except Exception:
+                saved = False
+            if saved:
+                return True
+            if existed:
+                os.replace(backup, path)
+            else:
+                path.unlink()
+            messagebox.showerror(_("Einstellungen"), _("Speichern fehlgeschlagen"), parent=parent)
+            return False
+    except OSError as exc:
+        messagebox.showerror(_("Ressourcenkatalog"), str(exc), parent=parent)
+        return False
+
+
+def run_resource_refresh(parent, root, *, force=False, path=None):
     previous_grab = parent.grab_current()
     results = queue.Queue()
     progress = queue.Queue(maxsize=1)
@@ -101,7 +135,7 @@ def run_resource_refresh(parent, root, *, force=False):
 
     def worker():
         try:
-            refresh_catalog(root, progress=report, force=force, stop=stop)
+            refresh_catalog(root, progress=report, force=force, stop=stop, path=path)
             results.put(None)
         except ResourceRefreshCancelled:
             results.put(cancelled)
