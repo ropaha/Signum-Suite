@@ -33,7 +33,7 @@ msgstr ""
 msgid " | Geprüfte Dokumente: {count}"
 msgstr ""
 
-#: TB2_Analyzer.py:368 TB2_Textcounter.py:287 TB2_Textfinder.py:269 tools/Signum_Regressiontester.py:508 tools/TB2_Negativtester.py:856 tools/TB2_Negativtester.py:1220 tb2/settings_dialog.py:164 tb2/resource_startup.py:46
+#: TB2_Analyzer.py:368 TB2_Textcounter.py:287 TB2_Textfinder.py:269 tools/Signum_Regressiontester.py:508 tools/TB2_Negativtester.py:856 tools/TB2_Negativtester.py:1220 tb2/settings_dialog.py:164 tb2/resource_startup.py:46 tb2/resource_startup.py:130
 msgid "Abbrechen"
 msgstr ""
 
@@ -1121,11 +1121,11 @@ msgstr ""
 msgid "Ressourcen überprüfen"
 msgstr ""
 
-#: tb2/resource_startup.py:117 tb2/resource_catalog_dialog.py:113
+#: tb2/resource_startup.py:120 tb2/resource_catalog_dialog.py:113
 msgid "Ressourcendateien werden gesucht …"
 msgstr ""
 
-#: tb2/settings_dialog.py:91 tb2/settings_dialog.py:99 tb2/settings_dialog.py:103 tb2/settings_dialog.py:106 tb2/resource_startup.py:112 tb2/resource_startup.py:145 tb2/resource_catalog_dialog.py:98 tb2/resource_catalog_dialog.py:106 tb2/resource_catalog_dialog.py:131
+#: tb2/settings_dialog.py:91 tb2/settings_dialog.py:99 tb2/settings_dialog.py:103 tb2/settings_dialog.py:106 tb2/resource_startup.py:116 tb2/resource_startup.py:159 tb2/resource_catalog_dialog.py:98 tb2/resource_catalog_dialog.py:106 tb2/resource_catalog_dialog.py:131
 msgid "Ressourcenkatalog"
 msgstr ""
 
@@ -1904,4 +1904,8 @@ msgstr ""
 
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
+msgstr ""
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
 msgstr ""
