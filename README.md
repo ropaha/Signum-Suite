@@ -70,14 +70,20 @@ Unter **Einstellungen → Allgemein** lässt sich **Letzte Fenstergröße merken
 
 Unter `%LOCALAPPDATA%\Signum Textfinder` liegen die gemeinsamen Einstellungen (`TB2-Textfinder.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
 
-## Ressourcenkatalog
+## Ersteinrichtung und Verzeichnisse
 
-In **Einstellungen → Verzeichnisse** den Signum-Stammordner auswählen. Dieser muss die Unterordner `TBL`, `FNT`, `STN`, `ORN` und `BAU` enthalten. Der Signum-TBL-Ordner darf auch ein Unterordner innerhalb von `TBL` sein.
+Beim ersten Start ohne gültigen Signum-Stammordner führt ein Willkommensdialog zur Ordnerauswahl. Der Stammordner muss die Unterordner `TBL`, `FNT`, `STN`, `ORN` und `BAU` enthalten. Bei Abbruch wird das Programm nicht gestartet. Vorhandene gültige Einstellungen werden übernommen.
+
+- Der gemeinsame Stammordner lässt sich unter **Einstellungen → Verzeichnisse** ändern. Der TBL-Ordner wird daraus automatisch abgeleitet.
+- Die Ordnerauswahl im Hauptfenster aller fünf Programme bietet den TBL-Ordner und bis zu zehn zuletzt verwendete Unterordner. Die Historie und letzte Auswahl werden je Stammordner gespeichert und programmübergreifend verwendet.
+- Nur der aktive TBL-Ordner und seine Unterordner sind als Such- oder Prüfverzeichnis zulässig. Beim Wechsel des Stammordners wird der Ressourcenkatalog vor dem Speichern neu erstellt.
+
+## Ressourcenkatalog
 
 Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Textfinder` erfasst FNT-, FN2-, FN3-, STN-, ORN- und BAU-Dateien mit relativen Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.
 
 - Beim Programmstart werden neue, geänderte und entfernte Ressourcen automatisch berücksichtigt. Unveränderte Dateien werden anhand von Pfad, Größe und Änderungszeitpunkt erkannt und nicht erneut gehasht.
-- Ein fehlender oder inkompatibler Katalog wird bei gültigem Stammordner neu aufgebaut, auch wenn die automatische Prüfung deaktiviert ist.
+- Ein fehlender, inkompatibler oder einem anderen Stammordner zugeordneter Katalog wird bei gültigem Stammordner neu aufgebaut, auch wenn die automatische Prüfung deaktiviert ist.
 - Unter **Einstellungen → Ressourcenkatalog** lässt sich die automatische Prüfung deaktivieren. Die drei Anwenderprogramme zeigen dann einen dauerhaften Hinweis an. Änderungen am Ressourcenbestand können bis zur nächsten Aktualisierung unberücksichtigt bleiben.
 - **Ressourcenkatalog neu erstellen** berechnet alle Prüfsummen erneut, unabhängig von der automatischen Prüfung. Änderungen am Stammordner müssen vorher gespeichert werden.
 - Bei längeren automatischen Prüfungen erscheint nach 1,5 Sekunden eine Fortschrittsanzeige. Bei Lesefehlern bleibt der bisherige Katalog erhalten.

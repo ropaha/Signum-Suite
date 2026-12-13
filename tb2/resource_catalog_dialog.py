@@ -9,7 +9,7 @@ from .version import RESOURCE_SCHEMA_VERSION
 from .window_position import center_window
 from .i18n import _
 from .formatting import format_datetime, format_number
-from .settings import load_option, remember_directory, load_export_folder, remember_export_folder
+from .settings import load_option, load_export_folder, remember_export_folder
 
 def show_resource_catalog(parent, *, analyze_fonts=False):
     existing = getattr(parent, "_resource_dialog", None)
@@ -23,19 +23,12 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
     body = ttk.Frame(dialog, padding=12)
     body.pack(fill="both", expand=True)
     data = load_catalog()
-    root = tk.StringVar(value=load_option("signum_root", "") or (data or {}).get("resource_root", ""))
+    root = tk.StringVar(value=load_option("signum_root", ""))
     status = tk.StringVar()
     ttk.Label(body, text=_("Ressourcenordner (inkl. Unterordner)")).pack(anchor="w")
     row = ttk.Frame(body)
     row.pack(fill="x", pady=5)
-    entry = ttk.Entry(row, textvariable=root, width=55)
-    entry.pack(side="left", fill="x", expand=True)
-    def choose():
-        folder = filedialog.askdirectory(parent=dialog, title=_("Signum-Ordner …"), initialdir=root.get() or None)
-        if folder and validate_directory(dialog, folder, "signum_root"):
-            root.set(folder)
-    choose_button = ttk.Button(row, text=_("Signum-Ordner …"), command=choose)
-    choose_button.pack(side="left", padx=(5, 0))
+    ttk.Label(row, textvariable=root, wraplength=480).pack(side="left", fill="x", expand=True)
     tree = ttk.Treeview(body, columns=("type", "count", "unique"), show="headings", height=6)
     tree.heading("type", text=_("Dateityp"))
     tree.heading("count", text=_("Anzahl"))
@@ -99,23 +92,23 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
         running = False
         progress_bar.stop()
         progress_bar.configure(mode="determinate", value=0)
-        for widget in (entry, choose_button, scan_button):
+        for widget in (scan_button,):
             widget.configure(state="normal")
         if error is not None:
             messagebox.showerror(_("Ressourcenkatalog"), error, parent=dialog)
         else:
             data = result
-            remember_directory("signum_root", data["resource_root"])
         refresh()
     def scan():
         nonlocal running
+        root.set(load_option("signum_root", ""))
         if not root.get().strip():
             messagebox.showwarning(_("Ressourcenkatalog"), _("Bitte einen Ordner auswählen."), parent=dialog)
             return
         if not validate_directory(dialog, root.get(), "signum_root"):
             return
         running = True
-        for widget in (entry, choose_button, scan_button, export_button):
+        for widget in (scan_button, export_button):
             widget.configure(state="disabled")
         status.set(_("Ressourcendateien werden gesucht …"))
         progress_bar.configure(mode="indeterminate")

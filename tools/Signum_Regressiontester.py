@@ -32,7 +32,8 @@ from tb2.result_rows import configure_result_rows, row_tags
 from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_catalog import load_catalog
 from tb2.resource_validation import ResourceIndex
-from tb2.settings import load_last_folder, remember_last_folder, load_export_folder, remember_export_folder, load_option, bind_option
+from tb2.folder_combobox import FolderCombobox
+from tb2.settings import load_last_folder, load_export_folder, remember_export_folder, load_option, bind_option
 
 def parser_hashes():
     base = Path(__file__).resolve().parents[1]
@@ -205,8 +206,9 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "last_folder" in changes:
-            self.rootdir.set(changes["last_folder"])
+        if "signum_root" in changes:
+            self.rootdir.set(load_last_folder())
+        self.entry.refresh()
         language_changed = "language" in changes
         filter_index = self.filter.current()
         if language_changed:
@@ -248,7 +250,7 @@ class App(tk.Tk):
         folder = ttk.Frame(frame)
         folder.pack(fill="x")
         self._localized(ttk.Label, folder, text=lambda: tr("Ordner:")).pack(side="left")
-        self.entry = ttk.Entry(folder, textvariable=self.rootdir)
+        self.entry = FolderCombobox(folder, textvariable=self.rootdir)
         self.entry.pack(side="left", fill="x", expand=True, padx=10)
         self.choose = self._localized(ttk.Button, folder, text=lambda: tr("Signum-TBL-Ordner …"), command=self.pick)
         self.choose.pack(side="right")
@@ -438,7 +440,7 @@ class App(tk.Tk):
         p = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.rootdir.get() or None)
         if p and validate_directory(self, p, "last_folder"):
             self.rootdir.set(p)
-            remember_last_folder(p)
+            self.entry.remember(p)
     def close(self):
         if self.running:
             self.cancel_scan()
@@ -459,7 +461,7 @@ class App(tk.Tk):
             return
         root = Path(self.rootdir.get()).resolve()
         mode = self.mode.get()
-        remember_last_folder(root)
+        self.entry.remember(root)
         old = None
         if comparison:
             p = filedialog.askopenfilename(filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None)
@@ -565,7 +567,9 @@ class App(tk.Tk):
 if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
-    from tb2.resource_startup import startup_resources
+    from tb2.resource_startup import ensure_signum_root, startup_resources
+    if not ensure_signum_root():
+        raise SystemExit(0)
     app = App()
     startup_resources(app)
     app.mainloop()

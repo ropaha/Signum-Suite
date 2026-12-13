@@ -18,7 +18,8 @@ from tb2.resource_catalog import load_catalog
 from tb2.font_consolidation import group_fonts, group_labels
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
-from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
+from tb2.folder_combobox import FolderCombobox
+from tb2.settings import load_last_folder, load_option, bind_option
 from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from pathlib import Path
@@ -80,8 +81,9 @@ class App(tk.Tk):
         if changes is None:
             return
         self.resource_notice.refresh()
-        if "last_folder" in changes:
-            self.folder.set(changes["last_folder"])
+        if "signum_root" in changes:
+            self.folder.set(load_last_folder())
+        self.entry.refresh()
         language_changed = "language" in changes
         if language_changed:
             set_language(changes["language"])
@@ -121,7 +123,7 @@ class App(tk.Tk):
         frame = ttk.Frame(self, padding=14)
         frame.pack(fill="both", expand=True)
         self._localized(ttk.Label, frame, text=lambda: tr("Ordner:")).grid(row=0, column=0, sticky="w")
-        self.entry = ttk.Entry(frame, textvariable=self.folder)
+        self.entry = FolderCombobox(frame, textvariable=self.folder)
         self.entry.grid(row=0, column=1, sticky="ew", padx=10)
         self.choose_button = self._localized(ttk.Button, frame, text=lambda: tr("Signum-TBL-Ordner …"), command=self.choose)
         self.choose_button.grid(row=0, column=2)
@@ -178,7 +180,7 @@ class App(tk.Tk):
         selected = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
         if selected and validate_directory(self, selected, "last_folder"):
             self.folder.set(selected)
-            remember_last_folder(selected)
+            self.entry.remember(selected)
 
     def update_button(self, *_):
         if not self.running:
@@ -277,7 +279,7 @@ class App(tk.Tk):
             return
         if not validate_directory(self, self.folder.get().strip(), "last_folder"):
             return
-        remember_last_folder(self.folder.get().strip())
+        self.entry.remember(self.folder.get().strip())
         self.clear()
         self.started_at = perf_counter()
         self.running = True
@@ -358,7 +360,9 @@ class App(tk.Tk):
 if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
-    from tb2.resource_startup import startup_resources
+    from tb2.resource_startup import ensure_signum_root, startup_resources
+    if not ensure_signum_root():
+        raise SystemExit(0)
     app = App()
     startup_resources(app)
     app.mainloop()

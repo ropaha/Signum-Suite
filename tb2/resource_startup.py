@@ -2,15 +2,65 @@
 import queue
 import threading
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 
 from tb2.directory_validation import validate_directory
 from tb2.i18n import _
 from tb2.resource_catalog import load_catalog, refresh_catalog
-from tb2.settings import load_option
+from tb2.settings import load_option, save_option
+from tb2.directory_management import tbl_root
 from tb2.window_position import center_window
 from tb2.app_identity import apply_window_icon
+
+
+def ensure_signum_root():
+    """Ask before constructing the application; cancellation leaves settings intact."""
+    root = load_option("signum_root", "")
+    if tbl_root(root) is not None:
+        return True
+    parent = tk.Tk()
+    parent.withdraw()
+    try:
+        accepted = tk.BooleanVar(parent, value=False)
+        dialog = tk.Toplevel(parent)
+        dialog.title(_("Signum – Ersteinrichtung"))
+        apply_window_icon(dialog)
+        dialog.resizable(False, False)
+        body = ttk.Frame(dialog, padding=20)
+        body.pack(fill="both", expand=True)
+        ttk.Label(body, text=_("Willkommen!"), font=("TkDefaultFont", 14, "bold")).pack(anchor="w")
+        ttk.Label(body, wraplength=420, justify="left", text=_(
+            "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\n"
+            "Dieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\n"
+            "Anschließend wird der Ressourcenkatalog automatisch erstellt."
+        )).pack(anchor="w", pady=12)
+        buttons = ttk.Frame(body)
+        buttons.pack(fill="x")
+
+        def proceed():
+            accepted.set(True)
+            dialog.destroy()
+
+        ttk.Button(buttons, text=_("Ordner auswählen …"), command=proceed).pack(side="right")
+        ttk.Button(buttons, text=_("Abbrechen"), command=dialog.destroy).pack(side="right", padx=8)
+        dialog.bind("<Escape>", lambda _event: dialog.destroy())
+        dialog.update_idletasks()
+        center_window(dialog, dialog.winfo_reqwidth(), dialog.winfo_reqheight())
+        dialog.grab_set()
+        parent.wait_window(dialog)
+        if not accepted.get():
+            return False
+        while True:
+            selected = filedialog.askdirectory(parent=parent, title=_("Signum-Ordner …"))
+            if not selected:
+                return False
+            if validate_directory(parent, selected, "signum_root"):
+                if save_option("signum_root", str(Path(selected).resolve())):
+                    return True
+                messagebox.showerror(_("Einstellungen"), _("Speichern fehlgeschlagen"), parent=parent)
+    finally:
+        parent.destroy()
 
 
 def startup_resources(parent):

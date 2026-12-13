@@ -1586,10 +1586,6 @@ msgstr "Taal"
 msgid "Verzeichnisse"
 msgstr "Mappen"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Signum-TBL-map"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Exportmap"
@@ -1729,3 +1725,19 @@ msgstr "Voorbeeld"
 #: tb2/settings_dialog.py:85
 msgid "Letzte Fenstergröße merken"
 msgstr "Laatste venstergrootte onthouden"
+
+#: tb2/resource_startup.py:27
+msgid "Signum – Ersteinrichtung"
+msgstr "Signum – Eerste configuratie"
+
+#: tb2/resource_startup.py:32
+msgid "Willkommen!"
+msgstr "Welkom!"
+
+#: tb2/resource_startup.py:33
+msgid "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\nDieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\nAnschließend wird der Ressourcenkatalog automatisch erstellt."
+msgstr "Selecteer de hoofdmap van je Signum-installatie.\n\nDeze moet de submappen TBL, FNT, STN, ORN en BAU bevatten.\n\nDe resourcecatalogus wordt daarna automatisch aangemaakt."
+
+#: tb2/resource_startup.py:45
+msgid "Ordner auswählen …"
+msgstr "Map selecteren …"

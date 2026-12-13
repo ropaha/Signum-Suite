@@ -1586,10 +1586,6 @@ msgstr "Langue"
 msgid "Verzeichnisse"
 msgstr "Dossiers"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Dossier TBL Signum"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Dossier d’exportation"
@@ -1729,3 +1725,19 @@ msgstr "Aperçu"
 #: tb2/settings_dialog.py:85
 msgid "Letzte Fenstergröße merken"
 msgstr "Mémoriser la dernière taille de fenêtre"
+
+#: tb2/resource_startup.py:27
+msgid "Signum – Ersteinrichtung"
+msgstr "Signum – Configuration initiale"
+
+#: tb2/resource_startup.py:32
+msgid "Willkommen!"
+msgstr "Bienvenue !"
+
+#: tb2/resource_startup.py:33
+msgid "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\nDieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\nAnschließend wird der Ressourcenkatalog automatisch erstellt."
+msgstr "Sélectionnez le dossier racine de votre installation Signum.\n\nIl doit contenir les sous-dossiers TBL, FNT, STN, ORN et BAU.\n\nLe catalogue de ressources sera ensuite créé automatiquement."
+
+#: tb2/resource_startup.py:45
+msgid "Ordner auswählen …"
+msgstr "Sélectionner un dossier …"
