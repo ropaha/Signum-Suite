@@ -17,15 +17,19 @@ def remember_window(window, key, *, parent=None):
     size = valid_size(sizes.get(key), minimum) if enabled else minimum
     center_window(window, *size, parent=parent)
     normal_size = size
+    changed = False
 
     def configured(event):
-        nonlocal normal_size
+        nonlocal normal_size, changed
         if event.widget is window and window.state() == "normal":
             if event.width >= minimum[0] and event.height >= minimum[1]:
-                normal_size = (event.width, event.height)
+                new_size = (event.width, event.height)
+                if new_size != normal_size:
+                    normal_size = new_size
+                    changed = load_option("remember_window_size", True)
 
     def destroyed(event):
-        if event.widget is window and load_option("remember_window_size", True):
+        if event.widget is window and changed and load_option("remember_window_size", True):
             current = load_option("window_sizes", {})
             current[key] = list(normal_size)
             save_option("window_sizes", current)
