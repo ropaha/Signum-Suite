@@ -23,4 +23,4 @@ Weitere Informationen: [Ressourcenkatalog](../README.md#ressourcenkatalog).
 
 Keine Netzwerkübertragung, keine Änderungen an Originaldateien. Kein Diagnose-ZIP. Die Erkennung beruht auf empirisch untersuchten Formaten; null offene Prüffälle garantieren keine vollständige Texterkennung in anderen Beständen oder bereits teilweise erkannten Dateien.
 
-Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings.md).
+Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings-de.md).

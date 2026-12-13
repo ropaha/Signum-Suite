@@ -32,4 +32,4 @@ Die Auswertung erfolgt lokal und verändert keine Originaldateien. Unbekannte Da
 
 Bei Problemen siehe [Fehler melden](../README.md#fehler-melden).
 
-Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings.md).
+Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings-de.md).
