@@ -1741,3 +1741,7 @@ msgstr "Selecteer de hoofdmap van je Signum-installatie.\n\nDeze moet de submapp
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
 msgstr "Map selecteren …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Resourcecontrole wordt afgebroken …"
