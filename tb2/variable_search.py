@@ -11,7 +11,7 @@ def _word(value):
 
 
 def matches_variable_contour(data, term, case_sensitive=False, whole_word=False, *, file_header=None):
-    if not term:
+    if not term or (data[:4] if file_header is None else file_header) != b"\x53\x08\xcd\xab":
         return False
     codes = [glyph_char_codes(char, case_sensitive) for char in term]
     if any(not allowed for allowed in codes):
