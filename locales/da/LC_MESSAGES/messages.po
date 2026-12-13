@@ -1586,10 +1586,6 @@ msgstr "Sprog"
 msgid "Verzeichnisse"
 msgstr "Mapper"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Signum-TBL-mappe"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Eksportmappe"
