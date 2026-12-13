@@ -33,7 +33,7 @@ msgstr ""
 msgid " | Geprüfte Dokumente: {count}"
 msgstr ""
 
-#: TB2_Analyzer.py:368 TB2_Textcounter.py:287 TB2_Textfinder.py:269 tools/Signum_Regressiontester.py:507 tools/TB2_Negativtester.py:856 tools/TB2_Negativtester.py:1220 tb2/settings_dialog.py:164 tb2/resource_startup.py:46
+#: TB2_Analyzer.py:368 TB2_Textcounter.py:287 TB2_Textfinder.py:269 tools/Signum_Regressiontester.py:508 tools/TB2_Negativtester.py:856 tools/TB2_Negativtester.py:1220 tb2/settings_dialog.py:164 tb2/resource_startup.py:46
 msgid "Abbrechen"
 msgstr ""
 
@@ -48,7 +48,7 @@ msgstr ""
 msgid "Abbruch angefordert …"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:447
+#: tools/Signum_Regressiontester.py:448
 msgid "Abbruch angefordert. Nach Ende erneut schließen."
 msgstr ""
 
@@ -58,7 +58,7 @@ msgstr ""
 
 #: TB2_Textfinder.py:233
 #: TB2_Textfinder.py:241
-#: tools/Signum_Regressiontester.py:453
+#: tools/Signum_Regressiontester.py:454
 #: tools/TB2_Negativtester.py:470 TB2_Textcounter.py:274 TB2_Textcounter.py:300
 msgid "Abbruch läuft …"
 msgstr ""
@@ -74,7 +74,7 @@ msgid ""
 "Treffer – {seconds} s."
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:541
+#: tools/Signum_Regressiontester.py:542
 msgid "Abgebrochen – kein Ergebnis gespeichert."
 msgstr ""
 
@@ -83,19 +83,19 @@ msgstr ""
 msgid "Abgebrochen: {total}/{discovered}"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:478
+#: tools/Signum_Regressiontester.py:479
 msgid "Abweichender Quellordner"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:341
+#: tools/Signum_Regressiontester.py:342
 msgid "Aktuell"
 msgstr ""
 
 #: TB2_Analyzer.py:211
 #: tools/Signum_Regressiontester.py:222
 #: tools/Signum_Regressiontester.py:287
-#: tools/Signum_Regressiontester.py:497
-#: tools/Signum_Regressiontester.py:551
+#: tools/Signum_Regressiontester.py:498
+#: tools/Signum_Regressiontester.py:552
 msgid "Alle"
 msgstr ""
 
@@ -107,7 +107,7 @@ msgstr ""
 msgid "Alle Ressourcen"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:364
+#: tools/Signum_Regressiontester.py:365
 msgid "Alle Ressourcen anzeigen"
 msgstr ""
 
@@ -214,7 +214,7 @@ msgstr ""
 msgid "Bitte einen Suchtext eingeben."
 msgstr ""
 
-#: TB2_Analyzer.py:333 TB2_Textcounter.py:278 TB2_Textfinder.py:253 tools/TB2_Negativtester.py:521 tb2/settings_dialog.py:103 tb2/settings_dialog.py:147 tb2/directory_validation.py:41
+#: TB2_Analyzer.py:333 TB2_Textcounter.py:278 TB2_Textfinder.py:253 tools/TB2_Negativtester.py:521 tb2/settings_dialog.py:103 tb2/settings_dialog.py:147 tb2/directory_validation.py:40
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr ""
 
@@ -247,7 +247,7 @@ msgid "Bitte zuerst eine Datei in der Trefferliste markieren."
 msgstr ""
 
 #: tools/Signum_Regressiontester.py:325
-#: tools/Signum_Regressiontester.py:380
+#: tools/Signum_Regressiontester.py:381
 msgid "Bitte zuerst einen Scan durchführen."
 msgstr ""
 
@@ -269,7 +269,7 @@ msgid "Das Öffnen über die Dateizuordnung ist nur unter Windows verfügbar."
 msgstr ""
 
 #: tools/Signum_Regressiontester.py:310
-#: tools/Signum_Regressiontester.py:341
+#: tools/Signum_Regressiontester.py:342
 msgid "Datei"
 msgstr ""
 
@@ -308,7 +308,7 @@ msgstr ""
 msgid "Datei nicht gefunden"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:422
+#: tools/Signum_Regressiontester.py:423
 msgid "Datei nicht vorhanden oder außerhalb des Quellordners."
 msgstr ""
 
@@ -328,7 +328,7 @@ msgstr ""
 
 #: TB2_Textfinder.py:117
 #: tb2/analyzer_resource_dialog.py:65
-#: tools/Signum_Regressiontester.py:371
+#: tools/Signum_Regressiontester.py:372
 #: tools/TB2_Negativtester.py:324
 #: tb2/file_preview.py:92
 msgid "Datei öffnen"
@@ -337,7 +337,7 @@ msgstr ""
 #: TB2_Analyzer.py:124
 #: TB2_Analyzer.py:125
 #: tb2/analyzer_resource_dialog.py:39
-#: tools/Signum_Regressiontester.py:388
+#: tools/Signum_Regressiontester.py:389
 msgid "Dateien"
 msgstr ""
 
@@ -346,7 +346,7 @@ msgid "Dateien im Diagnose-ZIP"
 msgstr ""
 
 #: TB2_Textcounter.py:289
-#: tools/Signum_Regressiontester.py:509
+#: tools/Signum_Regressiontester.py:510
 msgid "Dateien werden ermittelt …"
 msgstr ""
 
@@ -391,14 +391,14 @@ msgstr ""
 #: TB2_Analyzer.py:124
 #: TB2_Analyzer.py:125
 #: TB2_Analyzer.py:231
-#: tools/Signum_Regressiontester.py:388
+#: tools/Signum_Regressiontester.py:389
 #: tools/TB2_Negativtester.py:381
 msgid "Dateiversion"
 msgstr ""
 
 #: tools/Signum_Regressiontester.py:303
-#: tools/Signum_Regressiontester.py:380
-#: tools/Signum_Regressiontester.py:385
+#: tools/Signum_Regressiontester.py:381
+#: tools/Signum_Regressiontester.py:386
 msgid "Dateiversionen"
 msgstr ""
 
@@ -589,11 +589,11 @@ msgid "Gefundene Dateien (vollständiger Pfad):"
 msgstr ""
 
 #: TB2_Analyzer.py:180
-#: tools/Signum_Regressiontester.py:402
+#: tools/Signum_Regressiontester.py:403
 msgid "Gesamt"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:563
+#: tools/Signum_Regressiontester.py:564
 #, python-brace-format
 msgid "Gespeichert: {path}"
 msgstr ""
@@ -624,7 +624,7 @@ msgstr ""
 msgid "Gesuchter Text:"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:388
+#: tools/Signum_Regressiontester.py:389
 msgid "Gezählt"
 msgstr ""
 
@@ -632,7 +632,7 @@ msgstr ""
 msgid "Groß-/Kleinschreibung beachten"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:458
+#: tools/Signum_Regressiontester.py:459
 msgid "Gültigen Quellordner wählen."
 msgstr ""
 
@@ -861,7 +861,7 @@ msgstr ""
 msgid "Nicht mehr sicher erkannt"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:472
+#: tools/Signum_Regressiontester.py:473
 #, python-brace-format
 msgid "Nicht unterstütztes JSON-Schema: {schema} (erwartet: 1)."
 msgstr ""
@@ -928,7 +928,7 @@ msgid "Ohne Zeilen"
 msgstr ""
 
 #: TB2_Analyzer.py:333
-#: tools/Signum_Regressiontester.py:458
+#: tools/Signum_Regressiontester.py:459
 msgid "Ordner"
 msgstr ""
 
@@ -945,7 +945,7 @@ msgstr ""
 #: TB2_Analyzer.py:319
 #: TB2_Textcounter.py:180
 #: TB2_Textfinder.py:207
-#: tools/Signum_Regressiontester.py:440
+#: tools/Signum_Regressiontester.py:441
 #: tools/TB2_Negativtester.py:458
 msgid "Ordner mit TB2-/TBL-Dateien auswählen"
 msgstr ""
@@ -1004,7 +1004,7 @@ msgstr ""
 msgid "Programmversion"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:388
+#: tools/Signum_Regressiontester.py:389
 #: tools/TB2_Negativtester.py:176
 msgid "Prüfen"
 msgstr ""
@@ -1031,7 +1031,7 @@ msgstr ""
 msgid "Prüfmodus:"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:388
+#: tools/Signum_Regressiontester.py:389
 msgid "Prüfquote"
 msgstr ""
 
@@ -1059,7 +1059,7 @@ msgid ""
 "beachten."
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:479
+#: tools/Signum_Regressiontester.py:480
 #, python-brace-format
 msgid ""
 "Quellordner der Referenz:\n"
@@ -1076,16 +1076,16 @@ msgstr ""
 msgid "Quellordner wählen."
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:488
+#: tools/Signum_Regressiontester.py:489
 msgid "Referenz"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:549
+#: tools/Signum_Regressiontester.py:550
 msgid "Referenz bereit"
 msgstr ""
 
 #: tools/Signum_Regressiontester.py:267
-#: tools/Signum_Regressiontester.py:533
+#: tools/Signum_Regressiontester.py:534
 msgid "Referenz erstellen"
 msgstr ""
 
@@ -1093,7 +1093,7 @@ msgstr ""
 msgid "Referenzschema oder Suchmodus stimmt nicht überein."
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:341
+#: tools/Signum_Regressiontester.py:342
 msgid "Ressource"
 msgstr ""
 
@@ -1104,7 +1104,7 @@ msgstr ""
 #: TB2_Analyzer.py:111
 #: TB2_Analyzer.py:348
 #: tools/Signum_Regressiontester.py:298
-#: tools/Signum_Regressiontester.py:388
+#: tools/Signum_Regressiontester.py:389
 #: tools/TB2_Negativtester.py:411
 msgid "Ressourcen"
 msgstr ""
@@ -1157,7 +1157,7 @@ msgstr ""
 msgid "Ressourcenstatus"
 msgstr ""
 
-#: TB2_Analyzer.py:280 tb2/analyzer_resource_dialog.py:64 tb2/dialogs.py:33 tb2/dialogs.py:58 tb2/dialogs.py:80 tb2/dialogs.py:100 tb2/dialogs.py:123 tools/Signum_Regressiontester.py:373 tools/Signum_Regressiontester.py:406 tools/TB2_Negativtester.py:981 tb2/error_reporting.py:46 tb2/file_preview.py:95 tb2/resource_catalog_dialog.py:138
+#: TB2_Analyzer.py:280 tb2/analyzer_resource_dialog.py:64 tb2/dialogs.py:33 tb2/dialogs.py:58 tb2/dialogs.py:80 tb2/dialogs.py:100 tb2/dialogs.py:123 tools/Signum_Regressiontester.py:374 tools/Signum_Regressiontester.py:407 tools/TB2_Negativtester.py:981 tb2/error_reporting.py:46 tb2/file_preview.py:95 tb2/resource_catalog_dialog.py:138
 msgid "Schließen"
 msgstr ""
 
@@ -1298,7 +1298,7 @@ msgstr ""
 msgid "Sonstige Warnung"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:565 tb2/settings_dialog.py:165
+#: tools/Signum_Regressiontester.py:566 tb2/settings_dialog.py:165
 msgid "Speichern"
 msgstr ""
 
@@ -1349,7 +1349,7 @@ msgstr ""
 msgid "Suchen"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:474
+#: tools/Signum_Regressiontester.py:475
 #, python-brace-format
 msgid ""
 "Suchmodus stimmt nicht überein.\n"
@@ -1461,11 +1461,11 @@ msgid "Unvollständig / abgebrochen"
 msgstr ""
 
 #: tools/Signum_Regressiontester.py:268
-#: tools/Signum_Regressiontester.py:534
+#: tools/Signum_Regressiontester.py:535
 msgid "Vergleichen"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:409
+#: tools/Signum_Regressiontester.py:410
 msgid ""
 "Vergleicht die Erkennung von TB2- und TBL-Dateien mit einer gespeicherten"
 " Referenz. Unterordner werden immer einbezogen. Quelldateien werden "
@@ -1473,7 +1473,7 @@ msgid ""
 "gespeichert."
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:338
+#: tools/Signum_Regressiontester.py:339
 #, python-brace-format
 msgid "Verglichene Dokumente: {compared} | Ressourcenänderungen: {changes}"
 msgstr ""
@@ -1500,17 +1500,17 @@ msgstr ""
 msgid "Vorgang: Noch nicht gestartet"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:493
+#: tools/Signum_Regressiontester.py:494
 msgid "Vorgang: Referenz erstellen"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:491
+#: tools/Signum_Regressiontester.py:492
 #, python-brace-format
 msgid "Vorgang: Vergleich mit Referenz {version} – {name}"
 msgstr ""
 
 #: tools/Signum_Regressiontester.py:310
-#: tools/Signum_Regressiontester.py:341
+#: tools/Signum_Regressiontester.py:342
 msgid "Vorher"
 msgstr ""
 
@@ -1618,7 +1618,7 @@ msgstr ""
 msgid "fehlt / unvollständig"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:491
+#: tools/Signum_Regressiontester.py:492
 msgid "unbekannt"
 msgstr ""
 
@@ -1657,7 +1657,7 @@ msgid "{count} {description}"
 msgstr ""
 
 #: TB2_Textcounter.py:316
-#: tools/Signum_Regressiontester.py:528
+#: tools/Signum_Regressiontester.py:529
 #, python-brace-format
 msgid "{current} von {total} Dateien analysiert ({percent} %)"
 msgstr ""
@@ -1667,7 +1667,7 @@ msgstr ""
 msgid "{files} Dateien | {open} offen | {checked} geprüft"
 msgstr ""
 
-#: tools/Signum_Regressiontester.py:549
+#: tools/Signum_Regressiontester.py:550
 #, python-brace-format
 msgid "{files} Dateien | {seconds} s | {errors} Ordnerfehler | "
 msgstr ""
@@ -1750,8 +1750,8 @@ msgstr ""
 #: TB2_Analyzer.py:281
 #: tb2/analyzer_resource_dialog.py:61
 #: tools/Signum_Regressiontester.py:272
-#: tools/Signum_Regressiontester.py:422
-#: tools/Signum_Regressiontester.py:426
+#: tools/Signum_Regressiontester.py:423
+#: tools/Signum_Regressiontester.py:427
 msgid "Öffnen"
 msgstr ""
 
@@ -1781,7 +1781,7 @@ msgstr ""
 msgid "Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"
 msgstr ""
 
-#: tb2/directory_validation.py:30
+#: tb2/directory_validation.py:29
 #, python-brace-format
 msgid "Ungültiger Signum-Stammordner. Fehlende Unterverzeichnisse: {folders}"
 msgstr ""
