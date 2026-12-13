@@ -1,3 +1,8 @@
+import os
+
+import pytest
+from PIL import Image
+
 from tb2 import file_preview
 
 
@@ -18,3 +23,29 @@ def test_read_preview_preserves_order_and_warnings(tmp_path, monkeypatch):
     assert file_preview.read_preview(path) == (
         [("GROTESK3", "Klara Beispiel"), ("EVA4", "geb. Meyer")], ["warning"]
     )
+
+
+def test_design_missing(tmp_path):
+    source = tmp_path / "example.TB2"
+    source.touch()
+    assert file_preview.read_design(source) == (None, False)
+
+
+def test_design_uppercase_and_stale(tmp_path):
+    source = tmp_path / "example.TB2"
+    source.touch()
+    jpg = source.with_suffix(".JPG")
+    Image.new("RGB", (160, 90)).save(jpg)
+    os.utime(jpg, ns=(1000000000, 1000000000))
+    os.utime(source, ns=(2000000000, 2000000000))
+    image, stale = file_preview.read_design(source)
+    assert image.size == (160, 90)
+    assert stale
+
+
+def test_design_corrupt(tmp_path):
+    source = tmp_path / "example.TB2"
+    source.touch()
+    source.with_suffix(".jpg").write_bytes(b"invalid")
+    with pytest.raises(OSError):
+        file_preview.read_design(source)
