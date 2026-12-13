@@ -18,7 +18,7 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 
 ## User guides
 
-[Textfinder](docs/signum-textfinder.md) · [Text counter](docs/signum-textcounter.md) · [Analyzer](docs/signum-analyzer.md) · [Settings](docs/signum-settings.md) (German)
+[Textfinder](docs/signum-textfinder-de.md) · [Text counter](docs/signum-textcounter-de.md) · [Analyzer](docs/signum-analyzer-de.md) · [Settings](docs/signum-settings-de.md) (German)
 
 ## Features
 
