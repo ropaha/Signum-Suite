@@ -101,6 +101,7 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
         refresh()
     def scan():
         nonlocal running
+        root.set(load_option("signum_root", ""))
         if not root.get().strip():
             messagebox.showwarning(_("Ressourcenkatalog"), _("Bitte einen Ordner auswählen."), parent=dialog)
             return
