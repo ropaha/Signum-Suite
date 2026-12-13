@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata, summarize_metadata
 from tb2.counter import counter_lines, add_font_count
 from tb2.window_position import center_window
+from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.muster import historical_resource_document
 from tb2.scanner import discover_files
@@ -226,9 +227,8 @@ class App(tk.Tk):
         self.language_bindings = LanguageBindings()
         apply_window_icon(self)
         self.title(window_title(tr("Signum Regressionstester"), APP_VERSION))
-        center_window(self, 950, 600)
         self.minsize(720, 480)
-        self.geometry("{}x{}".format(*self.minsize()))
+        remember_window(self, "regressiontester")
         self.rootdir = tk.StringVar(value=load_last_folder())
         self.mode = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.mode, "search_mode")
