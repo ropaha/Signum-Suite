@@ -1701,3 +1701,23 @@ msgstr "Le texte peut être incomplet."
 
 msgid "Keine Textzeilen erkannt."
 msgstr "Aucune ligne de texte détectée."
+
+#: tb2/file_preview.py:60
+msgid "Schrifttexte"
+msgstr "Lignes de texte"
+
+#: tb2/file_preview.py:62
+msgid "Entwurf"
+msgstr "Maquette"
+
+#: tb2/file_preview.py:149
+msgid "Entwurf möglicherweise veraltet."
+msgstr "La maquette est peut-être obsolète."
+
+#: tb2/file_preview.py:152
+msgid "Entwurf nicht lesbar."
+msgstr "Maquette illisible."
+
+#: tb2/file_preview.py:154
+msgid "Kein Entwurf gefunden."
+msgstr "Aucune maquette trouvée."
