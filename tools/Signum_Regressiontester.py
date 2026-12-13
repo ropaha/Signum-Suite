@@ -206,8 +206,8 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "last_folder" in changes:
-            self.rootdir.set(changes["last_folder"])
+        if "signum_root" in changes:
+            self.rootdir.set(load_last_folder())
         self.entry.refresh()
         language_changed = "language" in changes
         filter_index = self.filter.current()
@@ -567,7 +567,9 @@ class App(tk.Tk):
 if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
-    from tb2.resource_startup import startup_resources
+    from tb2.resource_startup import ensure_signum_root, startup_resources
+    if not ensure_signum_root():
+        raise SystemExit(0)
     app = App()
     startup_resources(app)
     app.mainloop()
