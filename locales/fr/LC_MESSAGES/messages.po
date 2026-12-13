@@ -168,9 +168,6 @@ msgstr "Prêt. Saisissez le texte et sélectionnez un dossier."
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr "Confirmer que ce fichier ne contient aucun texte ?"
 
-#: tb2/resource_catalog_dialog.py:129
-msgid "Bitte die Erfassung abwarten."
-msgstr "Veuillez attendre la fin du recensement."
 
 #: tools/TB2_Negativtester.py:833
 msgid "Bitte einen Ersatzkandidaten auswählen:"
