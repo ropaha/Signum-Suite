@@ -274,7 +274,7 @@ msgid "Datei"
 msgstr ""
 
 #: TB2_Textfinder.py:457
-#: tb2/file_preview.py:115
+#: tb2/file_preview.py:117
 msgid "Datei auswählen"
 msgstr ""
 
@@ -330,7 +330,7 @@ msgstr ""
 #: tb2/analyzer_resource_dialog.py:65
 #: tools/Signum_Regressiontester.py:372
 #: tools/TB2_Negativtester.py:324
-#: tb2/file_preview.py:92
+#: tb2/file_preview.py:93
 msgid "Datei öffnen"
 msgstr ""
 
@@ -543,7 +543,7 @@ msgid "Fehlende Schriftressource ersetzen"
 msgstr ""
 
 #: tools/TB2_Negativtester.py:172
-#: tb2/file_preview.py:167
+#: tb2/file_preview.py:169
 msgid "Fehler"
 msgstr ""
 
@@ -1157,7 +1157,7 @@ msgstr ""
 msgid "Ressourcenstatus"
 msgstr ""
 
-#: TB2_Analyzer.py:280 tb2/analyzer_resource_dialog.py:64 tb2/dialogs.py:33 tb2/dialogs.py:58 tb2/dialogs.py:80 tb2/dialogs.py:100 tb2/dialogs.py:123 tools/Signum_Regressiontester.py:374 tools/Signum_Regressiontester.py:407 tools/TB2_Negativtester.py:981 tb2/error_reporting.py:46 tb2/file_preview.py:95 tb2/resource_catalog_dialog.py:138
+#: TB2_Analyzer.py:280 tb2/analyzer_resource_dialog.py:64 tb2/dialogs.py:33 tb2/dialogs.py:58 tb2/dialogs.py:80 tb2/dialogs.py:100 tb2/dialogs.py:123 tools/Signum_Regressiontester.py:374 tools/Signum_Regressiontester.py:407 tools/TB2_Negativtester.py:981 tb2/error_reporting.py:46 tb2/file_preview.py:96 tb2/resource_catalog_dialog.py:138
 msgid "Schließen"
 msgstr ""
 
@@ -1193,7 +1193,7 @@ msgid ""
 msgstr ""
 
 #: tb2/analyzer_resource_dialog.py:26
-#: tb2/file_preview.py:78
+#: tb2/file_preview.py:79
 msgid "Schrift"
 msgstr ""
 
@@ -1846,39 +1846,39 @@ msgstr ""
 msgid "Dateivorschau"
 msgstr ""
 
-#: tb2/file_preview.py:79
+#: tb2/file_preview.py:80
 msgid "Text"
 msgstr ""
 
-#: tb2/file_preview.py:115
+#: tb2/file_preview.py:117
 msgid "Datei wird gelesen …"
 msgstr ""
 
-#: tb2/file_preview.py:169
+#: tb2/file_preview.py:171
 msgid "Text möglicherweise unvollständig."
 msgstr ""
 
-#: tb2/file_preview.py:171
+#: tb2/file_preview.py:173
 msgid "Keine Textzeilen erkannt."
 msgstr ""
 
-#: tb2/file_preview.py:68
+#: tb2/file_preview.py:69
 msgid "Schrifttexte"
 msgstr ""
 
-#: tb2/file_preview.py:70
+#: tb2/file_preview.py:71
 msgid "Entwurf"
 msgstr ""
 
-#: tb2/file_preview.py:157
+#: tb2/file_preview.py:159
 msgid "Entwurf möglicherweise veraltet."
 msgstr ""
 
-#: tb2/file_preview.py:160
+#: tb2/file_preview.py:162
 msgid "Entwurf nicht lesbar."
 msgstr ""
 
-#: tb2/file_preview.py:162
+#: tb2/file_preview.py:164
 msgid "Kein Entwurf gefunden."
 msgstr ""
 

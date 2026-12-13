@@ -86,3 +86,35 @@ def test_worker_recovers_from_unexpected_design_error(monkeypatch):
     file_preview.FilePreview._start(preview)
     assert preview.results.get_nowait() == (
         "example.TB2", [("EVA4", "Text")], [], None, None, False, True)
+
+
+def test_resize_debounces_and_cancels_pending_render():
+    from types import SimpleNamespace
+
+    pending = {}
+    rendered = []
+    next_id = iter(range(10))
+
+    def after(delay, callback):
+        assert delay == 150
+        token = next(next_id)
+        pending[token] = callback
+        return token
+
+    preview = SimpleNamespace(design=object(), resize_timer=None, after=after,
+                              after_cancel=lambda token: pending.pop(token, None),
+                              _render_design=lambda: rendered.append(True))
+    preview._cancel_design_render = lambda: file_preview.FilePreview._cancel_design_render(preview)
+    for _ in range(5):
+        file_preview.FilePreview._schedule_design_render(preview)
+    assert len(pending) == 1
+    assert not rendered
+    pending.pop(preview.resize_timer)()
+    assert rendered == [True]
+    file_preview.FilePreview._schedule_design_render(preview)
+    preview._cancel_design_render()
+    assert not pending
+    assert preview.resize_timer is None
+    preview.design = None
+    file_preview.FilePreview._schedule_design_render(preview)
+    assert not pending

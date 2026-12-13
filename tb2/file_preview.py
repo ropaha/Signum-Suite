@@ -56,6 +56,7 @@ class FilePreview(tk.Toplevel):
         self.running = False
         self.results = queue.Queue()
         self.timer = None
+        self.resize_timer = None
         self.design = None
         self.photo = None
         self.protocol("WM_DELETE_WINDOW", self.destroy)
@@ -70,7 +71,7 @@ class FilePreview(tk.Toplevel):
         self.tabs.add(self.design_frame, text=tr("Entwurf"), state="disabled")
         self.image_label = ttk.Label(self.design_frame, anchor="center")
         self.image_label.place(relwidth=1, relheight=1)
-        self.design_frame.bind("<Configure>", self._render_design)
+        self.design_frame.bind("<Configure>", self._schedule_design_render)
         table.columnconfigure(0, weight=1)
         table.rowconfigure(0, weight=1)
         self.tree = ttk.Treeview(table, columns=("font", "text"), show="headings")
@@ -102,6 +103,7 @@ class FilePreview(tk.Toplevel):
     def select(self, path):
         if path == self.path and path is not None:
             return
+        self._cancel_design_render()
         self.path = path
         self.design = None
         self.photo = None
@@ -172,7 +174,18 @@ class FilePreview(tk.Toplevel):
         else:
             self.status.configure(text="")
 
-    def _render_design(self, event=None):
+    def _cancel_design_render(self):
+        if self.resize_timer is not None:
+            self.after_cancel(self.resize_timer)
+            self.resize_timer = None
+
+    def _schedule_design_render(self, event=None):
+        self._cancel_design_render()
+        if self.design is not None:
+            self.resize_timer = self.after(150, self._render_design)
+
+    def _render_design(self):
+        self._cancel_design_render()
         if self.design is None:
             return
         width = self.design_frame.winfo_width()
@@ -194,6 +207,7 @@ class FilePreview(tk.Toplevel):
             self.tree.column(column, width=width)
 
     def destroy(self):
+        self._cancel_design_render()
         if self.timer is not None:
             self.after_cancel(self.timer)
             self.timer = None

@@ -6,6 +6,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Dateivorschau: JPG-Skalierung bei Größenänderungen um 150 ms entprellen; ausstehende Skalierung bei Dateiwechsel und Fensterschließung abbrechen. Originalbildqualität bleibt erhalten. Automatisierter Timer-Test und lokale Prüfung von Größenänderung, Maximierung und Entwurfswechsel erfolgreich.
+
 - Code-Review Runde 4: GUI-unabhängige Einstellungs- und Ressourcenmodule durch verzögerten Tkinter-Import; robuste Babel-Extraktion dynamischer Übersetzungstexte im Regressionstester; Dateivorschau liefert auch bei unerwarteten JPG-Ladefehlern ein Ergebnis.
 - Automatisierte Tests für Importe ohne Tkinter und simulierten MemoryError beim JPG-Laden. CI und lokale Funktionsprüfung erfolgreich; Bestandsvergleich gegen 2.4.0 mit 14.551 Dateien, drei bekannten neuen Dateien, bekannter GROTESK5V2-Korrektur, null unerwarteten Zählabweichungen, null Ressourcenänderungen und null Ordnerfehlern.
 
