@@ -317,7 +317,7 @@ class App(tk.Tk):
         # Erst nach einer Prüfung mit Zugriffsproblemen sichtbar.
         self.open_button = self._localized(ttk.Button, actions, text=lambda: tr("Datei öffnen"), command=self.open_selected, state="disabled")
         self.open_button.pack(side="left", padx=(8, 0))
-        self.preview_button = self._localized(ttk.Button, actions, text=lambda: tr("Prüfen"), command=self.show_preview, state="disabled")
+        self.preview_button = self._localized(ttk.Button, actions, text=lambda: tr("Vorschau"), command=self.show_preview, state="disabled")
         self.preview_button.pack(side="left", padx=(8, 0))
         self.ignore_button = self._localized(ttk.Button, actions, text=lambda: tr("Ignorieren"), command=self.toggle_ignore, state="disabled")
         self.ignore_button.pack(side="left", padx=(8, 0))
