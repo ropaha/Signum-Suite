@@ -136,6 +136,7 @@ SETTINGS_DEFAULTS = {
     "analyzer_include_ignored": False,
     "analyzer_resource_enabled": False,
     "language": "de-DE",
+    "remember_window_size": True,
 }
 
 
