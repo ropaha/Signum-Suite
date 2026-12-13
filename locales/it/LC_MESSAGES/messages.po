@@ -1586,10 +1586,6 @@ msgstr "Lingua"
 msgid "Verzeichnisse"
 msgstr "Cartelle"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Cartella TBL Signum"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Cartella di esportazione"
