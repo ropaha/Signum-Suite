@@ -6,7 +6,7 @@ from pathlib import Path
 from tb2.directory_validation import validate_directory
 from tb2.i18n import _, available_languages
 from tb2.settings import dialog_settings, save_options, settings_path
-from tb2.window_position import center_window
+from tb2.window_geometry import remember_window
 from tb2.app_identity import apply_window_icon
 from tb2.resource_startup import run_resource_refresh
 
@@ -36,8 +36,8 @@ def show_settings(parent):
     dialog.title(_("Einstellungen"))
     dialog.transient(parent)
     apply_window_icon(dialog)
-    center_window(dialog, 680, 300, parent=parent)
     dialog.minsize(620, 280)
+    remember_window(dialog, "settings", parent=parent)
     body = ttk.Frame(dialog, padding=14)
     body.pack(fill="both", expand=True)
     tabs = ttk.Notebook(body)
@@ -81,6 +81,8 @@ def show_settings(parent):
     language = tk.StringVar(dialog, value=selected)
     ttk.Combobox(general, textvariable=language, values=list(choices),
                  state="readonly").grid(row=0, column=1, sticky="ew", padx=8)
+
+    check(general, 1, "remember_window_size", _("Letzte Fenstergröße merken"))
 
     folders = tab(_("Verzeichnisse"))
     directory(folders, 0, "last_folder", _("Signum-TBL-Ordner"))
