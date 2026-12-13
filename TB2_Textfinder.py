@@ -117,7 +117,7 @@ class App(tk.Tk):
             actions, text=lambda: tr("Datei öffnen"), command=self.open_selected_file, state="disabled"
         )
         self.open_button.pack(side="left", padx=(8, 0))
-        self.preview_button = self._localized(ttk.Button, actions, text=lambda: tr("Prüfen"),
+        self.preview_button = self._localized(ttk.Button, actions, text=lambda: tr("Vorschau"),
                                               command=self.show_preview, state="disabled")
         self.preview_button.pack(side="left", padx=(8, 0))
         self.copy_button = self._localized(ttk.Button, actions, text=lambda: tr("Pfade kopieren"), command=self.copy_paths, state="disabled")
