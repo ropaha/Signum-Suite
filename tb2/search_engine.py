@@ -5,6 +5,7 @@ from collections.abc import Callable
 from functools import lru_cache
 import re
 
+from tb2.variable_search import matches_variable_contour
 from tb2.glyphs import (
     glyph_char_codes,
     fixed_glyph_profiles,
@@ -185,4 +186,5 @@ def contains_term(data: bytes, term: str, case_sensitive: bool = False) -> bool:
     for stride, markers, minimum_bytes, validate in _VARIABLE_SEARCH_PROFILES:
         if _matches_variable_profile(data, codes, stride, markers, minimum_bytes, validate):
             return True
-    return _matches_legacy_mixed_records(data, term, case_sensitive)
+    return (_matches_legacy_mixed_records(data, term, case_sensitive)
+            or matches_variable_contour(data, term, case_sensitive))

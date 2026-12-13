@@ -149,6 +149,17 @@ def _glyph_variable_contour_72(data, start, boundary, file_header=None):
     return bytes(glyphs)
 
 
+def variable_contour_lines(data, file_header=None):
+    """Yield validated EVA2NEU lines without scanning unrelated font profiles."""
+    header = data[:4] if file_header is None else file_header
+    if header != b"\x53\x08\xcd\xab":
+        return
+    for match in re.finditer(rb"\x07EVA2NEU", data):
+        glyphs = _glyph_variable_contour_72(data, match.start() + 1, len(data), header)
+        if glyphs is not None:
+            yield glyphs
+
+
 def _glyph_variable_98(data, start, boundary):
     """ABCD0854 GROTESK5V2: fixed records with optional contour extensions."""
     p = start + 343

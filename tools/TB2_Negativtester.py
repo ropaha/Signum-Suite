@@ -68,10 +68,13 @@ def _printable_codes() -> set[int]:
 PRINTABLE_CODES = _printable_codes()
 
 
-def has_known_glyph_pattern(data: bytes, minimum: int = MIN_CHARACTERS) -> bool:
+def has_known_glyph_pattern(data: bytes, minimum: int = MIN_CHARACTERS, *, file_header=None) -> bool:
     """Mindestens N Zeichen müssen im bekannten Markerabstand aufeinanderfolgen."""
     if not data or minimum < 1:
         return False
+    from tb2.muster import variable_contour_lines
+    if any(len(line) >= minimum for line in variable_contour_lines(data, file_header)):
+        return True
     for _name, marker, strides in PROFILES:
         marker_length = len(marker)
         for stride in strides:
@@ -141,10 +144,10 @@ def has_pattern_in_mode(data, search_mode, minimum=MIN_CHARACTERS):
     from tb2.jpeg_fast import jpeg_ranges
     previous = 0
     for start, end in jpeg_ranges(data):
-        if start > previous and has_known_glyph_pattern(data[previous:start], minimum):
+        if start > previous and has_known_glyph_pattern(data[previous:start], minimum, file_header=data[:4]):
             return True
         previous = end
-    return previous < len(data) and has_known_glyph_pattern(data[previous:], minimum)
+    return previous < len(data) and has_known_glyph_pattern(data[previous:], minimum, file_header=data[:4])
 
 
 def inspect_file(path: Path, search_mode: str = "full") -> tuple[str, str]:
