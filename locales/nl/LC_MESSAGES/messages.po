@@ -1701,3 +1701,23 @@ msgstr "Tekst mogelijk onvolledig."
 
 msgid "Keine Textzeilen erkannt."
 msgstr "Geen tekstregels herkend."
+
+#: tb2/file_preview.py:60
+msgid "Schrifttexte"
+msgstr "Tekstregels"
+
+#: tb2/file_preview.py:62
+msgid "Entwurf"
+msgstr "Ontwerp"
+
+#: tb2/file_preview.py:149
+msgid "Entwurf möglicherweise veraltet."
+msgstr "Ontwerp mogelijk verouderd."
+
+#: tb2/file_preview.py:152
+msgid "Entwurf nicht lesbar."
+msgstr "Ontwerp niet leesbaar."
+
+#: tb2/file_preview.py:154
+msgid "Kein Entwurf gefunden."
+msgstr "Geen ontwerp gevonden."
