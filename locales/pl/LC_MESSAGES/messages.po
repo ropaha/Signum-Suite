@@ -1586,10 +1586,6 @@ msgstr "Język"
 msgid "Verzeichnisse"
 msgstr "Katalogi"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Folder TBL Signum"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Folder eksportu"
