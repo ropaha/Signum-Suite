@@ -1586,10 +1586,6 @@ msgstr "Taal"
 msgid "Verzeichnisse"
 msgstr "Mappen"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Signum-TBL-map"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Exportmap"
