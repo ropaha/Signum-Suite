@@ -14,10 +14,20 @@ from .version import RESOURCE_SCHEMA_VERSION
 
 EXTENSIONS = CATALOG_EXTENSIONS
 
+class ResourceRefreshCancelled(Exception):
+    """The caller cancelled a resource refresh before publication."""
+
+
+def check_cancelled(stop):
+    if stop is not None and stop.is_set():
+        raise ResourceRefreshCancelled()
+
+
 def catalog_path():
     return settings_path().with_name("resources.json")
 
-def scan_resources(root, progress=None, *, font_entries=None, previous=None):
+def scan_resources(root, progress=None, *, font_entries=None, previous=None, stop=None):
+    check_cancelled(stop)
     root = Path(root).resolve(strict=True)
     if not root.is_dir():
         raise NotADirectoryError(root)
@@ -26,11 +36,17 @@ def scan_resources(root, progress=None, *, font_entries=None, previous=None):
         cached = {entry["path"]: entry for group in previous["resources"].values() for entry in group}
     resources = {ext: [] for ext in EXTENSIONS}
     errors = []
-    candidates = list(iter_resource_files(root, EXTENSIONS, errors))
+    candidates = []
+    walk = iter_resource_files(root, EXTENSIONS, errors, stop=stop) if stop is not None else iter_resource_files(root, EXTENSIONS, errors)
+    for candidate in walk:
+        check_cancelled(stop)
+        candidates.append(candidate)
+    check_cancelled(stop)
     total = len(candidates)
     if progress:
         progress(0, total)
     for index, (ext, path) in enumerate(candidates, 1):
+        check_cancelled(stop)
         try:
             relative = path.relative_to(root).as_posix()
             old = cached.get(relative)
@@ -46,6 +62,7 @@ def scan_resources(root, progress=None, *, font_entries=None, previous=None):
             with path.open("rb") as stream:
                 before = os.fstat(stream.fileno())
                 for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    check_cancelled(stop)
                     digest.update(block)
                     if prefix is not None and len(prefix) < PREFIX_SIZE:
                         prefix.extend(block[:PREFIX_SIZE - len(prefix)])
@@ -64,6 +81,7 @@ def scan_resources(root, progress=None, *, font_entries=None, previous=None):
                                          status="read_error", error=str(exc)))
         if progress:
             progress(index, total)
+    check_cancelled(stop)
     return {"schema": RESOURCE_SCHEMA_VERSION, "resource_root": str(root),
             "created_at": datetime.now(timezone.utc).isoformat(),
             "resources": resources, "errors": errors}
@@ -122,14 +140,17 @@ def load_catalog(path=None):
     return None
 
 
-def refresh_catalog(root, progress=None, *, path=None, force=False):
+def refresh_catalog(root, progress=None, *, path=None, force=False, stop=None):
     """Rebuild incompatible catalogs; reuse unchanged entries; never save a partial scan."""
+    check_cancelled(stop)
     previous = None if force else load_catalog(path)
-    data = scan_resources(root, progress, previous=previous)
+    data = scan_resources(root, progress, previous=previous, stop=stop)
+    check_cancelled(stop)
     if data["errors"]:
         raise OSError("; ".join(data["errors"]))
     if previous is not None and all(data[key] == previous[key] for key in ("resource_root", "resources", "errors")):
         return previous
+    check_cancelled(stop)
     save_catalog(data, path)
     return data
 
