@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 from tb2.directory_management import (
-    add_recent_folder, folder_choices, migrate_folder_history, recent_folders, tbl_root, valid_folder,
+    folder_choices, migrate_folder_history, recent_folders, tbl_root, valid_folder,
 )
 
 logger = logging.getLogger(__name__)
@@ -64,6 +64,9 @@ def _last_folder(data):
     root = data.get("signum_root")
     base = tbl_root(root)
     if base is not None:
+        selection = data.get("folder_at_root", {})
+        if isinstance(selection, dict) and selection.get(str(base.parent)) is True:
+            return str(base)
         recent = recent_folders(root, data.get("folder_history", {}))
         return recent[0] if recent else str(base)
     folder = data.get("last_folder", "")
@@ -85,7 +88,7 @@ def remember_last_folder(folder):
     if tbl_root(root) is None:
         return remember_directory("last_folder", folder)
     if valid_folder(root, folder) is not None:
-        return save_option("folder_history", add_recent_folder(root, folder, data.get("folder_history", {})))
+        return save_options({"last_folder": str(folder)})
 
 def load_export_folder():
     folder = load_settings().get("export_folder", "")
