@@ -30,7 +30,7 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 
 ## Programmdokumentation
 
-[Textfinder](docs/signum-textfinder.md) · [Textcounter](docs/signum-textcounter.md) · [Analyzer](docs/signum-analyzer.md) · [Einstellungen](docs/signum-settings.md)
+[Textfinder](docs/signum-textfinder-de.md) · [Textcounter](docs/signum-textcounter-de.md) · [Analyzer](docs/signum-analyzer-de.md) · [Einstellungen](docs/signum-settings-de.md)
 
 ## Funktionen
 
@@ -60,7 +60,7 @@ Nach einer Suche oder Prüfung einen Eintrag markieren und auf **Vorschau** klic
 
 - **Textcounter:** Zeichen (ohne Leerzeichen) und Zeilen nach Schriftart zählen. Start über `TB2_Textcounter.py`, Build über `packaging/Build_EXE.bat`.
 
-- **Signum Analyzer:** Dateiversionen, Zeichen und Zeilen analysieren, offene Prüffälle in Signum kontrollieren und bestätigte Fälle dauerhaft ignorieren. Start über `Start_TB2_Analyzer.bat`. [Anleitung](docs/signum-analyzer.md).
+- **Signum Analyzer:** Dateiversionen, Zeichen und Zeilen analysieren, offene Prüffälle in Signum kontrollieren und bestätigte Fälle dauerhaft ignorieren. Start über `Start_TB2_Analyzer.bat`. [Anleitung](docs/signum-analyzer-de.md).
 
 ### Interne Entwicklungswerkzeuge
 
