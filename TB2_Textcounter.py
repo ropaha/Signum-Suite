@@ -19,7 +19,7 @@ from tb2.font_consolidation import group_fonts, group_labels
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
-from tb2.window_position import center_window
+from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from pathlib import Path
 import tkinter as tk
@@ -101,9 +101,8 @@ class App(tk.Tk):
         self.language_bindings = LanguageBindings()
         apply_window_icon(self)
         self.title(window_title(APP_TITLE, APP_VERSION))
-        center_window(self, 900, 560)
         self.minsize(720, 480)
-        self.geometry("{}x{}".format(*self.minsize()))
+        remember_window(self, "textcounter")
         self.folder = tk.StringVar(value=load_last_folder())
         self.recursive = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive, "recursive")

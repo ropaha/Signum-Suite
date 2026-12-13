@@ -22,7 +22,7 @@ from tb2.resource_notice import ResourceNotice
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
-from tb2.window_position import center_window
+from tb2.window_geometry import remember_window
 from tb2.build_identity import window_title
 
 APP_TITLE = "Signum Analyzer"
@@ -68,9 +68,8 @@ class App(tk.Tk):
         self.language_bindings = LanguageBindings()
         self.title(window_title(APP_TITLE, APP_VERSION))
         apply_window_icon(self)
-        center_window(self, 920, 600)
         self.minsize(850, 550)
-        self.geometry("{}x{}".format(*self.minsize()))
+        remember_window(self, "analyzer")
         self.folder = tk.StringVar(value=normalize_path(load_last_folder()))
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Ordner auswählen."))
         self.status = self.status_localized.variable
@@ -196,8 +195,8 @@ class App(tk.Tk):
         dialog.protocol("WM_DELETE_WINDOW", self.close_details)
         title = tr("Zu prüfende Dateien")
         dialog.title(tr("{title} – {app_title}").format(title=title, app_title=APP_TITLE))
-        center_window(dialog, 1050, 550, parent=self)
         dialog.minsize(650, 320)
+        remember_window(dialog, "analyzer_details", parent=self)
         dialog.transient(self)
         apply_window_icon(dialog)
         body = ttk.Frame(dialog, padding=12)

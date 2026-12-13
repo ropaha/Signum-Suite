@@ -1725,3 +1725,7 @@ msgstr "Nessun progetto trovato."
 #: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
 msgid "Vorschau"
 msgstr "Anteprima"
+
+#: tb2/settings_dialog.py:85
+msgid "Letzte Fenstergröße merken"
+msgstr "Ricorda l’ultima dimensione della finestra"

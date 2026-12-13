@@ -10,7 +10,7 @@ from PIL import Image, ImageOps, ImageTk
 from tb2.counter import counter_lines
 from tb2.i18n import _ as tr
 from tb2.result_rows import configure_result_rows, row_tags
-from tb2.window_position import center_window
+from tb2.window_geometry import remember_window
 from tb2.app_identity import apply_window_icon
 
 
@@ -51,7 +51,7 @@ class FilePreview(tk.Toplevel):
         self.title(tr("Dateivorschau"))
         apply_window_icon(self)
         self.minsize(680, 480)
-        center_window(self, *self.minsize())
+        remember_window(self, "file_preview", parent=parent)
         self.path = None
         self.running = False
         self.results = queue.Queue()

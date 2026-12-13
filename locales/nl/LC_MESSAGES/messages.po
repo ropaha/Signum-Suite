@@ -1725,3 +1725,7 @@ msgstr "Geen ontwerp gevonden."
 #: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
 msgid "Vorschau"
 msgstr "Voorbeeld"
+
+#: tb2/settings_dialog.py:85
+msgid "Letzte Fenstergröße merken"
+msgstr "Laatste venstergrootte onthouden"

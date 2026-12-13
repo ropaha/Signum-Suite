@@ -6,6 +6,10 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Gemeinsame Fenstergrößenverwaltung für alle fünf Programme, Vorschau, Analyzer-Detailansicht und Einstellungsdialog. Letzte normale Fenstergröße pro Fenster speichern; Mindestgrößen und Monitorzentrierung bleiben erhalten.
+- Option „Letzte Fenstergröße merken“ unter Allgemein, standardmäßig aktiv, in allen sieben Sprachen. Bei deaktivierter Option geöffnete Fenster überschreiben gespeicherte Größen auch nach Reaktivierung nicht. Automatisierte Validierungs- und Sitzungstests sowie lokale Funktionsprüfung.
+
+
 - Textfinder und Negativtester: variable EVA2NEU-Konturdatensätze (ABCD0853) mit der bestehenden Parser-Erkennung unterstützen, einschließlich Teilwort- und Ganzwortsuche sowie JPEG-Segmentierung.
 - Synthetische Suchtests und erfolgreiche lokale Gegenprobe. Bestandsvergleich gegen 2.4.0: 14.551 Dateien, drei neue Dateien, ausschließlich die bereits bekannte GROTESK5V2-Korrektur, keine unerwarteten Zähl- oder Ressourcenabweichungen und keine Ordnerfehler.
 

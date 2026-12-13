@@ -29,7 +29,7 @@ from tb2.settings import load_last_folder, remember_last_folder, load_option, lo
 from tb2.resource_paths import mask_resource_paths
 from tb2.jpeg_fast import search_data
 from pathlib import Path
-from tb2.window_position import center_window
+from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk, font as tkfont
@@ -60,9 +60,8 @@ class App(tk.Tk):
         super().__init__()
         apply_window_icon(self)
         self.title(window_title(APP_TITLE, APP_VERSION))
-        center_window(self, 800, 520)
         self.minsize(720, 420)
-        self.geometry("{}x{}".format(*self.minsize()))
+        remember_window(self, "textfinder")
         self.events: queue.Queue = queue.Queue()
         self.scanning = False
         self.cancel_scan_event = threading.Event()
