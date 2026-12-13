@@ -65,6 +65,9 @@ Nach einer Suche oder Prüfung einen Eintrag markieren und auf **Vorschau** klic
 
 ## Einstellungen und Ignorierliste
 
+
+Unter **Einstellungen → Allgemein** lässt sich **Letzte Fenstergröße merken** deaktivieren (standardmäßig aktiv). Die Fenstergrößen werden individuell gespeichert; Fensterpositionen werden nicht gespeichert. Bei deaktivierter Option öffnen sich die Fenster mit ihrer Mindestgröße. Vorhandene Größen bleiben erhalten und werden nach erneuter Aktivierung beim nächsten Öffnen wieder verwendet.
+
 Unter `%LOCALAPPDATA%\Signum Textfinder` liegen die gemeinsamen Einstellungen (`TB2-Textfinder.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
 
 ## Ressourcenkatalog
