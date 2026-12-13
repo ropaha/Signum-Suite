@@ -28,6 +28,10 @@ Dieses Projekt entstand in enger Zusammenarbeit zwischen Mensch und künstlicher
 
 Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestandteil dieses Projekts. Entscheidungen über Änderungen und Veröffentlichungen sowie die abschließende Prüfung liegen beim Projektverantwortlichen.
 
+## Programmdokumentation
+
+[Textfinder](docs/signum-textfinder.md) · [Textcounter](docs/signum-textcounter.md) · [Analyzer](docs/signum-analyzer.md)
+
 ## Funktionen
 
 - Durchsucht einen gewählten Ordner nach `.TB2`- und `.TBL`-Dateien, auf Wunsch einschließlich Unterordnern.

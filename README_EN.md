@@ -16,6 +16,10 @@ This project was created through close collaboration between a human and artific
 
 The use of artificial intelligence is a deliberate and transparent part of this project. Decisions about changes and releases, as well as final verification, remain the responsibility of the project maintainer.
 
+## User guides
+
+[Textfinder](docs/signum-textfinder.md) · [Text counter](docs/signum-textcounter.md) · [Analyzer](docs/signum-analyzer.md) (German)
+
 ## Features
 
 - Search a selected folder for `.TB2` and `.TBL` files, optionally including subfolders.
