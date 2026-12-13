@@ -1741,3 +1741,7 @@ msgstr "Vælg rodmappen til din Signum-installation.\n\nDen skal indeholde under
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
 msgstr "Vælg mappe …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Ressourcekontrollen annulleres …"
