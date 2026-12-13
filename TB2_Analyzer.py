@@ -21,7 +21,8 @@ from tb2.settings_dialog import show_settings
 from tb2.resource_notice import ResourceNotice
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
-from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
+from tb2.folder_combobox import FolderCombobox
+from tb2.settings import load_last_folder, load_option, bind_option
 from tb2.window_geometry import remember_window
 from tb2.build_identity import window_title
 
@@ -49,6 +50,7 @@ class App(tk.Tk):
         self.resource_notice.refresh()
         if "last_folder" in changes:
             self.folder.set(changes["last_folder"])
+        self.entry.refresh()
         language_changed = "language" in changes
         if language_changed:
             set_language(changes["language"])
@@ -98,7 +100,7 @@ class App(tk.Tk):
         frame.pack(fill="both", expand=True)
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=6)
-        self.entry = ttk.Entry(row, textvariable=self.folder)
+        self.entry = FolderCombobox(row, textvariable=self.folder)
         self.entry.pack(side="left", fill="x", expand=True)
         self.choose = self._localized(ttk.Button, row, text=lambda: tr("Signum-TBL-Ordner …"), command=self.pick, width=24)
         self.choose.pack(side="left", padx=(8, 0))
@@ -317,7 +319,7 @@ class App(tk.Tk):
         path = filedialog.askdirectory(parent=self, title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
         if path and validate_directory(self, path, "last_folder"):
             self.folder.set(normalize_path(path))
-            remember_last_folder(path)
+            self.entry.remember(path)
 
     def show_resource_results(self):
         show_resources(self, self.report, self.resource_details)
@@ -334,7 +336,7 @@ class App(tk.Tk):
             return
         root = normalize_path(self.folder.get().strip())
         self.folder.set(root)
-        remember_last_folder(root)
+        self.entry.remember(root)
         resource_root = None
         if self.resource_enabled.get():
             detected = find_resource_root(root)
