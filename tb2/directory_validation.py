@@ -30,7 +30,10 @@ def validate_directory(parent, folder, kind):
         message = _("Ungültiger Signum-Stammordner. Fehlende Unterverzeichnisse: {folders}").format(
             folders=", ".join(missing))
     elif kind == "last_folder":
-        if is_tbl_directory(folder):
+        from tb2.settings import load_option
+        from tb2.directory_management import valid_folder
+        root = load_option("signum_root", "")
+        if valid_folder(root, folder) is not None:
             return True
         message = _("Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen.")
     else:
