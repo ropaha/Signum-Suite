@@ -1,9 +1,11 @@
-"""Read-only text preview for a selected Signum document."""
+"""Read-only text and design preview for a selected Signum document."""
 from pathlib import Path
 import queue
 import threading
 import tkinter as tk
 from tkinter import ttk, font as tkfont
+
+from PIL import Image, ImageTk
 
 from tb2.counter import counter_lines
 from tb2.i18n import _ as tr
@@ -22,23 +24,45 @@ def read_preview(path):
     return [(font, decode_glyphs(glyphs)) for font, glyphs in lines], warnings
 
 
+def read_design(path):
+    source = Path(path)
+    jpg = source.with_suffix(".jpg")
+    if not jpg.is_file():
+        jpg = next((p for p in source.parent.iterdir()
+                    if p.stem.casefold() == source.stem.casefold()
+                    and p.suffix.casefold() == ".jpg" and p.is_file()), None)
+    if jpg is None:
+        return None, False
+    with Image.open(jpg) as image:
+        return image.convert("RGB"), jpg.stat().st_mtime_ns < source.stat().st_mtime_ns
+
+
 class FilePreview(tk.Toplevel):
     def __init__(self, parent, open_file):
         super().__init__(parent)
         self.title(tr("Dateivorschau"))
         apply_window_icon(self)
-        self.minsize(480, 300)
+        self.minsize(680, 480)
         center_window(self, *self.minsize())
         self.path = None
         self.running = False
         self.results = queue.Queue()
         self.timer = None
+        self.design = None
+        self.photo = None
         self.protocol("WM_DELETE_WINDOW", self.destroy)
         frame = ttk.Frame(self, padding=12)
         frame.pack(fill="both", expand=True)
         self.filename = ttk.Label(frame, wraplength=650)
         self.filename.pack(fill="x", pady=(0, 8))
-        table = ttk.Frame(frame)
+        self.tabs = ttk.Notebook(frame)
+        table = ttk.Frame(self.tabs)
+        self.tabs.add(table, text=tr("Schrifttexte"))
+        self.design_frame = ttk.Frame(self.tabs)
+        self.tabs.add(self.design_frame, text=tr("Entwurf"), state="disabled")
+        self.image_label = ttk.Label(self.design_frame, anchor="center")
+        self.image_label.place(relwidth=1, relheight=1)
+        self.design_frame.bind("<Configure>", self._render_design)
         table.columnconfigure(0, weight=1)
         table.rowconfigure(0, weight=1)
         self.tree = ttk.Treeview(table, columns=("font", "text"), show="headings")
@@ -56,12 +80,14 @@ class FilePreview(tk.Toplevel):
         self.status = ttk.Label(frame, wraplength=650)
         self.status.pack(side="bottom", fill="x", pady=8)
         actions = ttk.Frame(frame)
-        actions.pack(side="bottom", before=self.status)
+        actions.pack(side="bottom", fill="x", before=self.status)
         self.open_button = ttk.Button(actions, text=tr("Datei öffnen"),
                                       command=lambda: open_file(self.path) if self.path else None)
         self.open_button.pack(side="left", padx=4)
         ttk.Button(actions, text=tr("Schließen"), command=self.destroy).pack(side="left", padx=4)
-        table.pack(fill="both", expand=True)
+        self.design_notice = ttk.Label(actions, foreground="#b45309")
+        self.design_notice.pack(side="left", padx=8)
+        self.tabs.pack(fill="both", expand=True)
         self.bind("<Escape>", lambda event: self.destroy())
         self.select(None)
 
@@ -69,6 +95,12 @@ class FilePreview(tk.Toplevel):
         if path == self.path and path is not None:
             return
         self.path = path
+        self.design = None
+        self.photo = None
+        self.image_label.configure(image="")
+        self.design_notice.configure(text="")
+        self.tabs.select(0)
+        self.tabs.tab(1, state="disabled")
         self.filename.configure(text=path or "")
         self.tree.delete(*self.tree.get_children())
         self.open_button.configure(state="normal" if path else "disabled")
@@ -83,9 +115,15 @@ class FilePreview(tk.Toplevel):
         def worker():
             try:
                 rows, warnings = read_preview(path)
-                self.results.put((path, rows, warnings, None))
+                error = None
             except Exception as exc:
-                self.results.put((path, [], [], str(exc)))
+                rows, warnings, error = [], [], str(exc)
+            try:
+                design, stale = read_design(path)
+                design_error = False
+            except (OSError, ValueError, Image.DecompressionBombError):
+                design, stale, design_error = None, False, True
+            self.results.put((path, rows, warnings, error, design, stale, design_error))
 
         threading.Thread(target=worker, daemon=True).start()
         self.timer = self.after(40, self._poll)
@@ -93,7 +131,7 @@ class FilePreview(tk.Toplevel):
     def _poll(self):
         self.timer = None
         try:
-            path, rows, warnings, error = self.results.get_nowait()
+            path, rows, warnings, error, design, stale, design_error = self.results.get_nowait()
         except queue.Empty:
             self.timer = self.after(40, self._poll)
             return
@@ -102,6 +140,18 @@ class FilePreview(tk.Toplevel):
             if self.path:
                 self._start()
             return
+        self.design = design
+        if design is not None:
+            self.tabs.tab(1, state="normal")
+            if not rows:
+                self.tabs.select(1)
+            if stale:
+                self.design_notice.configure(text=tr("Entwurf möglicherweise veraltet."))
+            self._render_design()
+        elif design_error:
+            self.design_notice.configure(text=tr("Entwurf nicht lesbar."))
+        else:
+            self.design_notice.configure(text=tr("Kein Entwurf gefunden."))
         for index, row in enumerate(rows):
             self.tree.insert("", "end", values=row, tags=row_tags(index))
         self._fit_columns(rows)
@@ -113,6 +163,18 @@ class FilePreview(tk.Toplevel):
             self.status.configure(text=tr("Keine Textzeilen erkannt."))
         else:
             self.status.configure(text="")
+
+    def _render_design(self, event=None):
+        if self.design is None:
+            return
+        width = self.design_frame.winfo_width()
+        height = self.design_frame.winfo_height()
+        if width < 2 or height < 2:
+            return
+        image = self.design.copy()
+        image.thumbnail((width, height), Image.Resampling.LANCZOS)
+        self.photo = ImageTk.PhotoImage(image, master=self)
+        self.image_label.configure(image=self.photo)
 
     def _fit_columns(self, rows):
         style = ttk.Style(self)
