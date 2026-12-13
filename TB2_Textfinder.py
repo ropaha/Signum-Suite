@@ -25,7 +25,8 @@ from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
-from tb2.settings import load_last_folder, remember_last_folder, load_option, load_export_folder, remember_export_folder
+from tb2.folder_combobox import FolderCombobox
+from tb2.settings import load_last_folder, load_option, load_export_folder, remember_export_folder
 from tb2.resource_paths import mask_resource_paths
 from tb2.jpeg_fast import search_data
 from pathlib import Path
@@ -94,7 +95,7 @@ class App(tk.Tk):
 
         self._localized(ttk.Label, frame, text=lambda: tr("Ordner:")).grid(row=1, column=0, sticky="w", pady=(12, 0))
         self.folder_var = tk.StringVar(value=load_last_folder())
-        self.folder_entry = ttk.Entry(frame, textvariable=self.folder_var)
+        self.folder_entry = FolderCombobox(frame, textvariable=self.folder_var)
         self.folder_entry.grid(
             row=1, column=1, sticky="ew", padx=(10, 10), pady=(12, 0)
         )
@@ -182,6 +183,7 @@ class App(tk.Tk):
         self.resource_notice.refresh()
         if "last_folder" in changes:
             self.folder_var.set(changes["last_folder"])
+        self.folder_entry.refresh()
         self.recursive_var.set(load_option("recursive", True))
         self.case_var.set(load_option("case_sensitive", False))
         self.whole_word_var.set(load_option("whole_word", True))
@@ -205,7 +207,7 @@ class App(tk.Tk):
         folder = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder_var.get() or None)
         if folder and validate_directory(self, folder, "last_folder"):
             self.folder_var.set(folder)
-            remember_last_folder(folder)
+            self.folder_entry.remember(folder)
 
     def _update_search_button(self, *_args):
         """Suche nur mit eingetragenem Ordner starten; Abbruchmodus bewahren."""
@@ -257,7 +259,7 @@ class App(tk.Tk):
             return
         if self.scanning:
             return
-        remember_last_folder(folder_text)
+        self.folder_entry.remember(folder_text)
         self.cancel_scan_event.clear()
         self.scanning = True
         self._set_inputs_locked(True)
