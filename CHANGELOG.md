@@ -6,6 +6,9 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Code-Review Runde 4: GUI-unabhängige Einstellungs- und Ressourcenmodule durch verzögerten Tkinter-Import; robuste Babel-Extraktion dynamischer Übersetzungstexte im Regressionstester; Dateivorschau liefert auch bei unerwarteten JPG-Ladefehlern ein Ergebnis.
+- Automatisierte Tests für Importe ohne Tkinter und simulierten MemoryError beim JPG-Laden. CI und lokale Funktionsprüfung erfolgreich; Bestandsvergleich gegen 2.4.0 mit 14.551 Dateien, drei bekannten neuen Dateien, bekannter GROTESK5V2-Korrektur, null unerwarteten Zählabweichungen, null Ressourcenänderungen und null Ordnerfehlern.
+
 - Gemeinsame Verzeichnisverwaltung für alle fünf Programme: verbindlicher Signum-Stammordner, daraus abgeleiteter TBL-Ordner und bis zu zehn zuletzt verwendete Unterordner je Stammordner. Migration vorhandener Einstellungen; Auswahl auf den aktiven TBL-Baum begrenzt.
 - Lokalisierter Willkommensdialog bei fehlendem oder ungültigem Stammordner; beim Wechsel des Stammordners wird der Ressourcenkatalog vor dem Speichern neu aufgebaut, auch bei deaktivierter automatischer Prüfung. Interne Ressourcendialoge verwenden den gemeinsamen Stammordner.
 - Automatisierte Tests für Verzeichnisvalidierung, Migration und getrennte Historien; lokale Funktionsprüfung einschließlich Stammordnerwechsel und Ersteinrichtung, CI erfolgreich.
