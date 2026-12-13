@@ -22,6 +22,14 @@ def ensure_signum_root():
     parent = tk.Tk()
     parent.withdraw()
     try:
+        if not messagebox.askokcancel(
+            _("Signum – Ersteinrichtung"),
+            _("Willkommen!\n\nBitte wähle den Stammordner deiner Signum-Installation aus.\n\n"
+              "Dieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\n"
+              "Anschließend wird der Ressourcenkatalog automatisch erstellt."),
+            parent=parent,
+        ):
+            return False
         while True:
             selected = filedialog.askdirectory(parent=parent, title=_("Signum-Ordner …"))
             if not selected:
