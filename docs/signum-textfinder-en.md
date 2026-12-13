@@ -1,0 +1,32 @@
+# Signum Textfinder
+
+A local application for searching text in TB2/TBL files. Launch using `Start_TB2_Textfinder.bat` or `TB2_Textfinder.exe`.
+
+<!-- Screenshot: ../images/screenshots/signum-textfinder-en.png -->
+
+## Usage
+
+1. Select a search folder within the Signum TBL folder.
+2. Enter a search term and include subfolders if needed.
+3. Set the search options and click **Search**.
+4. Select results, open files, or copy or save the result paths as a TXT file.
+
+## Search options
+
+By default, searches are case-insensitive, including German umlauts. Whole-word search respects word boundaries. Recognizable embedded resource and network paths are filtered to reduce false positives.
+
+## File preview
+
+Use **Preview** to view recognized text lines and their fonts without launching Signum. The separate window follows the selection in the results list. The **Design** tab displays an existing JPG file with the same base name; missing or potentially outdated designs are flagged. **Open file** uses the Windows file association.
+
+## Settings
+
+The Signum root folder and folder history are shared across applications. See [Initial setup and directories](../README_EN.md#initial-setup-and-directories).
+
+## Limitations and privacy
+
+Searches run locally and do not modify original files. Recognition is based on empirically examined file formats. A missing match does not prove that the text is absent; the preview may also be incomplete.
+
+For problems, see [Report a bug](../README_EN.md#report-a-bug).
+
+For more information about the shared dialog, see [Settings](signum-settings-en.md).
