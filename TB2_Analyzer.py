@@ -22,7 +22,6 @@ from tb2.resource_notice import ResourceNotice
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
-from tb2.window_position import center_window
 from tb2.window_geometry import remember_window
 from tb2.build_identity import window_title
 
