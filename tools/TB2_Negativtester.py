@@ -31,7 +31,8 @@ from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2 import ignore as tb2_ignore
-from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
+from tb2.folder_combobox import FolderCombobox
+from tb2.settings import load_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
 from tb2.glyphs import PROFILES, find_all, has_glyph_80_marker_80_pattern, has_glyph_80_marker_81_pattern, has_glyph_587_variable_pattern, has_glyph_80_marker_82_pattern, has_glyph_98_variable_pattern, has_glyph_106_variable_pattern
 from tb2.counter import counter_lines, SPACE_CODE
 from tb2.file_preview import FilePreview
@@ -223,6 +224,7 @@ class App(tk.Tk):
             return
         if "last_folder" in changes:
             self.folder_var.set(changes["last_folder"])
+        self.folder_entry.refresh()
         language_changed = "language" in changes
         mode_index = self.mode_box.current()
         filter_index = self.filter_box.current()
@@ -291,7 +293,7 @@ class App(tk.Tk):
         frame.pack(fill="both", expand=True)
         self._localized(ttk.Label, frame, text=lambda: tr("Zu prüfender Ordner:")).grid(row=0, column=0, sticky="w")
         self.folder_var = tk.StringVar(value=load_last_folder())
-        self.folder_entry = ttk.Entry(frame, textvariable=self.folder_var)
+        self.folder_entry = FolderCombobox(frame, textvariable=self.folder_var)
         self.folder_entry.grid(row=0, column=1, sticky="ew", padx=10)
         self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Signum-TBL-Ordner …"), command=self.choose_folder)
         self.folder_button.grid(row=0, column=2)
@@ -456,7 +458,7 @@ class App(tk.Tk):
         folder = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder_var.get() or None)
         if folder and validate_directory(self, folder, "last_folder"):
             self.folder_var.set(folder)
-            remember_last_folder(folder)
+            self.folder_entry.remember(folder)
 
     def _update_scan_button(self, *_args):
         """Ordner prüfen anbieten oder laufende Prüfung abbrechbar halten."""
@@ -522,7 +524,7 @@ class App(tk.Tk):
             return
         if self.scanning:
             return
-        remember_last_folder(folder_text)
+        self.folder_entry.remember(folder_text)
         self.scan_root = Path(folder_text).resolve()
         self.cancel_scan_event.clear()
         self.scan_started_at = perf_counter()
