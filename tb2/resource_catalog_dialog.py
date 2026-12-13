@@ -4,7 +4,7 @@ import queue
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from tb2.directory_validation import validate_directory
-from .resource_catalog import EXTENSIONS, load_catalog, scan_resources, save_catalog, save_font_catalog
+from .resource_catalog import EXTENSIONS, load_catalog, scan_resources, save_catalog, save_font_catalog, check_cancelled, ResourceRefreshCancelled
 from .version import RESOURCE_SCHEMA_VERSION
 from .window_position import center_window
 from .i18n import _
@@ -45,6 +45,8 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
     results = queue.Queue()
     progress_updates = queue.Queue(maxsize=1)
     running = False
+    stop = threading.Event()
+    cancelled = object()
     def refresh():
         tree.delete(*tree.get_children())
         for ext in EXTENSIONS:
@@ -66,13 +68,16 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
     def worker(folder):
         try:
             fonts = [] if analyze_fonts else None
-            result = scan_resources(folder, progress=report_progress, font_entries=fonts)
+            result = scan_resources(folder, progress=report_progress, font_entries=fonts, stop=stop)
             if result["errors"]:
                 raise OSError("; ".join(result["errors"]))
+            check_cancelled(stop)
             save_catalog(result)
             if fonts is not None:
                 save_font_catalog(result, fonts)
             results.put((result, None))
+        except ResourceRefreshCancelled:
+            results.put((None, cancelled))
         except Exception as exc:
             results.put((None, str(exc)))
     def poll():
@@ -81,7 +86,8 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
             done, total = progress_updates.get_nowait()
             progress_bar.stop()
             progress_bar.configure(mode="determinate", maximum=max(total, 1), value=done)
-            status.set(_("Prüfsummen: {done} / {total}").format(done=format_number(done), total=format_number(total)))
+            if not stop.is_set():
+                status.set(_("Prüfsummen: {done} / {total}").format(done=format_number(done), total=format_number(total)))
         except queue.Empty:
             pass
         try:
@@ -92,11 +98,11 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
         running = False
         progress_bar.stop()
         progress_bar.configure(mode="determinate", value=0)
-        for widget in (scan_button,):
-            widget.configure(state="normal")
-        if error is not None:
+        scan_button.configure(state="normal", text=_("Ressourcen erfassen"), command=scan)
+        close_button.configure(state="normal")
+        if error is not None and error is not cancelled:
             messagebox.showerror(_("Ressourcenkatalog"), error, parent=dialog)
-        else:
+        elif error is None:
             data = result
         refresh()
     def scan():
@@ -107,8 +113,10 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
             return
         if not validate_directory(dialog, root.get(), "signum_root"):
             return
+        stop.clear()
         running = True
-        for widget in (scan_button, export_button):
+        scan_button.configure(text=_("Abbrechen"), command=cancel)
+        for widget in (close_button, export_button):
             widget.configure(state="disabled")
         status.set(_("Ressourcendateien werden gesucht …"))
         progress_bar.configure(mode="indeterminate")
@@ -126,16 +134,23 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
                 remember_export_folder(Path(path).parent)
             except OSError as exc:
                 messagebox.showerror(_("Export"), str(exc), parent=dialog)
+    def cancel():
+        if running:
+            stop.set()
+            scan_button.configure(state="disabled")
+            status.set(_("Ressourcenprüfung wird abgebrochen …"))
     def close():
         if running:
-            messagebox.showinfo(_("Ressourcenkatalog"), _("Bitte die Erfassung abwarten."), parent=dialog)
+            cancel()
         else:
             dialog.destroy()
     scan_button = ttk.Button(actions, text=_("Ressourcen erfassen"), command=scan)
     scan_button.pack(side="left")
     export_button = ttk.Button(actions, text=_("Katalog exportieren …"), command=export)
     export_button.pack(side="left", padx=5)
-    ttk.Button(actions, text=_("Schließen"), command=close).pack(side="right")
+    close_button = ttk.Button(actions, text=_("Schließen"), command=close)
+    close_button.pack(side="right")
+    dialog.bind("<Escape>", lambda event: close())
     dialog.protocol("WM_DELETE_WINDOW", close)
     refresh()
     dialog.update_idletasks()

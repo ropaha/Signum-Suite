@@ -168,9 +168,6 @@ msgstr "Klar. Indtast søgetekst og vælg en mappe."
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr "Bekræft, at filen ikke indeholder tekst?"
 
-#: tb2/resource_catalog_dialog.py:129
-msgid "Bitte die Erfassung abwarten."
-msgstr "Vent på, at registreringen afsluttes."
 
 #: tools/TB2_Negativtester.py:833
 msgid "Bitte einen Ersatzkandidaten auswählen:"
@@ -1741,3 +1738,11 @@ msgstr "Vælg rodmappen til din Signum-installation.\n\nDen skal indeholde under
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
 msgstr "Vælg mappe …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Ressourcekontrollen annulleres …"
+
+#: tb2/resource_startup.py:81
+msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
+msgstr "Det eksisterende ressourcekatalog bruges fortsat."

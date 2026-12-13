@@ -1,10 +1,12 @@
 import hashlib
 import json
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 from tb2.resource_catalog import scan_resources, save_catalog, load_catalog, refresh_catalog
+from tb2.resource_catalog import ResourceRefreshCancelled
 from tb2.version import RESOURCE_SCHEMA_VERSION
 
 class ResourceCatalogTests(unittest.TestCase):
@@ -86,6 +88,54 @@ class ResourceCatalogTests(unittest.TestCase):
                 with self.assertRaises(OSError):
                     refresh_catalog(root, path=path)
             self.assertEqual(load_catalog(path), first)
+
+    def test_cancelled_refresh_preserves_catalog(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "resources.json"
+            (root / "a.FNT").write_bytes(b"old")
+            refresh_catalog(root, path=path)
+            original = path.read_bytes()
+            (root / "b.FNT").write_bytes(b"new")
+            stop = threading.Event()
+
+            def report(done, total):
+                if done == 1:
+                    stop.set()
+
+            with self.assertRaises(ResourceRefreshCancelled):
+                refresh_catalog(root, report, path=path, force=True, stop=stop)
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_cancel_before_first_refresh_does_not_create_catalog(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "resources.json"
+            stop = threading.Event()
+            stop.set()
+            with self.assertRaises(ResourceRefreshCancelled):
+                refresh_catalog(folder, path=path, stop=stop)
+            self.assertFalse(path.exists())
+
+    def test_cancel_during_hash_preserves_catalog(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "resources.json"
+            (root / "a.FNT").write_bytes(b"x" * (2 * 1024 * 1024))
+            refresh_catalog(root, path=path)
+            original = path.read_bytes()
+            stop = threading.Event()
+            digest = hashlib.sha256()
+
+            def cancel_on_update(block):
+                stop.set()
+
+            with patch("tb2.resource_catalog.hashlib.sha256") as factory:
+                factory.return_value.update.side_effect = cancel_on_update
+                factory.return_value.hexdigest.return_value = digest.hexdigest()
+                with self.assertRaises(ResourceRefreshCancelled):
+                    refresh_catalog(root, path=path, force=True, stop=stop)
+                self.assertEqual(factory.return_value.update.call_count, 1)
+            self.assertEqual(path.read_bytes(), original)
 
 if __name__ == "__main__":
     unittest.main()

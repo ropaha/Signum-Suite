@@ -168,9 +168,6 @@ msgstr "Pronto. Inserire il testo e selezionare una cartella."
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr "Confermare che questo file non contiene testo?"
 
-#: tb2/resource_catalog_dialog.py:129
-msgid "Bitte die Erfassung abwarten."
-msgstr "Attendere il completamento della raccolta."
 
 #: tools/TB2_Negativtester.py:833
 msgid "Bitte einen Ersatzkandidaten auswählen:"
@@ -1741,3 +1738,11 @@ msgstr "Seleziona la cartella principale della tua installazione Signum.\n\nDeve
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
 msgstr "Seleziona cartella …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Annullamento del controllo delle risorse …"
+
+#: tb2/resource_startup.py:81
+msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
+msgstr "Si continuerà a utilizzare il catalogo delle risorse esistente."

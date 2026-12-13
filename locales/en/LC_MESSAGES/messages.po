@@ -168,9 +168,6 @@ msgstr "Ready. Enter search text and select a folder."
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr "Confirm that this file contains no text?"
 
-#: tb2/resource_catalog_dialog.py:129
-msgid "Bitte die Erfassung abwarten."
-msgstr "Please wait for collection to finish."
 
 #: tools/TB2_Negativtester.py:833
 msgid "Bitte einen Ersatzkandidaten auswählen:"
@@ -1741,3 +1738,11 @@ msgstr "Please select the root folder of your Signum installation.\n\nIt must co
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
 msgstr "Select folder …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Cancelling resource check …"
+
+#: tb2/resource_startup.py:81
+msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
+msgstr "The existing resource catalog will continue to be used."

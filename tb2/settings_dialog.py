@@ -8,7 +8,7 @@ from tb2.i18n import _, available_languages
 from tb2.settings import dialog_settings, save_options
 from tb2.window_geometry import remember_window
 from tb2.app_identity import apply_window_icon
-from tb2.resource_startup import run_resource_refresh
+from tb2.resource_startup import run_resource_refresh, switch_resource_root
 
 LANGUAGE_NAMES = {
     "de": "Deutsch", "en": "English", "da": "Dansk",
@@ -150,9 +150,10 @@ def show_settings(parent):
             if not validate_directory(dialog, path, key):
                 return
             changes[key] = str(path)
-        if "signum_root" in changes and not run_resource_refresh(dialog, changes["signum_root"], force=True):
-            return
-        if changes and not save_options(changes):
+        if "signum_root" in changes:
+            if not switch_resource_root(dialog, changes["signum_root"], lambda: save_options(changes)):
+                return
+        elif changes and not save_options(changes):
             messagebox.showerror(_("Einstellungen"), _("Speichern fehlgeschlagen"),
                                  parent=dialog)
             return

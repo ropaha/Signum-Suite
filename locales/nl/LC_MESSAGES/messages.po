@@ -168,9 +168,6 @@ msgstr "Gereed. Voer zoektekst in en selecteer een map."
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr "Bevestigen dat dit bestand geen tekst bevat?"
 
-#: tb2/resource_catalog_dialog.py:129
-msgid "Bitte die Erfassung abwarten."
-msgstr "Wacht tot de inventarisatie is voltooid."
 
 #: tools/TB2_Negativtester.py:833
 msgid "Bitte einen Ersatzkandidaten auswählen:"
@@ -1741,3 +1738,11 @@ msgstr "Selecteer de hoofdmap van je Signum-installatie.\n\nDeze moet de submapp
 #: tb2/resource_startup.py:45
 msgid "Ordner auswählen …"
 msgstr "Map selecteren …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Resourcecontrole wordt afgebroken …"
+
+#: tb2/resource_startup.py:81
+msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
+msgstr "De bestaande resourcecatalogus blijft in gebruik."
