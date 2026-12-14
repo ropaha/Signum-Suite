@@ -51,7 +51,7 @@ def main():
     release = version.removesuffix("-dev")
     changelog_path = ROOT / "CHANGELOG.md"
     changelog = changelog_path.read_text(encoding="utf-8")
-    heading = "## [Unveröffentlicht] – Entwicklungsbranch dev"
+    heading = "## [Unreleased]"
     if changelog.count(heading) != 1:
         parser.error("Erwarteter unveröffentlichter Changelog-Abschnitt fehlt oder ist doppelt")
     if f"## [{release}]" in changelog:
