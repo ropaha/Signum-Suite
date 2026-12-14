@@ -208,3 +208,5 @@ This is an independent community project for investigating TB2 files. It is not 
 ## Central build system
 
 `packaging/build.py` defines the shared PyInstaller configuration for local builds and both GitHub workflows. `packaging/Build_EXE.bat` is the single batch build launcher. Alternatively use `python packaging/build.py all --local`; individual targets are `textfinder`, `textcounter` and `analyzer`. Use `--dry-run` to preview commands without building.
+
+Shared settings are stored in `%LOCALAPPDATA%\Signum Textfinder\settings.json`. An existing `TB2-Textfinder.json` is automatically migrated if the new file does not exist; the old file remains unchanged.
