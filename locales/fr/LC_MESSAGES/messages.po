@@ -1746,3 +1746,9 @@ msgstr "Annulation de la vérification des ressources …"
 #: tb2/resource_startup.py:81
 msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
 msgstr "Le catalogue de ressources existant reste utilisé."
+
+msgid "Hilfe"
+msgstr "Aide"
+
+msgid "Die lokale Hilfe konnte nicht geöffnet werden."
+msgstr "Impossible d’ouvrir l’aide locale."

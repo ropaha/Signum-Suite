@@ -8,6 +8,7 @@ from tb2.i18n import _, available_languages
 from tb2.settings import dialog_settings, save_options
 from tb2.window_geometry import remember_window
 from tb2.app_identity import apply_window_icon
+from tb2.help_viewer import open_help, SETTINGS_SECTIONS
 from tb2.resource_startup import run_resource_refresh, switch_resource_root
 
 LANGUAGE_NAMES = {
@@ -162,6 +163,11 @@ def show_settings(parent):
 
     buttons = ttk.Frame(body)
     buttons.pack(fill="x", pady=(12, 0))
+    def help_current_tab():
+        return open_help(dialog, "settings", SETTINGS_SECTIONS[tabs.index(tabs.select())])
+
+    ttk.Button(buttons, text=_("Hilfe"), command=help_current_tab).pack(side="left")
+    dialog.bind("<F1>", lambda event: help_current_tab())
     ttk.Button(buttons, text=_("Abbrechen"), command=cancel).pack(side="right")
     ttk.Button(buttons, text=_("Speichern"), command=save).pack(side="right", padx=8)
     dialog.protocol("WM_DELETE_WINDOW", cancel)

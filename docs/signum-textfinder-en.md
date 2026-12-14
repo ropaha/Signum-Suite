@@ -2,7 +2,7 @@
 
 A local application for searching text in TB2/TBL files. Launch using `Start_TB2_Textfinder.bat` or `TB2_Textfinder.exe`.
 
-<!-- Screenshot: ../images/screenshots/signum-textfinder-en.png -->
+![Application interface](../images/screenshots/signum-textfinder-en.png)
 
 ## Usage
 

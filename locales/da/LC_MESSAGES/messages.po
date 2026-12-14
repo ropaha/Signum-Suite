@@ -1746,3 +1746,9 @@ msgstr "Ressourcekontrollen annulleres …"
 #: tb2/resource_startup.py:81
 msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
 msgstr "Det eksisterende ressourcekatalog bruges fortsat."
+
+msgid "Hilfe"
+msgstr "Hjælp"
+
+msgid "Die lokale Hilfe konnte nicht geöffnet werden."
+msgstr "Den lokale hjælp kunne ikke åbnes."

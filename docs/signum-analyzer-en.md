@@ -2,7 +2,7 @@
 
 A local application for quality checks of TB2/TBL collections. Launch using `Start_TB2_Analyzer.bat` or `TB2_Analyzer.exe`.
 
-<!-- Screenshot: ../images/screenshots/signum-analyzer-en.png -->
+![Application interface](../images/screenshots/signum-analyzer-en.png)
 
 ## Usage
 

@@ -2,7 +2,7 @@
 
 A local application for counting characters and lines by font in TB2/TBL files. Launch using `TB2_Textcounter.py` or `TB2_Textcounter.exe`.
 
-<!-- Screenshot: ../images/screenshots/signum-textcounter-en.png -->
+![Application interface](../images/screenshots/signum-textcounter-en.png)
 
 ## Usage
 

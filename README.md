@@ -4,7 +4,7 @@
 
 Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
 
-**Aktueller Entwicklungsstand:** 2.4.1-dev (letztes Release: 2.4.0). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
+**Aktueller Entwicklungsstand:** 2.5.0-dev (letztes Release: 2.4.0). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
 ![TB2-Textfinder Projektbanner](images/banner.svg)
 
@@ -29,6 +29,8 @@ Dieses Projekt entstand in enger Zusammenarbeit zwischen Mensch und künstlicher
 Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestandteil dieses Projekts. Entscheidungen über Änderungen und Veröffentlichungen sowie die abschließende Prüfung liegen beim Projektverantwortlichen.
 
 ## Programmdokumentation
+
+Die Offline-Hilfe ist über **Hilfe** oder F1 erreichbar. Beim Start aus dem Python-Quellcode wird für die Hilfe zusätzlich `python -m pip install Markdown` benötigt.
 
 [Textfinder](docs/signum-textfinder-de.md) · [Textcounter](docs/signum-textcounter-de.md) · [Analyzer](docs/signum-analyzer-de.md) · [Einstellungen](docs/signum-settings-de.md)
 

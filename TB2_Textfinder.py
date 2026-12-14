@@ -19,6 +19,7 @@ from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.file_preview import FilePreview
 from tb2.settings_dialog import show_settings
+from tb2.help_viewer import open_help
 from tb2.resource_notice import ResourceNotice
 from tb2.formatting import format_number
 from tb2.i18n import _ as tr
@@ -167,6 +168,8 @@ class App(tk.Tk):
         self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
         self.settings_button.pack(side="right", padx=(0, 8))
         self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Hilfe"), command=lambda: open_help(self, "textfinder")).pack(side="left")
+        self.bind("<F1>", lambda event: open_help(self, "textfinder"))
         self.resource_notice = ResourceNotice(footer)
         self.language_bindings.bind(self.resource_notice.refresh)
 

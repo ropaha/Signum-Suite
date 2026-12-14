@@ -50,6 +50,8 @@ def command(key, output, work):
         catalog = source.with_suffix(".mo")
         destination = catalog.parent.relative_to(ROOT)
         cmd.extend(["--add-data", str(catalog) + ";" + str(destination)])
+    cmd.extend(["--add-data", str(work.parent / "help") + ";help"])
+    cmd.extend(["--exclude-module", "markdown"])
     cmd.extend(["--add-data", str(work.parent / "build_identity.json") + ";."])
     cmd.extend(["--version-file", str(work / "version_info.txt")])
     for module in hidden:
@@ -138,6 +140,8 @@ def main():
     # Only this newly created temporary directory is cleaned up.
     with tempfile.TemporaryDirectory(prefix=".tb2-build-", dir=dist) as temp:
         stage = Path(temp)
+        from tb2.help_render import render_bundle
+        render_bundle(stage / "help")
         branch, commit = identity()
         (stage / "build_identity.json").write_text(json.dumps({"branch": branch, "commit": commit}), encoding="utf-8")
         for key in keys:

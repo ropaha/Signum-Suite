@@ -1746,3 +1746,9 @@ msgstr "Anulowanie sprawdzania zasobów …"
 #: tb2/resource_startup.py:81
 msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
 msgstr "Dotychczasowy katalog zasobów będzie nadal używany."
+
+msgid "Hilfe"
+msgstr "Pomoc"
+
+msgid "Die lokale Hilfe konnte nicht geöffnet werden."
+msgstr "Nie można otworzyć pomocy lokalnej."

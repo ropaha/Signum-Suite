@@ -13,6 +13,7 @@ from tb2.formatting import format_number
 from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
+from tb2.help_viewer import open_help
 from tb2.resource_notice import ResourceNotice
 from tb2.resource_catalog import load_catalog
 from tb2.font_consolidation import group_fonts, group_labels
@@ -168,6 +169,8 @@ class App(tk.Tk):
         self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
         self.settings_button.pack(side="right", padx=(0, 8))
         self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0,8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Hilfe"), command=lambda: open_help(self, "textcounter")).pack(side="left")
+        self.bind("<F1>", lambda event: open_help(self, "textcounter"))
         self.resource_notice = ResourceNotice(footer)
         self.language_bindings.bind(self.resource_notice.refresh)
         frame.columnconfigure(1, weight=1)
