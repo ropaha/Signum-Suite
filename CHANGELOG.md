@@ -6,6 +6,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Textfinder: 106-Byte-Zeichen mit Marker `0x80` werden auch bei der normalen Suche und Ganzwortsuche erkannt.
+
 - Infofenster: „Was ist neu?“ öffnet das lokale HTML-Changelog im Standardbrowser statt eines separaten Fensters.
 
 ## [2.5.0] – Release (2026-12-14)
