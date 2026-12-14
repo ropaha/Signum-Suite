@@ -23,6 +23,7 @@ from tb2.directory_validation import validate_directory
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
+from tb2.file_preview import FilePreview
 from tb2.formatting import format_number
 from tb2.i18n import N_, _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
@@ -245,6 +246,7 @@ class App(tk.Tk):
         self.running = False
         self.active_button = None
         self.result = None
+        self.preview = None
         frame = ttk.Frame(self, padding=14)
         frame.pack(fill="both", expand=True)
         folder = ttk.Frame(frame)
@@ -271,6 +273,8 @@ class App(tk.Tk):
             self.controls.append(w)
         self.open_button = self._localized(ttk.Button, bar, text=lambda: tr("Öffnen"), command=self.open_selected, state="disabled")
         self.open_button.pack(side="left", padx=(0,8))
+        self.preview_button = self._localized(ttk.Button, bar, text=lambda: tr("Vorschau"), command=self.show_preview, state="disabled")
+        self.preview_button.pack(side="left", padx=(0,8))
         self.save = self._localized(ttk.Button, bar, text=lambda: tr("Komplette JSON speichern"), command=self.export, state="disabled")
         self.save.pack(side="left")
         self.compact = self._localized(ttk.Button, bar, text=lambda: tr("Kompakte JSON speichern"), command=lambda: self.export(True), state="disabled")
@@ -315,7 +319,7 @@ class App(tk.Tk):
         scrollbar.pack(side="right", fill="y")
         self.tree.configure(yscrollcommand=scrollbar.set)
         self.tree.pack(fill="both", expand=True)
-        self.tree.bind("<<TreeviewSelect>>", lambda _: self.open_button.configure(state="normal" if self.tree.selection() and not self.running else "disabled"))
+        self.tree.bind("<<TreeviewSelect>>", lambda _: self.update_selection())
         self.tree.bind("<Double-1>", lambda _: self.open_selected())
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.after(100,self.poll)
@@ -409,6 +413,35 @@ class App(tk.Tk):
     def show_info(self):
         dialogs.show_info(self, "Signum Regressionstester", tr("Vergleicht die Erkennung von TB2- und TBL-Dateien mit einer gespeicherten Referenz. Unterordner werden immer einbezogen. Quelldateien werden ausschließlich gelesen. JSON-Berichte werden außerhalb des Quellordners gespeichert."), compact=True)
 
+    def selected_path(self):
+        if self.running or not self.result or not self.tree.selection():
+            return None
+        rel = self.tree.item(self.tree.selection()[0], "values")[1]
+        try:
+            source = self.source.resolve()
+            path = (source / rel).resolve()
+            if source in path.parents and path.is_file():
+                return str(path)
+        except (OSError, RuntimeError, ValueError):
+            pass
+        return None
+
+    def update_selection(self):
+        path = self.selected_path()
+        self.open_button.configure(state="normal" if self.tree.selection() and not self.running else "disabled")
+        self.preview_button.configure(state="normal" if path else "disabled")
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(path)
+
+    def show_preview(self):
+        path = self.selected_path()
+        if path is None:
+            return
+        if self.preview is None or not self.preview.winfo_exists():
+            self.preview = FilePreview(self, lambda p: self.open_document(p, self.source, self))
+        self.preview.select(path)
+        self.preview.lift()
+
     def open_selected(self):
         if self.running or not self.result or not self.tree.selection():
             return
@@ -429,6 +462,9 @@ class App(tk.Tk):
     def render_results(self):
         self.tree.delete(*self.tree.get_children())
         self.open_button.configure(state="disabled")
+        self.preview_button.configure(state="disabled")
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(None)
         index = 0
         for c in (self.result or {}).get("changes", []):
             if self.filter.current() > 0 and self.filter_categories[self.filter.current()] != c["category"]:
@@ -494,6 +530,9 @@ class App(tk.Tk):
             self.operation_localized.set(lambda: tr("Vorgang: Referenz erstellen"))
         self.running = True
         self.open_button.configure(state="disabled")
+        self.preview_button.configure(state="disabled")
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(None)
         self.filter_categories = [None]
         self.filter.configure(values=(tr("Alle"),))
         self.filter.current(0)
