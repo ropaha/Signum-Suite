@@ -17,7 +17,21 @@ Standardmäßig wird ohne Beachtung der Groß-/Kleinschreibung gesucht, auch bei
 
 ## Dateivorschau
 
-Über **Vorschau** lassen sich erkannte Textzeilen und ihre Schriften ohne Start von Signum ansehen. Das separate Fenster folgt der Auswahl in der Trefferliste. Der Reiter **Entwurf** zeigt eine vorhandene gleichnamige JPG-Datei; fehlende oder möglicherweise veraltete Entwürfe werden gekennzeichnet. **Datei öffnen** verwendet die Windows-Dateizuordnung.
+Über **Vorschau** lassen sich Dateien ohne Start von Signum ansehen. Das separate Fenster folgt der Auswahl in der Trefferliste.
+
+### Schrifttexte
+
+Der Reiter **Schrifttexte** zeigt die erkannten Textzeilen und ihre Schriften.
+
+![Dateivorschau – Schrifttexte](../images/screenshots/signum-textfinder-preview-text-de.png)
+
+### Entwurf
+
+Der Reiter **Entwurf** zeigt eine vorhandene gleichnamige JPG-Datei; fehlende oder möglicherweise veraltete Entwürfe werden gekennzeichnet.
+
+![Dateivorschau – Entwurf](../images/screenshots/signum-textfinder-preview-image-de.png)
+
+**Datei öffnen** verwendet die Windows-Dateizuordnung.
 
 ## Einstellungen
 
