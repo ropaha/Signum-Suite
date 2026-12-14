@@ -2,7 +2,7 @@
 
 A small Windows utility for searching text in `.TB2` files from different Signum / SignumNext file-format generations.
 
-**Current development version:** 2.4.1-dev (latest release: 2.4.0)
+**Current development version:** 2.5.0-dev (latest release: 2.4.0)
 
 ![TB2-Textfinder project banner](images/banner.svg)
 

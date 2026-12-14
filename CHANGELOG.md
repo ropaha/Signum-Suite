@@ -6,6 +6,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Offline-Hilfe für Textfinder, Textcounter und Analyzer: Hilfe-Schaltfläche und F1, kontextbezogene Hilfe im Einstellungsdialog, deutsche und englische Anleitungen mit Sprachfallback, gemeinsame CSS-Datei und lokale Screenshots. HTML-Erzeugung beim EXE-Build bzw. bei jedem Aufruf aus dem Quellcode. Die Hilfe benötigt keine Internetverbindung.
+
 - Dateivorschau: JPG-Skalierung bei Größenänderungen um 150 ms entprellen; ausstehende Skalierung bei Dateiwechsel und Fensterschließung abbrechen. Originalbildqualität bleibt erhalten. Automatisierter Timer-Test und lokale Prüfung von Größenänderung, Maximierung und Entwurfswechsel erfolgreich.
 
 - Code-Review Runde 4: GUI-unabhängige Einstellungs- und Ressourcenmodule durch verzögerten Tkinter-Import; robuste Babel-Extraktion dynamischer Übersetzungstexte im Regressionstester; Dateivorschau liefert auch bei unerwarteten JPG-Ladefehlern ein Ergebnis.

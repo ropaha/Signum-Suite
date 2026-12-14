@@ -110,3 +110,25 @@ def test_hidden_version_is_opt_in(tmp_path, monkeypatch):
     path.write_text('{"language": "en"}', encoding="utf-8")
     assert "2.5.0-dev" in build_identity.window_title("Signum Analyzer", "2.5.0-dev")
     assert "hide_version" not in settings.load_settings()
+
+
+def test_source_help_refresh(tmp_path, monkeypatch):
+    import shutil
+    from tb2.help_render import ROOT
+    source = tmp_path / "source"
+    source.mkdir()
+    for folder in ("docs", "images"):
+        shutil.copytree(ROOT / folder, source / folder)
+    for name in ("README.md", "README_EN.md", "CHANGELOG.md", "LICENSE"):
+        shutil.copy2(ROOT / name, source / name)
+    destination = tmp_path / "browser"
+    monkeypatch.setattr(help_viewer, "ROOT", source)
+    monkeypatch.setattr(help_viewer, "help_directory", lambda: destination)
+    monkeypatch.setattr(help_viewer.sys, "frozen", False, raising=False)
+    help_viewer.prepare_help()
+    page = help_viewer.resolve_help(destination, "textfinder", "en")
+    assert "Live refresh marker" not in page.read_text(encoding="utf-8")
+    guide = source / "docs/signum-textfinder-en.md"
+    guide.write_text(guide.read_text(encoding="utf-8") + "\n\nLive refresh marker\n", encoding="utf-8")
+    help_viewer.prepare_help()
+    assert "Live refresh marker" in page.read_text(encoding="utf-8")
