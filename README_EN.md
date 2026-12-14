@@ -56,7 +56,7 @@ Under **Settings → General**, **Remember last window size** can be disabled (e
 
 - Negative tester: review suspicious files, filter results and export TXT/diagnostic ZIP reports; start with `tools/Start_Negativtester.bat`.
 - Regression tester: create and compare JSON references, including glyph sequence hashes; start with `tools/Start_Regressiontester.bat`.
-- Shared settings and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Textfinder`. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
+- Shared settings (`settings.json`) and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Textfinder`. An existing `TB2-Textfinder.json` is automatically migrated if `settings.json` does not exist; the old file remains unchanged. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
 
 ## Initial setup and directories
 
@@ -208,3 +208,4 @@ This is an independent community project for investigating TB2 files. It is not 
 ## Central build system
 
 `packaging/build.py` defines the shared PyInstaller configuration for local builds and both GitHub workflows. `packaging/Build_EXE.bat` is the single batch build launcher. Alternatively use `python packaging/build.py all --local`; individual targets are `textfinder`, `textcounter` and `analyzer`. Use `--dry-run` to preview commands without building.
+

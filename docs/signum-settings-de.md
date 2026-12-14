@@ -55,7 +55,7 @@ Weitere Informationen: [Signum Analyzer](signum-analyzer-de.md).
 
 **Speichern** übernimmt die geänderten Einstellungen. **Abbrechen**, Escape oder das Schließen des Fensters verwirft nicht gespeicherte Änderungen nach einer Sicherheitsabfrage, sofern Änderungen vorliegen. Ein bereits ausgeführter manueller Katalogneuaufbau ist davon unabhängig.
 
-Die gemeinsamen Einstellungen liegen unter `%LOCALAPPDATA%\Signum Textfinder\TB2-Textfinder.json`.
+Die gemeinsamen Einstellungen liegen unter `%LOCALAPPDATA%\Signum Textfinder\settings.json`. Eine vorhandene `TB2-Textfinder.json` wird automatisch übernommen, wenn die neue Datei noch nicht existiert. Die alte Datei bleibt unverändert.
 
 ## Programmanleitungen
 

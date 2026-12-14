@@ -12,27 +12,31 @@ from tb2.directory_management import (
 logger = logging.getLogger(__name__)
 
 def settings_path():
-    return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".config") / "Signum Textfinder" / "TB2-Textfinder.json"
+    return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".config") / "Signum Textfinder" / "settings.json"
+
+def _read_settings_with_origin():
+    path = settings_path()
+    candidates = (path, path.with_name("TB2-Textfinder.json"),
+                  path.parent.parent / "SignumRegressiontester" / "settings.json")
+    for candidate in candidates:
+        try:
+            data = json.loads(candidate.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError):
+            return {}, False
+        return (data, candidate != path) if isinstance(data, dict) else ({}, False)
+    return {}, False
+
 
 def _read_settings():
-    path = settings_path()
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        legacy = path.parent.parent / "SignumRegressiontester" / "settings.json"
-        try:
-            data = json.loads(legacy.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            data = {}
-    except (OSError, ValueError):
-        data = {}
-    return data if isinstance(data, dict) else {}
+    return _read_settings_with_origin()[0]
 
 
 def load_settings():
-    data = _read_settings()
+    data, legacy = _read_settings_with_origin()
     migrated = migrate_directory_settings(data)
-    if migrated != data:
+    if legacy or migrated != data:
         _write_settings(migrated)
     return migrated
 
