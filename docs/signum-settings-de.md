@@ -2,16 +2,20 @@
 
 Textfinder, Textcounter und Analyzer verwenden einen gemeinsamen Einstellungsdialog. Die Einstellungen werden lokal gespeichert und programmübergreifend genutzt. Der Dialog ist über **Einstellungen** erreichbar.
 
+<a id="general"></a>
+
 ## Allgemein
 
-<!-- Screenshot: ../images/screenshots/signum-settings-general-de.png -->
+![Programmoberfläche](../images/screenshots/signum-settings-general-de.png)
 
 - **Sprache:** Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch oder Polnisch auswählen. Die Oberfläche lässt sich ohne Neustart umstellen.
 - **Letzte Fenstergröße merken:** Speichert die Größe der einzelnen Fenster (standardmäßig aktiv). Fensterpositionen werden nicht gespeichert. Bei deaktivierter Option öffnen sich Fenster mit ihrer Mindestgröße. Bereits gespeicherte Größen bleiben erhalten.
 
+<a id="directories"></a>
+
 ## Verzeichnisse
 
-<!-- Screenshot: ../images/screenshots/signum-settings-directories-de.png -->
+![Programmoberfläche](../images/screenshots/signum-settings-directories-de.png)
 
 - **Signum-Ordner:** Stammordner der Signum-Installation. Er muss die Unterordner `TBL`, `FNT`, `STN`, `ORN` und `BAU` enthalten. Der TBL-Ordner wird automatisch abgeleitet.
 - **Exportordner:** Gemeinsames Verzeichnis für Exporte.
@@ -19,9 +23,11 @@ Textfinder, Textcounter und Analyzer verwenden einen gemeinsamen Einstellungsdia
 
 Die Ordnerauswahl im Hauptfenster bietet den TBL-Ordner und bis zu zehn zuletzt verwendete Unterordner. Die Historie wird je Stammordner gespeichert. Beim Wechsel des Signum-Ordners wird der Ressourcenkatalog vor dem Speichern neu aufgebaut.
 
+<a id="resources"></a>
+
 ## Ressourcenkatalog
 
-<!-- Screenshot: ../images/screenshots/signum-settings-resources-de.png -->
+![Programmoberfläche](../images/screenshots/signum-settings-resources-de.png)
 
 Der gemeinsame Katalog erfasst Schriftdateien (FNT, FN2, FN3), Steine (STN), Ornamente (ORN) und Bausteine (BAU) mit Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.
 
@@ -32,9 +38,11 @@ Bei deaktivierter automatischer Prüfung können Änderungen am Ressourcenbestan
 
 Die Ressourcen selbst werden nicht verändert. Die automatische Katalogaktualisierung ist unabhängig von der Ressourcenprüfung des Analyzers.
 
+<a id="search"></a>
+
 ## Suche und Verarbeitung
 
-<!-- Screenshot: ../images/screenshots/signum-settings-search-de.png -->
+![Programmoberfläche](../images/screenshots/signum-settings-search-de.png)
 
 - **Unterordner einbeziehen:** Bezieht Unterordner des ausgewählten Verzeichnisses in die Verarbeitung ein.
 - **Nur ganze Wörter:** Beschränkt die Textsuche auf Treffer an Wortgrenzen.
@@ -42,9 +50,11 @@ Die Ressourcen selbst werden nicht verändert. Die automatische Katalogaktualisi
 
 Die beiden letzten Optionen betreffen die Textsuche; nicht jede Einstellung ist für jedes Programm relevant.
 
+<a id="analyzer"></a>
+
 ## Analyzer
 
-<!-- Screenshot: ../images/screenshots/signum-settings-analyzer-de.png -->
+![Programmoberfläche](../images/screenshots/signum-settings-analyzer-de.png)
 
 - **Ignorierte Prüffälle berücksichtigen:** Blendet zuvor ignorierte Prüffälle wieder in die Warnungs- und Prüfzahlen ein. Datei-, Zeichen- und Zeilensummen bleiben unverändert.
 - **Ressourcen überprüfen:** Prüft während der Analyse die Ressourcenreferenzen der untersuchten Dateien. Die Ergebnisse sind anschließend über **Ressourcen** verfügbar.

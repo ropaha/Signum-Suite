@@ -1746,3 +1746,9 @@ msgstr "Cancelling resource check …"
 #: tb2/resource_startup.py:81
 msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
 msgstr "The existing resource catalog will continue to be used."
+
+msgid "Hilfe"
+msgstr "Help"
+
+msgid "Die lokale Hilfe konnte nicht geöffnet werden."
+msgstr "Local help could not be opened."

@@ -2,16 +2,20 @@
 
 Textfinder, Textcounter and Analyzer use a shared settings dialog. Settings are stored locally and shared across applications. Open the dialog using **Settings**.
 
+<a id="general"></a>
+
 ## General
 
-<!-- Screenshot: ../images/screenshots/signum-settings-general-en.png -->
+![Application interface](../images/screenshots/signum-settings-general-en.png)
 
 - **Language:** Select German, English, Danish, French, Italian, Dutch or Polish. The interface language can be changed without restarting.
 - **Remember last window size:** Saves the size of individual windows (enabled by default). Window positions are not saved. When disabled, windows open at their minimum size. Previously saved sizes are retained.
 
+<a id="directories"></a>
+
 ## Directories
 
-<!-- Screenshot: ../images/screenshots/signum-settings-directories-en.png -->
+![Application interface](../images/screenshots/signum-settings-directories-en.png)
 
 - **Signum folder:** Root folder of the Signum installation. It must contain the subfolders `TBL`, `FNT`, `STN`, `ORN` and `BAU`. The TBL folder is derived automatically.
 - **Export folder:** Shared directory for exports.
@@ -19,9 +23,11 @@ Textfinder, Textcounter and Analyzer use a shared settings dialog. Settings are 
 
 The folder selector in the main window offers the TBL folder and up to ten recently used subfolders. History is stored separately for each root folder. When the Signum folder changes, the resource catalog is rebuilt before saving.
 
+<a id="resources"></a>
+
 ## Resource catalog
 
-<!-- Screenshot: ../images/screenshots/signum-settings-resources-en.png -->
+![Application interface](../images/screenshots/signum-settings-resources-en.png)
 
 The shared catalog records font files (FNT, FN2, FN3), stones (STN), ornaments (ORN) and building blocks (BAU), including paths, file sizes, modification times and SHA-256 checksums.
 
@@ -32,9 +38,11 @@ If automatic checks are disabled, changes to resources may go unnoticed. The app
 
 The resources themselves are not modified. Automatic catalog updates are independent of the Analyzer's resource checks.
 
+<a id="search"></a>
+
 ## Search and processing
 
-<!-- Screenshot: ../images/screenshots/signum-settings-search-en.png -->
+![Application interface](../images/screenshots/signum-settings-search-en.png)
 
 - **Include subfolders:** Includes subfolders of the selected directory in processing.
 - **Whole words only:** Restricts text searches to matches at word boundaries.
@@ -42,9 +50,11 @@ The resources themselves are not modified. Automatic catalog updates are indepen
 
 The last two options apply to text searches; not every setting is relevant to every application.
 
+<a id="analyzer"></a>
+
 ## Analyzer
 
-<!-- Screenshot: ../images/screenshots/signum-settings-analyzer-en.png -->
+![Application interface](../images/screenshots/signum-settings-analyzer-en.png)
 
 - **Include ignored review items:** Includes previously ignored review items in warning and review counts again. File, character and line totals remain unchanged.
 - **Check resources:** Checks resource references in the examined files during analysis. Results are then available via **Resources**.
