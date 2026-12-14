@@ -55,7 +55,7 @@ For more information, see [Signum Analyzer](signum-analyzer-en.md).
 
 **Save** applies changed settings. **Cancel**, Escape or closing the window discards unsaved changes after confirmation if changes exist. A manual catalog rebuild that has already been performed is independent of this.
 
-Shared settings are stored in `%LOCALAPPDATA%\Signum Textfinder\TB2-Textfinder.json`.
+Shared settings are stored in `%LOCALAPPDATA%\Signum Textfinder\settings.json`. An existing `TB2-Textfinder.json` is automatically migrated if the new file does not exist. The old file remains unchanged.
 
 ## User guides
 
