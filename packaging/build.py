@@ -21,7 +21,7 @@ TARGETS = {
     "textcounter": ("TB2_Textcounter", ()),
     "analyzer": ("TB2_Analyzer", ()),
 }
-RESOURCES = ("images/logo.ico", "CHANGELOG.md")
+RESOURCES = ("images/logo.ico",)
 
 
 def translation_sources():
