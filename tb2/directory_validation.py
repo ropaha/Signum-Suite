@@ -13,14 +13,6 @@ def missing_root_directories(folder):
     return tuple(name for name in REQUIRED_DIRECTORIES if name.casefold() not in names)
 
 
-def is_tbl_directory(folder):
-    try:
-        path = Path(folder).resolve()
-        return path.is_dir() and any(part.casefold() == "tbl" for part in path.parts)
-    except (OSError, ValueError, RuntimeError):
-        return False
-
-
 def validate_directory(parent, folder, kind):
     if kind == "signum_root":
         missing = missing_root_directories(folder)
