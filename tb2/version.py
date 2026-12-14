@@ -1,4 +1,4 @@
 """Zentrale Versionsnummern für alle TB2-Werkzeuge."""
 
-APP_VERSION = "2.5.0-dev"
+APP_VERSION = "2.5.0"
 RESOURCE_SCHEMA_VERSION = 3
