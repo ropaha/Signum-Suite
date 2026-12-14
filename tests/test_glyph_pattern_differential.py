@@ -91,7 +91,7 @@ def old_98_variable_pattern(data: bytes, minimum: int = 3) -> bool:
 
 def old_106_variable_pattern(data: bytes, minimum: int = 3) -> bool:
     minimum = max(3, minimum)
-    for marker in (b"\x81", b"\x82"):
+    for marker in (b"\x80", b"\x81", b"\x82"):
         for marker_pos in find_all(data, marker):
             start = marker_pos - 1
             if start < 0 or start + (minimum - 1) * 106 + 10 > len(data):
@@ -110,7 +110,7 @@ PROFILES = (
     (587, 8, bytes.fromhex("7e 7f 80 81 84"), old_587_variable_pattern, has_glyph_587_variable_pattern),
     (80, 8, bytes.fromhex("82"), old_80_marker_82_pattern, has_glyph_80_marker_82_pattern),
     (98, 8, bytes.fromhex("80 81"), old_98_variable_pattern, has_glyph_98_variable_pattern),
-    (106, 10, bytes.fromhex("81 82"), old_106_variable_pattern, has_glyph_106_variable_pattern),
+    (106, 10, bytes.fromhex("80 81 82"), old_106_variable_pattern, has_glyph_106_variable_pattern),
 )
 
 

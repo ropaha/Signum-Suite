@@ -131,7 +131,7 @@ _VARIABLE_SEARCH_PROFILES = (
     (80, (b"\x80",), 8, glyph_80_marker_80),
     (80, (b"\x82",), 8, glyph_80_marker_82),
     (98, (b"\x80", b"\x81"), 8, glyph_98_variable),
-    (106, (b"\x81", b"\x82"), 10, glyph_106_variable),
+    (106, (b"\x80", b"\x81", b"\x82"), 10, glyph_106_variable),
 )
 
 

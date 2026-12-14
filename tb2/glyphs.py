@@ -105,16 +105,16 @@ def has_glyph_98_variable_pattern(data: bytes, minimum: int = 3) -> bool:
 
 
 def glyph_106_variable(data: bytes, pos: int) -> bool:
-    """106-byte glyphs observed in 2018/2020, with marker 0x81/0x82 at +1
+    """106-byte glyphs observed in 2018/2020, with marker 0x80/0x81/0x82 at +1
     and required trailer 81 00 00 at +7..+9.
     """
     return (0 <= pos and pos + 10 <= len(data)
-            and data[pos + 1] in (0x81, 0x82)
+            and data[pos + 1] in (0x80, 0x81, 0x82)
             and data[pos + 7:pos + 10] == b"\x81\x00\x00")
 
 
 def has_glyph_106_variable_pattern(data: bytes, minimum: int = 3) -> bool:
-    return _has_glyph_pattern(data, minimum, 106, 10, (b"\x81", b"\x82"), glyph_106_variable)
+    return _has_glyph_pattern(data, minimum, 106, 10, (b"\x80", b"\x81", b"\x82"), glyph_106_variable)
 
 
 def fixed_glyph_profiles():
@@ -150,7 +150,7 @@ WHOLE_WORD_ANCHORS = tuple(
     (80, glyph_80_marker_80, (b"\x80",), 1),
     (80, glyph_80_marker_82, (b"\x82",), 1),
     (98, glyph_98_variable, (b"\x80", b"\x81"), 1),
-    (106, glyph_106_variable, (b"\x81", b"\x82"), 1),
+    (106, glyph_106_variable, (b"\x80", b"\x81", b"\x82"), 1),
     (587, glyph_587_variable, (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"), 1),
 )
 WHOLE_WORD_PROFILES = tuple(
