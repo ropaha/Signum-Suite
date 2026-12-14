@@ -2,26 +2,17 @@
 from __future__ import annotations
 import re
 
+from tb2.word_boundaries import is_word_byte, is_word_char
 from tb2.variable_search import matches_variable_contour
 from tb2.glyphs import WHOLE_WORD_ANCHORS, WHOLE_WORD_PROFILES, find_all, glyph_char_codes
 
 def _record(data, pos, matches):
     return 0 <= pos < len(data) and matches(data, pos)
 
-def _word_byte(value: int) -> bool:
-    # Bei OEM- und ANSI-Codepages sind Buchstaben ab 0x80 unterschiedlich
-    # belegt. Lieber einen fraglichen Nachbarn als Wortbestandteil behandeln.
-    if value in (0x20, 0xfa, 0x2d): return False
-    for encoding in ("cp850", "cp437", "cp1252", "latin-1"):
-        char = bytes((value,)).decode(encoding, errors="replace")
-        if char.isalnum() or char == "_":
-            return True
-    return False
-
 def _word_neighbor(data, pos, stride):
     # Overlapping profiles can validate the same glyph with different
     # minimum lengths. Check every compatible stride at the boundary.
-    return (0 <= pos < len(data) and _word_byte(data[pos])
+    return (0 <= pos < len(data) and is_word_byte(data[pos])
             and any(_record(data, pos, validator)
                     for width, validator in WHOLE_WORD_PROFILES if width == stride))
 
@@ -35,16 +26,12 @@ def _blocked_single_glyph(data, pos):
                for stride, validator in WHOLE_WORD_PROFILES)
 
 
-def _word_char(char: str) -> bool:
-    return char.isalnum() or char == "_"
-
-
 def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     codes = [glyph_char_codes(ch, case_sensitive) for ch in term]
     if not codes or any(not c for c in codes):
         return False
-    check_left = _word_char(term[0])
-    check_right = _word_char(term[-1])
+    check_left = is_word_char(term[0])
+    check_right = is_word_char(term[-1])
     single_word = len(term) == 1 and check_left
     size = len(data)
     for stride, kind, markers, offset in WHOLE_WORD_ANCHORS:
@@ -99,8 +86,8 @@ def _utf8_continuation(data: bytes, pos: int) -> bool:
 
 def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     # Only word-character edges require an adjacent word boundary.
-    left = r"(?<!\w)" if term and _word_char(term[0]) else ""
-    right = r"(?!\w)" if term and _word_char(term[-1]) else ""
+    left = r"(?<!\w)" if term and is_word_char(term[0]) else ""
+    right = r"(?!\w)" if term and is_word_char(term[-1]) else ""
     pattern = re.compile(left + re.escape(term) + right,
                          0 if case_sensitive else re.IGNORECASE)
     # A different decoding must not turn a word character into a separator
@@ -155,7 +142,7 @@ def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     # A single-byte word character can also be a glyph surrounded by
     # binary control fields. Do not let that interpretation bypass a
     # confirmed glyph neighbour at the same byte position.
-    if len(term) == 1 and _word_char(term):
+    if len(term) == 1 and is_word_char(term):
         for start, end in accepted - blocked:
             if end != start + 1:
                 continue
