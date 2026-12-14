@@ -4,6 +4,8 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
+## [Unreleased]
+
 ## [2.5.0] – Release (2026-12-14)
 
 - Gemeinsame Einstellungen in `settings.json`; automatische Migration der bisherigen `TB2-Textfinder.json` unter Beibehaltung der Originaldatei und unbekannter Einstellungen.
