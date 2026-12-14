@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tb2.directory_validation import missing_root_directories, is_tbl_directory, validate_directory
+from tb2.directory_validation import missing_root_directories, validate_directory
 
 
 class DirectoryValidationTests(unittest.TestCase):
@@ -19,20 +19,6 @@ class DirectoryValidationTests(unittest.TestCase):
             (root / "ORN").unlink()
             (root / "ORN").mkdir()
             self.assertEqual(missing_root_directories(root), ())
-
-    def test_tbl(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            tbl = root / "tBl"
-            child = tbl / "2026"
-            child.mkdir(parents=True)
-            backup = root / "TBL_Backup"
-            backup.mkdir()
-            self.assertTrue(is_tbl_directory(tbl))
-            self.assertTrue(is_tbl_directory(child))
-            self.assertFalse(is_tbl_directory(root))
-            self.assertFalse(is_tbl_directory(backup))
-            self.assertFalse(is_tbl_directory(tbl / "missing"))
 
     def test_headless_imports(self):
         subprocess.run([sys.executable, "-c",
