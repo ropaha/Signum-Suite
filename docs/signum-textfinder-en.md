@@ -17,7 +17,21 @@ By default, searches are case-insensitive, including German umlauts. Whole-word 
 
 ## File preview
 
-Use **Preview** to view recognized text lines and their fonts without launching Signum. The separate window follows the selection in the results list. The **Design** tab displays an existing JPG file with the same base name; missing or potentially outdated designs are flagged. **Open file** uses the Windows file association.
+Use **Preview** to view files without launching Signum. The separate window follows the selection in the results list.
+
+### Text lines
+
+The text tab displays the recognized text lines and their fonts.
+
+![File preview – recognized text](../images/screenshots/signum-textfinder-preview-text-en.png)
+
+### Design
+
+The **Design** tab displays an existing JPG file with the same base name; missing or potentially outdated designs are flagged.
+
+![File preview – design](../images/screenshots/signum-textfinder-preview-image-en.png)
+
+**Open file** uses the Windows file association.
 
 ## Settings
 
