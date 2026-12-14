@@ -147,3 +147,15 @@ def test_source_catalogs(tmp_path, monkeypatch):
     assert "en" in i18n.available_languages()
     import gettext
     assert gettext.translation("messages", tmp_path, languages=["en"]).gettext("Hilfe") == "Help"
+
+
+def test_changelog_browser(bundle, monkeypatch):
+    opened = []
+    monkeypatch.setattr(help_viewer, "prepare_help", lambda: bundle)
+    monkeypatch.setattr(help_viewer, "get_language", lambda: "en")
+    monkeypatch.setattr(help_viewer.webbrowser, "open", lambda url: opened.append(url) or True)
+    page = bundle / "CHANGELOG.html"
+    assert page.is_file()
+    assert "docs/help.css" in parse(page).links
+    assert help_viewer.open_help(None, "changelog") == "break"
+    assert opened == [page.as_uri()]

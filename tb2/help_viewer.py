@@ -16,6 +16,11 @@ SETTINGS_SECTIONS = ("general", "directories", "resources", "search", "analyzer"
 
 
 def resolve_help(bundle, topic, language):
+    if topic == "changelog":
+        path = Path(bundle) / "CHANGELOG.html"
+        if path.is_file():
+            return path
+        raise FileNotFoundError("CHANGELOG.html")
     if topic not in TOPICS:
         raise ValueError("Unknown help topic")
     language = language.lower().replace("_", "-")

@@ -354,10 +354,6 @@ msgstr "Informativa sulla privacy – esportazione"
 msgid "Der TXT-Bericht bleibt vollständig."
 msgstr "Il rapporto TXT rimane completo."
 
-#: tb2/changelog.py:16
-msgid "Der lokale Versionsverlauf ist nicht verfügbar."
-msgstr "La cronologia locale delle versioni non è disponibile."
-
 #: tools/TB2_Negativtester.py:1173
 msgid "Diagnose-ZIP – Exportoptionen"
 msgstr "ZIP diagnostico – opzioni di esportazione"
@@ -500,10 +496,6 @@ msgstr "Filtro:"
 #: tools/TB2_Negativtester.py:167
 msgid "Fragment"
 msgstr "Frammento"
-
-#: tb2/changelog.py:35
-msgid "Für diese Version sind keine Einträge vorhanden."
-msgstr "Nessuna voce per questa versione."
 
 #: TB2_Textcounter.py:205
 msgid "GESAMT (erkannte Zeichen)"
@@ -1304,11 +1296,6 @@ msgstr "Documenti confrontati: {compared} | Modifiche risorse: {changes}"
 msgid "Vermutlich kein Text"
 msgstr "Probabilmente nessun testo"
 
-#: tb2/dialogs.py:65
-#, python-brace-format
-msgid "Versionsverlauf bis {version}"
-msgstr "Cronologia versioni fino a {version}"
-
 #: TB2_Textcounter.py:130 TB2_Textfinder.py:396 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:306
 msgid "Vollständig (alle Bytes)"
 msgstr "Completo (tutti i byte)"
@@ -1337,11 +1324,6 @@ msgstr "Motivo dell’avviso"
 #: tb2/dialogs.py:48
 msgid "Was ist neu?"
 msgstr "Novità"
-
-#: tb2/dialogs.py:59
-#, python-brace-format
-msgid "Was ist neu? – {app_title} {version}"
-msgstr "Novità – {app_title} {version}"
 
 #: tools/TB2_Negativtester.py:846 tools/TB2_Negativtester.py:1190
 msgid "Weiter"

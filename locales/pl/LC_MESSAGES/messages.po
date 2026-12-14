@@ -354,10 +354,6 @@ msgstr "Ochrona danych – eksport"
 msgid "Der TXT-Bericht bleibt vollständig."
 msgstr "Raport TXT pozostaje kompletny."
 
-#: tb2/changelog.py:16
-msgid "Der lokale Versionsverlauf ist nicht verfügbar."
-msgstr "Lokalna historia wersji jest niedostępna."
-
 #: tools/TB2_Negativtester.py:1173
 msgid "Diagnose-ZIP – Exportoptionen"
 msgstr "Diagnostyczny ZIP – opcje eksportu"
@@ -500,10 +496,6 @@ msgstr "Filtr:"
 #: tools/TB2_Negativtester.py:167
 msgid "Fragment"
 msgstr "Fragment"
-
-#: tb2/changelog.py:35
-msgid "Für diese Version sind keine Einträge vorhanden."
-msgstr "Brak wpisów dla tej wersji."
 
 #: TB2_Textcounter.py:205
 msgid "GESAMT (erkannte Zeichen)"
@@ -1304,11 +1296,6 @@ msgstr "Porównane dokumenty: {compared} | Zmiany zasobów: {changes}"
 msgid "Vermutlich kein Text"
 msgstr "Prawdopodobnie brak tekstu"
 
-#: tb2/dialogs.py:65
-#, python-brace-format
-msgid "Versionsverlauf bis {version}"
-msgstr "Historia wersji do {version}"
-
 #: TB2_Textcounter.py:130 TB2_Textfinder.py:396 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:306
 msgid "Vollständig (alle Bytes)"
 msgstr "Pełny (wszystkie bajty)"
@@ -1337,11 +1324,6 @@ msgstr "Powód ostrzeżenia"
 #: tb2/dialogs.py:48
 msgid "Was ist neu?"
 msgstr "Co nowego?"
-
-#: tb2/dialogs.py:59
-#, python-brace-format
-msgid "Was ist neu? – {app_title} {version}"
-msgstr "Co nowego? – {app_title} {version}"
 
 #: tools/TB2_Negativtester.py:846 tools/TB2_Negativtester.py:1190
 msgid "Weiter"
