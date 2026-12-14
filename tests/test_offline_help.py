@@ -1,0 +1,112 @@
+"""Offline help generation, assets, fallback and browser integration."""
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+
+from PIL import Image
+import pytest
+
+from tb2 import help_viewer, build_identity, settings
+from tb2.help_render import render_bundle
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+        self.ids = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.append(attrs["id"])
+        for attr in ("href", "src"):
+            if attr in attrs:
+                self.links.append(attrs[attr])
+
+
+def parse(path):
+    parser = Links()
+    parser.feed(path.read_text(encoding="utf-8"))
+    return parser
+
+
+@pytest.fixture
+def bundle(tmp_path):
+    destination = tmp_path / "offline help"
+    render_bundle(destination)
+    return destination
+
+
+def test_bundle(bundle):
+    for topic in help_viewer.TOPICS:
+        for language in ("de", "en"):
+            page = help_viewer.resolve_help(bundle, topic, language)
+            parser = parse(page)
+            assert "../docs/help.css" in parser.links
+            if topic == "settings":
+                assert all("settings-" + section in parser.ids
+                           for section in help_viewer.SETTINGS_SECTIONS)
+            for link in parser.links:
+                url = urlsplit(link)
+                if url.scheme or url.netloc:
+                    continue
+                target = (page.parent / unquote(url.path)).resolve() if url.path else page
+                assert target.is_file(), (page, link)
+                if url.fragment:
+                    assert unquote(url.fragment) in parse(target).ids, (page, link)
+    images = list((bundle / "images/screenshots").glob("*.png"))
+    assert len(images) >= 16
+    for image in images:
+        with Image.open(image) as png:
+            assert png.format == "PNG"
+            png.verify()
+
+
+def test_fallback(bundle):
+    assert help_viewer.resolve_help(bundle, "textfinder", "de-DE").name.endswith("-de.html")
+    assert help_viewer.resolve_help(bundle, "textfinder", "pl").name.endswith("-en.html")
+    english = help_viewer.resolve_help(bundle, "textfinder", "en")
+    english.unlink()
+    assert help_viewer.resolve_help(bundle, "textfinder", "pl").name.endswith("-de.html")
+    polish = english.with_name("signum-textfinder-pl.html")
+    polish.write_text("test", encoding="utf-8")
+    assert help_viewer.resolve_help(bundle, "textfinder", "pl").name == polish.name
+
+
+def test_browser(bundle, monkeypatch):
+    opened = []
+    monkeypatch.setattr(help_viewer, "prepare_help", lambda: bundle)
+    monkeypatch.setattr(help_viewer, "get_language", lambda: "pl")
+    monkeypatch.setattr(help_viewer.webbrowser, "open", lambda url: opened.append(url) or True)
+    assert help_viewer.open_help(None, "settings", "resources") == "break"
+    assert opened == [(bundle / "docs/signum-settings-en.html").as_uri() + "#settings-resources"]
+
+
+def test_frozen_help(bundle, tmp_path, monkeypatch):
+    import shutil
+    extracted = tmp_path / "extracted"
+    shutil.copytree(bundle, extracted / "help")
+    persistent = tmp_path / "browser"
+    monkeypatch.setattr(help_viewer.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(help_viewer.sys, "_MEIPASS", str(extracted), raising=False)
+    monkeypatch.setattr(help_viewer, "help_directory", lambda: persistent)
+    assert help_viewer.prepare_help() == persistent
+    shutil.rmtree(extracted)
+    assert help_viewer.prepare_help() == persistent
+    assert help_viewer.resolve_help(persistent, "analyzer", "en").is_file()
+
+
+def test_hidden_version_is_opt_in(tmp_path, monkeypatch):
+    path = tmp_path / "settings.json"
+    monkeypatch.setattr(settings, "settings_path", lambda: path)
+    monkeypatch.setattr(build_identity, "identity", lambda: ("dev", "12345678"))
+    assert build_identity.window_title("Signum Analyzer", "2.5.0-dev") == "Signum Analyzer – 2.5.0-dev [dev]"
+    assert not path.exists()
+    settings.save_option("hide_version", True)
+    settings.save_option("language", "en")
+    assert settings.load_settings()["hide_version"] is True
+    assert build_identity.window_title("Signum Analyzer", "2.5.0-dev") == "Signum Analyzer"
+    assert "dev" in build_identity.info_identity()
+    path.write_text('{"language": "en"}', encoding="utf-8")
+    assert "2.5.0-dev" in build_identity.window_title("Signum Analyzer", "2.5.0-dev")
+    assert "hide_version" not in settings.load_settings()

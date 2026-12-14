@@ -49,7 +49,7 @@ def open_help(parent, topic, section=None):
         path = resolve_help(prepare_help(), topic, get_language())
         url = path.resolve().as_uri()
         if section in SETTINGS_SECTIONS and topic == "settings":
-            url += "#" + section
+            url += "#settings-" + section
         if not webbrowser.open(url):
             raise OSError("Browser unavailable")
     except (OSError, ImportError, ValueError) as exc:
