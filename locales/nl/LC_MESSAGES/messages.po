@@ -354,10 +354,6 @@ msgstr "Privacyverklaring – export"
 msgid "Der TXT-Bericht bleibt vollständig."
 msgstr "Het TXT-rapport blijft volledig."
 
-#: tb2/changelog.py:16
-msgid "Der lokale Versionsverlauf ist nicht verfügbar."
-msgstr "De lokale versiegeschiedenis is niet beschikbaar."
-
 #: tools/TB2_Negativtester.py:1173
 msgid "Diagnose-ZIP – Exportoptionen"
 msgstr "Diagnose-ZIP – exportopties"
@@ -500,10 +496,6 @@ msgstr "Filter:"
 #: tools/TB2_Negativtester.py:167
 msgid "Fragment"
 msgstr "Fragment"
-
-#: tb2/changelog.py:35
-msgid "Für diese Version sind keine Einträge vorhanden."
-msgstr "Geen vermeldingen voor deze versie."
 
 #: TB2_Textcounter.py:205
 msgid "GESAMT (erkannte Zeichen)"
@@ -1304,11 +1296,6 @@ msgstr "Vergeleken documenten: {compared} | Bronwijzigingen: {changes}"
 msgid "Vermutlich kein Text"
 msgstr "Waarschijnlijk geen tekst"
 
-#: tb2/dialogs.py:65
-#, python-brace-format
-msgid "Versionsverlauf bis {version}"
-msgstr "Versiegeschiedenis tot {version}"
-
 #: TB2_Textcounter.py:130 TB2_Textfinder.py:396 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:306
 msgid "Vollständig (alle Bytes)"
 msgstr "Volledig (alle bytes)"
@@ -1337,11 +1324,6 @@ msgstr "Reden waarschuwing"
 #: tb2/dialogs.py:48
 msgid "Was ist neu?"
 msgstr "Wat is nieuw?"
-
-#: tb2/dialogs.py:59
-#, python-brace-format
-msgid "Was ist neu? – {app_title} {version}"
-msgstr "Wat is nieuw? – {app_title} {version}"
 
 #: tools/TB2_Negativtester.py:846 tools/TB2_Negativtester.py:1190
 msgid "Weiter"

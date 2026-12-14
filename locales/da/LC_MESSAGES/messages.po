@@ -354,10 +354,6 @@ msgstr "Databeskyttelse – eksport"
 msgid "Der TXT-Bericht bleibt vollständig."
 msgstr "TXT-rapporten forbliver fuldstændig."
 
-#: tb2/changelog.py:16
-msgid "Der lokale Versionsverlauf ist nicht verfügbar."
-msgstr "Den lokale versionshistorik er ikke tilgængelig."
-
 #: tools/TB2_Negativtester.py:1173
 msgid "Diagnose-ZIP – Exportoptionen"
 msgstr "Diagnose-ZIP – eksportindstillinger"
@@ -500,10 +496,6 @@ msgstr "Filter:"
 #: tools/TB2_Negativtester.py:167
 msgid "Fragment"
 msgstr "Fragment"
-
-#: tb2/changelog.py:35
-msgid "Für diese Version sind keine Einträge vorhanden."
-msgstr "Ingen poster for denne version."
 
 #: TB2_Textcounter.py:205
 msgid "GESAMT (erkannte Zeichen)"
@@ -1304,11 +1296,6 @@ msgstr "Sammenlignede dokumenter: {compared} | Ressourceændringer: {changes}"
 msgid "Vermutlich kein Text"
 msgstr "Sandsynligvis ingen tekst"
 
-#: tb2/dialogs.py:65
-#, python-brace-format
-msgid "Versionsverlauf bis {version}"
-msgstr "Versionshistorik til {version}"
-
 #: TB2_Textcounter.py:130 TB2_Textfinder.py:396 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:306
 msgid "Vollständig (alle Bytes)"
 msgstr "Fuldstændig (alle byte)"
@@ -1337,11 +1324,6 @@ msgstr "Advarselsårsag"
 #: tb2/dialogs.py:48
 msgid "Was ist neu?"
 msgstr "Hvad er nyt?"
-
-#: tb2/dialogs.py:59
-#, python-brace-format
-msgid "Was ist neu? – {app_title} {version}"
-msgstr "Hvad er nyt? – {app_title} {version}"
 
 #: tools/TB2_Negativtester.py:846 tools/TB2_Negativtester.py:1190
 msgid "Weiter"
