@@ -1,13 +1,7 @@
 """Search validated variable-length glyph lines."""
+from tb2.word_boundaries import is_word_byte, is_word_char
 from tb2.glyphs import glyph_char_codes
 from tb2.muster import variable_contour_lines
-
-
-def _word(value):
-    return value not in (0x20, 0xfa, 0x2d) and any(
-        (char := bytes((value,)).decode(encoding, errors="replace")).isalnum() or char == "_"
-        for encoding in ("cp850", "cp437", "cp1252", "latin-1")
-    )
 
 
 def matches_variable_contour(data, term, case_sensitive=False, whole_word=False, *, file_header=None):
@@ -22,9 +16,9 @@ def matches_variable_contour(data, term, case_sensitive=False, whole_word=False,
             if not all(value in allowed for value, allowed in zip(line[start:end], codes)):
                 continue
             if whole_word:
-                if (term[0].isalnum() or term[0] == "_") and start and _word(line[start - 1]):
+                if is_word_char(term[0]) and start and is_word_byte(line[start - 1]):
                     continue
-                if (term[-1].isalnum() or term[-1] == "_") and end < len(line) and _word(line[end]):
+                if is_word_char(term[-1]) and end < len(line) and is_word_byte(line[end]):
                     continue
             return True
     return False
