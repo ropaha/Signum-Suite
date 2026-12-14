@@ -168,9 +168,6 @@ msgstr "Gereed. Voer zoektekst in en selecteer een map."
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr "Bevestigen dat dit bestand geen tekst bevat?"
 
-#: tb2/resource_catalog_dialog.py:129
-msgid "Bitte die Erfassung abwarten."
-msgstr "Wacht tot de inventarisatie is voltooid."
 
 #: tools/TB2_Negativtester.py:833
 msgid "Bitte einen Ersatzkandidaten auswählen:"
@@ -1586,10 +1583,6 @@ msgstr "Taal"
 msgid "Verzeichnisse"
 msgstr "Mappen"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Signum-TBL-map"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Exportmap"
@@ -1686,3 +1679,76 @@ msgstr "Werkelijk resultaat:"
 
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr "Voeg bij herkenningsfouten de TB2/TBL- en LST-bestanden handmatig toe."
+
+msgid "Dateivorschau"
+msgstr "Bestandsvoorbeeld"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Datei wird gelesen …"
+msgstr "Bestand wordt gelezen …"
+
+msgid "Text möglicherweise unvollständig."
+msgstr "Tekst mogelijk onvolledig."
+
+msgid "Keine Textzeilen erkannt."
+msgstr "Geen tekstregels herkend."
+
+#: tb2/file_preview.py:60
+msgid "Schrifttexte"
+msgstr "Tekstregels"
+
+#: tb2/file_preview.py:62
+msgid "Entwurf"
+msgstr "Ontwerp"
+
+#: tb2/file_preview.py:149
+msgid "Entwurf möglicherweise veraltet."
+msgstr "Ontwerp mogelijk verouderd."
+
+#: tb2/file_preview.py:152
+msgid "Entwurf nicht lesbar."
+msgstr "Ontwerp niet leesbaar."
+
+#: tb2/file_preview.py:154
+msgid "Kein Entwurf gefunden."
+msgstr "Geen ontwerp gevonden."
+
+#: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
+msgid "Vorschau"
+msgstr "Voorbeeld"
+
+#: tb2/settings_dialog.py:85
+msgid "Letzte Fenstergröße merken"
+msgstr "Laatste venstergrootte onthouden"
+
+#: tb2/resource_startup.py:27
+msgid "Signum – Ersteinrichtung"
+msgstr "Signum – Eerste configuratie"
+
+#: tb2/resource_startup.py:32
+msgid "Willkommen!"
+msgstr "Welkom!"
+
+#: tb2/resource_startup.py:33
+msgid "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\nDieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\nAnschließend wird der Ressourcenkatalog automatisch erstellt."
+msgstr "Selecteer de hoofdmap van je Signum-installatie.\n\nDeze moet de submappen TBL, FNT, STN, ORN en BAU bevatten.\n\nDe resourcecatalogus wordt daarna automatisch aangemaakt."
+
+#: tb2/resource_startup.py:45
+msgid "Ordner auswählen …"
+msgstr "Map selecteren …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Resourcecontrole wordt afgebroken …"
+
+#: tb2/resource_startup.py:81
+msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
+msgstr "De bestaande resourcecatalogus blijft in gebruik."
+
+msgid "Hilfe"
+msgstr "Help"
+
+msgid "Die lokale Hilfe konnte nicht geöffnet werden."
+msgstr "De lokale help kon niet worden geopend."

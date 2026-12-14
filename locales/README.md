@@ -22,7 +22,7 @@ Die EXE-Erstellung kompiliert alle vorhandenen PO-Dateien automatisch und bindet
 nur die daraus erzeugten MO-Dateien ein. MO-Dateien sind generierte Dateien und
 werden nicht versioniert. Für direkte Python-Starts nach Änderungen am Katalog
 `python tools/translations.py compile en` ausführen.
-Die gemeinsame Einstellung `language` in TB2-Textfinder.json akzeptiert
+Die gemeinsame Einstellung `language` in settings.json akzeptiert
 `de-DE` (Standard) und Sprachcodes wie `en-US` oder `fr-FR`.
 Vorhandene kompilierte Kataloge werden automatisch geladen; fehlt ein Katalog,
 bleibt die Oberfläche deutsch. Neue Sprachen benötigen keine Codeänderung.

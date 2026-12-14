@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata, summarize_metadata
 from tb2.counter import counter_lines, add_font_count
 from tb2.window_position import center_window
+from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.muster import historical_resource_document
 from tb2.scanner import discover_files
@@ -31,7 +32,8 @@ from tb2.result_rows import configure_result_rows, row_tags
 from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_catalog import load_catalog
 from tb2.resource_validation import ResourceIndex
-from tb2.settings import load_last_folder, remember_last_folder, load_export_folder, remember_export_folder, load_option, bind_option
+from tb2.folder_combobox import FolderCombobox
+from tb2.settings import load_last_folder, load_export_folder, remember_export_folder, load_option, bind_option
 
 def parser_hashes():
     base = Path(__file__).resolve().parents[1]
@@ -204,8 +206,9 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "last_folder" in changes:
-            self.rootdir.set(changes["last_folder"])
+        if "signum_root" in changes:
+            self.rootdir.set(load_last_folder())
+        self.entry.refresh()
         language_changed = "language" in changes
         filter_index = self.filter.current()
         if language_changed:
@@ -226,9 +229,8 @@ class App(tk.Tk):
         self.language_bindings = LanguageBindings()
         apply_window_icon(self)
         self.title(window_title(tr("Signum Regressionstester"), APP_VERSION))
-        center_window(self, 950, 600)
         self.minsize(720, 480)
-        self.geometry("{}x{}".format(*self.minsize()))
+        remember_window(self, "regressiontester")
         self.rootdir = tk.StringVar(value=load_last_folder())
         self.mode = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.mode, "search_mode")
@@ -248,7 +250,7 @@ class App(tk.Tk):
         folder = ttk.Frame(frame)
         folder.pack(fill="x")
         self._localized(ttk.Label, folder, text=lambda: tr("Ordner:")).pack(side="left")
-        self.entry = ttk.Entry(folder, textvariable=self.rootdir)
+        self.entry = FolderCombobox(folder, textvariable=self.rootdir)
         self.entry.pack(side="left", fill="x", expand=True, padx=10)
         self.choose = self._localized(ttk.Button, folder, text=lambda: tr("Signum-TBL-Ordner …"), command=self.pick)
         self.choose.pack(side="right")
@@ -333,7 +335,8 @@ class App(tk.Tk):
         summary += tr(" | Geprüfte Dokumente: {count}").format(count=format_number(info.get("checked", 0)))
         summary += " | " + ", ".join(f"{labels.get(k,k)}: {format_number(v)}" for k,v in sorted(info.get("statuses", {}).items()))
         if comparison:
-            summary += "\n" + (tr("Verglichene Dokumente: {compared} | Ressourcenänderungen: {changes}").format(compared=format_number(comparison["compared"]), changes=format_number(len(comparison["changes"]))) if comparison["comparable"] else tr(comparison["reason"]))
+            reason = comparison.get("reason", "")
+            summary += "\n" + (tr("Verglichene Dokumente: {compared} | Ressourcenänderungen: {changes}").format(compared=format_number(comparison["compared"]), changes=format_number(len(comparison["changes"]))) if comparison["comparable"] else tr(reason))
         ttk.Label(window, text=summary, wraplength=810).pack(fill="x", padx=10, pady=10)
         tree = ttk.Treeview(window, columns=("file","reference","before","after"), show="headings", selectmode="browse")
         for key, label, width in (("file",tr("Datei"),320),("reference",tr("Ressource"),240),("before",tr("Vorher"),120),("after",tr("Aktuell"),120)):
@@ -438,7 +441,7 @@ class App(tk.Tk):
         p = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.rootdir.get() or None)
         if p and validate_directory(self, p, "last_folder"):
             self.rootdir.set(p)
-            remember_last_folder(p)
+            self.entry.remember(p)
     def close(self):
         if self.running:
             self.cancel_scan()
@@ -459,7 +462,7 @@ class App(tk.Tk):
             return
         root = Path(self.rootdir.get()).resolve()
         mode = self.mode.get()
-        remember_last_folder(root)
+        self.entry.remember(root)
         old = None
         if comparison:
             p = filedialog.askopenfilename(filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None)
@@ -565,7 +568,11 @@ class App(tk.Tk):
 if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
-    from tb2.resource_startup import startup_resources
+    from tb2.resource_startup import ensure_signum_root, startup_resources
+    if not ensure_signum_root():
+        raise SystemExit(0)
     app = App()
-    startup_resources(app)
+    if not startup_resources(app):
+        app.destroy()
+        raise SystemExit(0)
     app.mainloop()

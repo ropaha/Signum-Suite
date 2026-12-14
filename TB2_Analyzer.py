@@ -18,11 +18,13 @@ from tb2.formatting import format_number
 from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
+from tb2.help_viewer import open_help
 from tb2.resource_notice import ResourceNotice
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
-from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
-from tb2.window_position import center_window
+from tb2.folder_combobox import FolderCombobox
+from tb2.settings import load_last_folder, load_option, bind_option
+from tb2.window_geometry import remember_window
 from tb2.build_identity import window_title
 
 APP_TITLE = "Signum Analyzer"
@@ -47,8 +49,9 @@ class App(tk.Tk):
         if changes is None:
             return
         self.resource_notice.refresh()
-        if "last_folder" in changes:
-            self.folder.set(changes["last_folder"])
+        if "signum_root" in changes:
+            self.folder.set(load_last_folder())
+        self.entry.refresh()
         language_changed = "language" in changes
         if language_changed:
             set_language(changes["language"])
@@ -68,9 +71,8 @@ class App(tk.Tk):
         self.language_bindings = LanguageBindings()
         self.title(window_title(APP_TITLE, APP_VERSION))
         apply_window_icon(self)
-        center_window(self, 920, 600)
         self.minsize(850, 550)
-        self.geometry("{}x{}".format(*self.minsize()))
+        remember_window(self, "analyzer")
         self.folder = tk.StringVar(value=normalize_path(load_last_folder()))
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Ordner auswählen."))
         self.status = self.status_localized.variable
@@ -99,7 +101,7 @@ class App(tk.Tk):
         frame.pack(fill="both", expand=True)
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=6)
-        self.entry = ttk.Entry(row, textvariable=self.folder)
+        self.entry = FolderCombobox(row, textvariable=self.folder)
         self.entry.pack(side="left", fill="x", expand=True)
         self.choose = self._localized(ttk.Button, row, text=lambda: tr("Signum-TBL-Ordner …"), command=self.pick, width=24)
         self.choose.pack(side="left", padx=(8, 0))
@@ -137,6 +139,8 @@ class App(tk.Tk):
         self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
         self.settings_button.pack(side="right", padx=(0, 8))
         self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Hilfe"), command=lambda: open_help(self, "analyzer")).pack(side="left")
+        self.bind("<F1>", lambda event: open_help(self, "analyzer"))
         self.resource_notice = ResourceNotice(footer)
         self.language_bindings.bind(self.resource_notice.refresh)
         table.pack(fill="both", expand=True)
@@ -196,8 +200,8 @@ class App(tk.Tk):
         dialog.protocol("WM_DELETE_WINDOW", self.close_details)
         title = tr("Zu prüfende Dateien")
         dialog.title(tr("{title} – {app_title}").format(title=title, app_title=APP_TITLE))
-        center_window(dialog, 1050, 550, parent=self)
         dialog.minsize(650, 320)
+        remember_window(dialog, "analyzer_details", parent=self)
         dialog.transient(self)
         apply_window_icon(dialog)
         body = ttk.Frame(dialog, padding=12)
@@ -318,7 +322,7 @@ class App(tk.Tk):
         path = filedialog.askdirectory(parent=self, title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
         if path and validate_directory(self, path, "last_folder"):
             self.folder.set(normalize_path(path))
-            remember_last_folder(path)
+            self.entry.remember(path)
 
     def show_resource_results(self):
         show_resources(self, self.report, self.resource_details)
@@ -335,7 +339,7 @@ class App(tk.Tk):
             return
         root = normalize_path(self.folder.get().strip())
         self.folder.set(root)
-        remember_last_folder(root)
+        self.entry.remember(root)
         resource_root = None
         if self.resource_enabled.get():
             detected = find_resource_root(root)
@@ -438,7 +442,11 @@ if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
     configure_app_identity("Signum.Analyzer")
-    from tb2.resource_startup import startup_resources
+    from tb2.resource_startup import ensure_signum_root, startup_resources
+    if not ensure_signum_root():
+        raise SystemExit(0)
     app = App()
-    startup_resources(app)
+    if not startup_resources(app):
+        app.destroy()
+        raise SystemExit(0)
     app.mainloop()

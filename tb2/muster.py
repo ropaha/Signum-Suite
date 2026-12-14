@@ -149,6 +149,55 @@ def _glyph_variable_contour_72(data, start, boundary, file_header=None):
     return bytes(glyphs)
 
 
+def variable_contour_lines(data, file_header=None):
+    """Yield validated EVA2NEU lines without scanning unrelated font profiles."""
+    header = data[:4] if file_header is None else file_header
+    if header != b"\x53\x08\xcd\xab":
+        return
+    for match in re.finditer(rb"\x07EVA2NEU", data):
+        glyphs = _glyph_variable_contour_72(data, match.start() + 1, len(data), header)
+        if glyphs is not None:
+            yield glyphs
+
+
+def _glyph_variable_98(data, start, boundary):
+    """ABCD0854 GROTESK5V2: fixed records with optional contour extensions."""
+    p = start + 343
+    if p + 98 > boundary:
+        return None
+    count = data[start + 285]
+    signature = data[p + 1:p + 10]
+    if count < 2 or signature[0] not in (0x80, 0x81) or signature[6:] != b"\x81\x00\x00":
+        return None
+    glyphs = bytearray()
+    extended = False
+    for index in range(count):
+        if p + (10 if index == count - 1 else 98) > boundary or data[p + 1:p + 10] != signature or data[p] < 32:
+            return None
+        glyphs.append(data[p])
+        if index == count - 1 or data[p + 99:p + 108] == signature:
+            p += 98
+        elif data[p + 130:p + 139] == signature:
+            if (p + 129 > boundary or data[p + 72:p + 75] != b"\x81\x00\x00"
+                    or data[p + 51:p + 54] != bytes((data[p], 0, 0))
+                    or data[p + 54:p + 58] * 4 != data[p + 54:p + 70]):
+                return None
+            p += 129
+            extended = True
+        elif data[p + 78:p + 80] == b"\x04\x00":
+            if p + 114 > boundary:
+                return None
+            size = int.from_bytes(data[p + 110:p + 114], "little")
+            end = p + 118 + size
+            if not size or size % 5 or end > boundary or data[end - 4:end] != bytes(4):
+                return None
+            p = end
+            extended = True
+        else:
+            return None
+    return bytes(glyphs) if extended else None
+
+
 def _counter_font_entries(data: bytes, file_header=None):
     """(Position, Schrift, erster Glyphenoffset, Abstand, Altformat).
 
@@ -211,6 +260,10 @@ def _counter_font_entries(data: bytes, file_header=None):
             if _glyph_variable_contour_72(data, start, len(data), file_header) is not None:
                 entries = [e for e in entries if e[0] != start]
                 entries.append((start, value, start + 355, 0, "variable_contour_72"))
+                continue
+        if raw == b"GROTESK5V2" and (file_header if file_header is not None else data[:4]) == b"\x54\x08\xcd\xab":
+            if _glyph_variable_98(data, start, len(data)) is not None:
+                entries.append((start, value, start + 343, 0, "variable_98"))
                 continue
         # Count-bounded 106-byte records with marker 0x7F, independent of font.
         pos = start + 343
@@ -548,6 +601,14 @@ def extract_counter_lines(data: bytes, *, file_header=None):
         )
     for i, (start, font, pos, stride, legacy) in enumerate(entries):
         boundary = entries[i + 1][0] if i + 1 < len(entries) else len(data)
+        if legacy == "variable_98":
+            variable = _glyph_variable_98(data, start, boundary)
+            if variable is None:
+                warnings.append(f"{font}: historische Zeile unvollstaendig.")
+                pos, stride, legacy = start + 343, 98, False
+            else:
+                lines.append((font, variable))
+                continue
         if legacy == "variable_contour_72":
             variable = _glyph_variable_contour_72(data, start, boundary, file_header)
             if variable is None:

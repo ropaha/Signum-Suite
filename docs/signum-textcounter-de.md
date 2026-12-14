@@ -1,0 +1,37 @@
+# Signum Textcounter
+
+Lokales Anwenderprogramm zur Ermittlung von Zeichen- und Zeilenanzahlen nach Schriftart in TB2-/TBL-Dateien. Start über `TB2_Textcounter.py` oder `TB2_Textcounter.exe`.
+
+![Programmoberfläche](../images/screenshots/signum-textcounter-de.png)
+
+## Bedienung
+
+1. Ordner innerhalb des Signum-TBL-Ordners auswählen.
+2. Zählung starten.
+3. Zeichen- und Zeilensummen sowie die Aufteilung nach Schriftart prüfen.
+
+Leerzeichen werden bei der Zeichenanzahl nicht mitgezählt. Nach einem Abbruch bleiben die bisherigen Zählergebnisse sichtbar.
+
+## Identische Schriften
+
+Bei gültigem Ressourcenkatalog werden eindeutig zugeordnete Schriften mit identischen SHA-256-Prüfsummen zusammengefasst, auch wenn ihre Dateinamen oder Verzeichnisse abweichen.
+
+- Der bevorzugte Gruppenname stammt aus der geringsten Verzeichnistiefe; bei Gleichstand werden die Pfadbestandteile alphabetisch verglichen.
+- Bei Namenskonflikten bleiben die Pfade sichtbar.
+- Aufklappen zeigt die Originalnamen, relativen Pfade und Zeichenanzahlen. **Alle aufklappen / Alle zuklappen** wechselt zwischen den Ansichten.
+- Die Sortierung gilt auch innerhalb der Gruppen. Die Gesamtzeichenanzahl bleibt unverändert.
+- Nicht eindeutig zuordenbare Schriften bleiben einzeln. Ohne passenden Katalog erfolgt keine Zusammenfassung.
+
+## Einstellungen und Ressourcenkatalog
+
+Der Signum-Stammordner wird unter **Einstellungen → Verzeichnisse** festgelegt. Unter **Einstellungen → Ressourcenkatalog** lässt sich die automatische Aktualisierung konfigurieren oder der Katalog neu erstellen. Bei deaktivierter Aktualisierung können Ressourcenänderungen unberücksichtigt bleiben.
+
+Weitere Informationen: [Ressourcenkatalog](../README.md#ressourcenkatalog).
+
+## Grenzen und Datenschutz
+
+Die Auswertung erfolgt lokal und verändert keine Originaldateien. Unbekannte Dateimuster oder Sonderzeichen können zu unvollständigen oder abweichenden Zählergebnissen führen.
+
+Bei Problemen siehe [Fehler melden](../README.md#fehler-melden).
+
+Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings-de.md).

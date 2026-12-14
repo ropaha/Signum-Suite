@@ -2,7 +2,7 @@
 
 A small Windows utility for searching text in `.TB2` files from different Signum / SignumNext file-format generations.
 
-**Current development version:** 2.3.2-dev (latest release: 2.3.1)
+**Current release:** 2.5.0
 
 ![TB2-Textfinder project banner](images/banner.svg)
 
@@ -16,6 +16,12 @@ This project was created through close collaboration between a human and artific
 
 The use of artificial intelligence is a deliberate and transparent part of this project. Decisions about changes and releases, as well as final verification, remain the responsibility of the project maintainer.
 
+## User guides
+
+Offline help is available via **Help** or F1. When running from Python source, help additionally requires `python -m pip install Markdown`.
+
+[Textfinder](docs/signum-textfinder-en.md) · [Text counter](docs/signum-textcounter-en.md) · [Analyzer](docs/signum-analyzer-en.md) · [Settings](docs/signum-settings-en.md)
+
 ## Features
 
 - Search a selected folder for `.TB2` and `.TBL` files, optionally including subfolders.
@@ -27,7 +33,20 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 - Open a selected result with the Windows application associated with `.TB2` files, by double-clicking or using the **Datei öffnen** button.
 - TB2 files are read-only; the tool does not modify them.
 
+## Textfinder and Negativtester: file preview
+
+After searching or scanning, select one result and click **Vorschau** (Preview). A separate non-modal window displays the file path and recognized text lines with their respective fonts in a table, without launching Signum.
+
+- The preview automatically follows the selection in the results list. Arrange the main and preview windows side by side or vertically and use the arrow keys to browse results.
+- Column widths adapt to the contents and can be adjusted manually. Long lines can be scrolled horizontally.
+- **Datei öffnen** (Open file) opens the displayed design using the Windows file association.
+- The **Design** tab displays a matching JPG in the same folder, scaled proportionally to fit the window. If no text line contains at least three non-space characters, an available design is preferred; short fragments remain visible in the text tab. Missing, unreadable or potentially outdated JPGs are indicated.
+- The preview reads the file in the background using the existing text counter parser. It does not modify files. Unknown formats and special characters may result in incomplete or differing text.
+
 ## Additional tools and settings
+
+
+Under **Settings → General**, **Remember last window size** can be disabled (enabled by default). Window sizes are stored individually, not window positions. When disabled, windows open at their minimum size. Previously saved sizes are retained and restored when windows are reopened after re-enabling the option.
 
 - Text counter: count characters (excluding spaces) and lines by font.
 
@@ -37,16 +56,22 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 
 - Negative tester: review suspicious files, filter results and export TXT/diagnostic ZIP reports; start with `tools/Start_Negativtester.bat`.
 - Regression tester: create and compare JSON references, including glyph sequence hashes; start with `tools/Start_Regressiontester.bat`.
-- Shared settings and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Textfinder`. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
+- Shared settings (`settings.json`) and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Textfinder`. An existing `TB2-Textfinder.json` is automatically migrated if `settings.json` does not exist; the old file remains unchanged. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
+
+## Initial setup and directories
+
+On startup without a valid Signum root folder, a welcome dialog guides the user to the folder picker. The root must contain the `TBL`, `FNT`, `STN`, `ORN` and `BAU` subfolders. Cancelling exits the application. Existing valid settings are migrated.
+
+- Change the shared root folder under **Settings → Directories**. The TBL folder is derived automatically.
+- The folder selector in all five applications lists the TBL folder and up to ten recently used subfolders. History and the last selection are stored per root and shared across applications.
+- Only the active TBL folder and its subfolders can be selected for searching or scanning. Changing the root rebuilds the resource catalog before saving the settings.
 
 ## Resource catalog
-
-In **Settings → Directories**, select the Signum root folder. It must contain the subfolders `TBL`, `FNT`, `STN`, `ORN` and `BAU`. The Signum TBL folder may also be a subfolder within `TBL`.
 
 The shared local catalog `resources.json` in `%LOCALAPPDATA%\Signum Textfinder` records FNT, FN2, FN3, STN, ORN and BAU files with relative paths, file sizes, modification times and SHA-256 checksums.
 
 - At startup, new, modified and removed resources are detected automatically. Unchanged files are identified by path, size and modification time and are not hashed again.
-- A missing or incompatible catalog is rebuilt when a valid root folder is configured, even if automatic checking is disabled.
+- A missing, incompatible or differently rooted catalog is rebuilt when a valid root folder is configured, even if automatic checking is disabled.
 - Automatic checking can be disabled under **Settings → Resource catalog**. All three end-user applications then display a persistent notice. Resource changes may remain undetected until the next refresh.
 - **Rebuild resource catalog** recalculates all checksums regardless of the automatic check setting. Changes to the root folder must be saved first.
 - Automatic checks lasting longer than 1.5 seconds display a progress window. Read errors leave the previous catalog intact.
@@ -183,3 +208,4 @@ This is an independent community project for investigating TB2 files. It is not 
 ## Central build system
 
 `packaging/build.py` defines the shared PyInstaller configuration for local builds and both GitHub workflows. `packaging/Build_EXE.bat` is the single batch build launcher. Alternatively use `python packaging/build.py all --local`; individual targets are `textfinder`, `textcounter` and `analyzer`. Use `--dry-run` to preview commands without building.
+

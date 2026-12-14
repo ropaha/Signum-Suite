@@ -12,6 +12,9 @@ def iter_resource_files(directory, extensions, errors, stop=None):
             break
         dirs.sort(key=str.casefold)
         for name in sorted(files, key=str.casefold):
+            if stop is not None and stop.is_set():
+                errors.append("Abgebrochen")
+                return
             path = Path(folder) / name
             ext = path.suffix[1:].upper()
             if ext in extensions:

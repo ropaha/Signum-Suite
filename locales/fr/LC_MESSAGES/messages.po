@@ -168,9 +168,6 @@ msgstr "Prêt. Saisissez le texte et sélectionnez un dossier."
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr "Confirmer que ce fichier ne contient aucun texte ?"
 
-#: tb2/resource_catalog_dialog.py:129
-msgid "Bitte die Erfassung abwarten."
-msgstr "Veuillez attendre la fin du recensement."
 
 #: tools/TB2_Negativtester.py:833
 msgid "Bitte einen Ersatzkandidaten auswählen:"
@@ -1586,10 +1583,6 @@ msgstr "Langue"
 msgid "Verzeichnisse"
 msgstr "Dossiers"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Dossier TBL Signum"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Dossier d’exportation"
@@ -1686,3 +1679,76 @@ msgstr "Résultat réel :"
 
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr "En cas d’erreur de reconnaissance, joignez manuellement les fichiers TB2/TBL et LST."
+
+msgid "Dateivorschau"
+msgstr "Aperçu du fichier"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "Datei wird gelesen …"
+msgstr "Lecture du fichier …"
+
+msgid "Text möglicherweise unvollständig."
+msgstr "Le texte peut être incomplet."
+
+msgid "Keine Textzeilen erkannt."
+msgstr "Aucune ligne de texte détectée."
+
+#: tb2/file_preview.py:60
+msgid "Schrifttexte"
+msgstr "Lignes de texte"
+
+#: tb2/file_preview.py:62
+msgid "Entwurf"
+msgstr "Maquette"
+
+#: tb2/file_preview.py:149
+msgid "Entwurf möglicherweise veraltet."
+msgstr "La maquette est peut-être obsolète."
+
+#: tb2/file_preview.py:152
+msgid "Entwurf nicht lesbar."
+msgstr "Maquette illisible."
+
+#: tb2/file_preview.py:154
+msgid "Kein Entwurf gefunden."
+msgstr "Aucune maquette trouvée."
+
+#: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
+msgid "Vorschau"
+msgstr "Aperçu"
+
+#: tb2/settings_dialog.py:85
+msgid "Letzte Fenstergröße merken"
+msgstr "Mémoriser la dernière taille de fenêtre"
+
+#: tb2/resource_startup.py:27
+msgid "Signum – Ersteinrichtung"
+msgstr "Signum – Configuration initiale"
+
+#: tb2/resource_startup.py:32
+msgid "Willkommen!"
+msgstr "Bienvenue !"
+
+#: tb2/resource_startup.py:33
+msgid "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\nDieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\nAnschließend wird der Ressourcenkatalog automatisch erstellt."
+msgstr "Sélectionnez le dossier racine de votre installation Signum.\n\nIl doit contenir les sous-dossiers TBL, FNT, STN, ORN et BAU.\n\nLe catalogue de ressources sera ensuite créé automatiquement."
+
+#: tb2/resource_startup.py:45
+msgid "Ordner auswählen …"
+msgstr "Sélectionner un dossier …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Annulation de la vérification des ressources …"
+
+#: tb2/resource_startup.py:81
+msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
+msgstr "Le catalogue de ressources existant reste utilisé."
+
+msgid "Hilfe"
+msgstr "Aide"
+
+msgid "Die lokale Hilfe konnte nicht geöffnet werden."
+msgstr "Impossible d’ouvrir l’aide locale."

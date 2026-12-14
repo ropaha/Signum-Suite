@@ -4,6 +4,40 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
+## [2.5.0] – Release (2026-12-14)
+
+- Gemeinsame Einstellungen in `settings.json`; automatische Migration der bisherigen `TB2-Textfinder.json` unter Beibehaltung der Originaldatei und unbekannter Einstellungen.
+- Offline-Hilfe: vollständige deutsche und englische Screenshots, direkte Abschnittsnavigation, automatische Sprachkatalog-Kompilierung im Quellcode-Modus. Lokale Abnahme einschließlich EXE-Build und Offline-Test erfolgreich.
+- Code-Review: gemeinsame Wortgrenzen, Abbruch der Ressourcenaktualisierung, robuste Fenstergrößenverwaltung und Support-Verbesserungen.
+
+- Offline-Hilfe für Textfinder, Textcounter und Analyzer: Hilfe-Schaltfläche und F1, kontextbezogene Hilfe im Einstellungsdialog, deutsche und englische Anleitungen mit Sprachfallback, gemeinsame CSS-Datei und lokale Screenshots. HTML-Erzeugung beim EXE-Build bzw. bei jedem Aufruf aus dem Quellcode. Die Hilfe benötigt keine Internetverbindung.
+
+- Dateivorschau: JPG-Skalierung bei Größenänderungen um 150 ms entprellen; ausstehende Skalierung bei Dateiwechsel und Fensterschließung abbrechen. Originalbildqualität bleibt erhalten. Automatisierter Timer-Test und lokale Prüfung von Größenänderung, Maximierung und Entwurfswechsel erfolgreich.
+
+- Code-Review Runde 4: GUI-unabhängige Einstellungs- und Ressourcenmodule durch verzögerten Tkinter-Import; robuste Babel-Extraktion dynamischer Übersetzungstexte im Regressionstester; Dateivorschau liefert auch bei unerwarteten JPG-Ladefehlern ein Ergebnis.
+- Automatisierte Tests für Importe ohne Tkinter und simulierten MemoryError beim JPG-Laden. CI und lokale Funktionsprüfung erfolgreich; Bestandsvergleich gegen 2.4.0 mit 14.551 Dateien, drei bekannten neuen Dateien, bekannter GROTESK5V2-Korrektur, null unerwarteten Zählabweichungen, null Ressourcenänderungen und null Ordnerfehlern.
+
+- Gemeinsame Verzeichnisverwaltung für alle fünf Programme: verbindlicher Signum-Stammordner, daraus abgeleiteter TBL-Ordner und bis zu zehn zuletzt verwendete Unterordner je Stammordner. Migration vorhandener Einstellungen; Auswahl auf den aktiven TBL-Baum begrenzt.
+- Lokalisierter Willkommensdialog bei fehlendem oder ungültigem Stammordner; beim Wechsel des Stammordners wird der Ressourcenkatalog vor dem Speichern neu aufgebaut, auch bei deaktivierter automatischer Prüfung. Interne Ressourcendialoge verwenden den gemeinsamen Stammordner.
+- Automatisierte Tests für Verzeichnisvalidierung, Migration und getrennte Historien; lokale Funktionsprüfung einschließlich Stammordnerwechsel und Ersteinrichtung, CI erfolgreich.
+
+- Gemeinsame Fenstergrößenverwaltung für alle fünf Programme, Vorschau, Analyzer-Detailansicht und Einstellungsdialog. Letzte normale Fenstergröße pro Fenster speichern; Mindestgrößen und Monitorzentrierung bleiben erhalten.
+- Option „Letzte Fenstergröße merken“ unter Allgemein, standardmäßig aktiv, in allen sieben Sprachen. Bei deaktivierter Option geöffnete Fenster überschreiben gespeicherte Größen auch nach Reaktivierung nicht. Automatisierte Validierungs- und Sitzungstests sowie lokale Funktionsprüfung.
+
+
+- Textfinder und Negativtester: variable EVA2NEU-Konturdatensätze (ABCD0853) mit der bestehenden Parser-Erkennung unterstützen, einschließlich Teilwort- und Ganzwortsuche sowie JPEG-Segmentierung.
+- Synthetische Suchtests und erfolgreiche lokale Gegenprobe. Bestandsvergleich gegen 2.4.0: 14.551 Dateien, drei neue Dateien, ausschließlich die bereits bekannte GROTESK5V2-Korrektur, keine unerwarteten Zähl- oder Ressourcenabweichungen und keine Ordnerfehler.
+
+- Parser: variable Glyphenabstände in GROTESK5V2 (ABCD0854) einschließlich zusätzlicher Konturdaten und verkürztem letztem Datensatz erkennen. Bei fehlgeschlagener erweiterter Erkennung bleibt die Teilerkennung mit Warnhinweis erhalten.
+- Synthetischer Regressionstest für gemischte Datensatzlängen; Signum-Gegenprobe mit 122 Zeichen in vier vollständigen Zeilen. Bestandsvergleich gegen 2.3.0: 14.548 Dateien, genau eine erwartete Ergebnisänderung, keine weiteren Ergebnisabweichungen und keine Ordnerfehler.
+
+- Textfinder und Negativtester: nicht modale Dateivorschau über **Vorschau** mit Schrift und Text, automatischer Aktualisierung bei Auswahlwechsel, dynamischen Spaltenbreiten und Öffnen des angezeigten Entwurfs.
+- JPG-Entwurfsvorschau mit proportionaler Skalierung, automatischer Reiterauswahl bei fehlendem Text oder kurzen Fragmenten, Hinweisen bei fehlendem, nicht lesbarem oder möglicherweise veraltetem JPG und reiterbezogenen Textwarnungen. Pillow als Entwicklungs- und Build-Abhängigkeit ergänzt.
+- Hintergrundverarbeitung mit bestehendem Textcounter-Parser, CP850-Dekodierung und Signum-Leerzeichen (0xFA); Hinweise bei unsicherer Erkennung. Such- und Zähllogik unverändert.
+- Übersetzungen in allen sieben Oberflächensprachen und automatisierte Tests für Dekodierung und Parser-Anbindung. Praxistest aller 47 Teilworttreffer der Referenzsuche ohne beobachtete Textauffälligkeiten; lokaler EXE-Build und Windows EXE Test-Build erfolgreich.
+
+- Ergänzende Tests für JPG-Laden, Skalierung und Fragmentgrenze; lokale GUI-Tests in Textfinder und Negativtester, CI, lokaler EXE-Build und Windows EXE Test-Build erfolgreich.
+
 ## [2.4.0] – Release (2026-12-12)
 
 - Gemeinsame Validierung der Signum-Stamm- und TBL-Ordner bei Auswahl und Verarbeitung.

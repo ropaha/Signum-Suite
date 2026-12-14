@@ -168,9 +168,6 @@ msgstr "Klar. Indtast søgetekst og vælg en mappe."
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr "Bekræft, at filen ikke indeholder tekst?"
 
-#: tb2/resource_catalog_dialog.py:129
-msgid "Bitte die Erfassung abwarten."
-msgstr "Vent på, at registreringen afsluttes."
 
 #: tools/TB2_Negativtester.py:833
 msgid "Bitte einen Ersatzkandidaten auswählen:"
@@ -1586,10 +1583,6 @@ msgstr "Sprog"
 msgid "Verzeichnisse"
 msgstr "Mapper"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Signum-TBL-mappe"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Eksportmappe"
@@ -1686,3 +1679,76 @@ msgstr "Faktisk resultat:"
 
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr "Ved genkendelsesfejl skal TB2/TBL- og LST-filerne vedhæftes manuelt."
+
+msgid "Dateivorschau"
+msgstr "Filvisning"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Datei wird gelesen …"
+msgstr "Læser fil …"
+
+msgid "Text möglicherweise unvollständig."
+msgstr "Teksten kan være ufuldstændig."
+
+msgid "Keine Textzeilen erkannt."
+msgstr "Ingen tekstlinjer fundet."
+
+#: tb2/file_preview.py:60
+msgid "Schrifttexte"
+msgstr "Tekstlinjer"
+
+#: tb2/file_preview.py:62
+msgid "Entwurf"
+msgstr "Design"
+
+#: tb2/file_preview.py:149
+msgid "Entwurf möglicherweise veraltet."
+msgstr "Designet kan være forældet."
+
+#: tb2/file_preview.py:152
+msgid "Entwurf nicht lesbar."
+msgstr "Designet kan ikke læses."
+
+#: tb2/file_preview.py:154
+msgid "Kein Entwurf gefunden."
+msgstr "Intet design fundet."
+
+#: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
+msgid "Vorschau"
+msgstr "Forhåndsvisning"
+
+#: tb2/settings_dialog.py:85
+msgid "Letzte Fenstergröße merken"
+msgstr "Husk seneste vinduesstørrelse"
+
+#: tb2/resource_startup.py:27
+msgid "Signum – Ersteinrichtung"
+msgstr "Signum – Første opsætning"
+
+#: tb2/resource_startup.py:32
+msgid "Willkommen!"
+msgstr "Velkommen!"
+
+#: tb2/resource_startup.py:33
+msgid "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\nDieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\nAnschließend wird der Ressourcenkatalog automatisch erstellt."
+msgstr "Vælg rodmappen til din Signum-installation.\n\nDen skal indeholde undermapperne TBL, FNT, STN, ORN og BAU.\n\nRessourcekataloget oprettes derefter automatisk."
+
+#: tb2/resource_startup.py:45
+msgid "Ordner auswählen …"
+msgstr "Vælg mappe …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Ressourcekontrollen annulleres …"
+
+#: tb2/resource_startup.py:81
+msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
+msgstr "Det eksisterende ressourcekatalog bruges fortsat."
+
+msgid "Hilfe"
+msgstr "Hjælp"
+
+msgid "Die lokale Hilfe konnte nicht geöffnet werden."
+msgstr "Den lokale hjælp kunne ikke åbnes."

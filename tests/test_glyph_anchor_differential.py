@@ -2,15 +2,16 @@
 import random
 
 from tb2.glyphs import WHOLE_WORD_PROFILES, glyph_char_codes
+from tb2.word_boundaries import is_word_char
 from tb2.whole_words import (
-    _blocked_single_glyph, _glyph_match, _record, _word_char, _word_neighbor,
+    _blocked_single_glyph, _glyph_match, _record, _word_neighbor,
 )
 
 def previous_glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     codes = [glyph_char_codes(ch, case_sensitive) for ch in term]
     if not codes or any(not c for c in codes): return False
-    check_left = _word_char(term[0])
-    check_right = _word_char(term[-1])
+    check_left = is_word_char(term[0])
+    check_right = is_word_char(term[-1])
     for stride, kind in WHOLE_WORD_PROFILES:
         for first in codes[0]:
             needle = bytes((first,))
@@ -22,7 +23,7 @@ def previous_glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
                         _record(data, start+i*stride, kind)
                         for i, allowed in enumerate(codes))):
                     left, right = start-stride, end+stride
-                    if len(term) == 1 and _word_char(term) and _blocked_single_glyph(data, start):
+                    if len(term) == 1 and is_word_char(term) and _blocked_single_glyph(data, start):
                         start = data.find(needle, start+1)
                         continue
                     if ((not check_left or not _word_neighbor(data, left, stride))

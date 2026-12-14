@@ -2,6 +2,8 @@
 
 Lokales Anwenderprogramm zur Qualitätskontrolle von TB2-/TBL-Beständen. Start über `Start_TB2_Analyzer.bat` oder `TB2_Analyzer.exe`.
 
+![Programmoberfläche](../images/screenshots/signum-analyzer-de.png)
+
 ## Bedienung
 
 1. Ordner auswählen und Analyse starten.
@@ -22,3 +24,5 @@ Weitere Informationen: [Ressourcenkatalog](../README.md#ressourcenkatalog).
 ## Grenzen und Datenschutz
 
 Keine Netzwerkübertragung, keine Änderungen an Originaldateien. Kein Diagnose-ZIP. Die Erkennung beruht auf empirisch untersuchten Formaten; null offene Prüffälle garantieren keine vollständige Texterkennung in anderen Beständen oder bereits teilweise erkannten Dateien.
+
+Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings-de.md).

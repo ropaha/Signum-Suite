@@ -17,18 +17,21 @@ from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
+from tb2.file_preview import FilePreview
 from tb2.settings_dialog import show_settings
+from tb2.help_viewer import open_help
 from tb2.resource_notice import ResourceNotice
 from tb2.formatting import format_number
 from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
-from tb2.settings import load_last_folder, remember_last_folder, load_option, load_export_folder, remember_export_folder
+from tb2.folder_combobox import FolderCombobox
+from tb2.settings import load_last_folder, load_option, load_export_folder, remember_export_folder
 from tb2.resource_paths import mask_resource_paths
 from tb2.jpeg_fast import search_data
 from pathlib import Path
-from tb2.window_position import center_window
+from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk, font as tkfont
@@ -59,9 +62,8 @@ class App(tk.Tk):
         super().__init__()
         apply_window_icon(self)
         self.title(window_title(APP_TITLE, APP_VERSION))
-        center_window(self, 800, 520)
         self.minsize(720, 420)
-        self.geometry("{}x{}".format(*self.minsize()))
+        remember_window(self, "textfinder")
         self.events: queue.Queue = queue.Queue()
         self.scanning = False
         self.cancel_scan_event = threading.Event()
@@ -71,6 +73,7 @@ class App(tk.Tk):
         self.access_issues: list[str] = []
         self.language_bindings = LanguageBindings()
         self._issues_renderer = lambda: None
+        self.preview = None
         self._build_ui()
         self.folder_var.trace_add("write", self._update_search_button)
         self._update_search_button()
@@ -93,7 +96,7 @@ class App(tk.Tk):
 
         self._localized(ttk.Label, frame, text=lambda: tr("Ordner:")).grid(row=1, column=0, sticky="w", pady=(12, 0))
         self.folder_var = tk.StringVar(value=load_last_folder())
-        self.folder_entry = ttk.Entry(frame, textvariable=self.folder_var)
+        self.folder_entry = FolderCombobox(frame, textvariable=self.folder_var)
         self.folder_entry.grid(
             row=1, column=1, sticky="ew", padx=(10, 10), pady=(12, 0)
         )
@@ -115,6 +118,9 @@ class App(tk.Tk):
             actions, text=lambda: tr("Datei öffnen"), command=self.open_selected_file, state="disabled"
         )
         self.open_button.pack(side="left", padx=(8, 0))
+        self.preview_button = self._localized(ttk.Button, actions, text=lambda: tr("Vorschau"),
+                                              command=self.show_preview, state="disabled")
+        self.preview_button.pack(side="left", padx=(8, 0))
         self.copy_button = self._localized(ttk.Button, actions, text=lambda: tr("Pfade kopieren"), command=self.copy_paths, state="disabled")
         self.copy_button.pack(side="left", padx=(8, 0))
         self.save_button = self._localized(ttk.Button, actions, text=lambda: tr("TXT speichern …"), command=self.save_paths, state="disabled")
@@ -162,6 +168,8 @@ class App(tk.Tk):
         self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
         self.settings_button.pack(side="right", padx=(0, 8))
         self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Hilfe"), command=lambda: open_help(self, "textfinder")).pack(side="left")
+        self.bind("<F1>", lambda event: open_help(self, "textfinder"))
         self.resource_notice = ResourceNotice(footer)
         self.language_bindings.bind(self.resource_notice.refresh)
 
@@ -176,8 +184,9 @@ class App(tk.Tk):
         if changes is None:
             return
         self.resource_notice.refresh()
-        if "last_folder" in changes:
-            self.folder_var.set(changes["last_folder"])
+        if "signum_root" in changes:
+            self.folder_var.set(load_last_folder())
+        self.folder_entry.refresh()
         self.recursive_var.set(load_option("recursive", True))
         self.case_var.set(load_option("case_sensitive", False))
         self.whole_word_var.set(load_option("whole_word", True))
@@ -201,7 +210,7 @@ class App(tk.Tk):
         folder = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder_var.get() or None)
         if folder and validate_directory(self, folder, "last_folder"):
             self.folder_var.set(folder)
-            remember_last_folder(folder)
+            self.folder_entry.remember(folder)
 
     def _update_search_button(self, *_args):
         """Suche nur mit eingetragenem Ordner starten; Abbruchmodus bewahren."""
@@ -253,7 +262,7 @@ class App(tk.Tk):
             return
         if self.scanning:
             return
-        remember_last_folder(folder_text)
+        self.folder_entry.remember(folder_text)
         self.cancel_scan_event.clear()
         self.scanning = True
         self._set_inputs_locked(True)
@@ -264,6 +273,9 @@ class App(tk.Tk):
         self.clear_button.configure(state="disabled")
         self.copy_button.configure(state="disabled")
         self.open_button.configure(state="disabled")
+        self.preview_button.configure(state="disabled")
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(None)
         self.save_button.configure(state="disabled")
         for item in self.tree.get_children():
             self.tree.delete(item)
@@ -418,8 +430,27 @@ class App(tk.Tk):
     def _update_open_button_state(self, _event=None):
         """Enable 'Datei öffnen' only when one result is selected."""
         selected = self.tree.selection()
-        state = "normal" if len(selected) == 1 else "disabled"
+        state = "normal" if len(selected) == 1 and not self.scanning else "disabled"
         self.open_button.configure(state=state)
+        self.preview_button.configure(state=state)
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(self.selected_path())
+
+    def selected_path(self):
+        selected = self.tree.selection()
+        if self.scanning or len(selected) != 1:
+            return None
+        values = self.tree.item(selected[0], "values")
+        return str(values[0]) if values else None
+
+    def show_preview(self):
+        path = self.selected_path()
+        if path is None:
+            return
+        if self.preview is None or not self.preview.winfo_exists():
+            self.preview = FilePreview(self, self._open_file_path)
+        self.preview.select(path)
+        self.preview.lift()
 
     def open_selected_file(self):
         """Open the selected result using the Windows file association."""
@@ -519,7 +550,11 @@ class App(tk.Tk):
 if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
-    from tb2.resource_startup import startup_resources
+    from tb2.resource_startup import ensure_signum_root, startup_resources
+    if not ensure_signum_root():
+        raise SystemExit(0)
     app = App()
-    startup_resources(app)
+    if not startup_resources(app):
+        app.destroy()
+        raise SystemExit(0)
     app.mainloop()

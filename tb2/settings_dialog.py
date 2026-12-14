@@ -5,10 +5,11 @@ from pathlib import Path
 
 from tb2.directory_validation import validate_directory
 from tb2.i18n import _, available_languages
-from tb2.settings import dialog_settings, save_options, settings_path
-from tb2.window_position import center_window
+from tb2.settings import dialog_settings, save_options
+from tb2.window_geometry import remember_window
 from tb2.app_identity import apply_window_icon
-from tb2.resource_startup import run_resource_refresh
+from tb2.help_viewer import open_help, SETTINGS_SECTIONS
+from tb2.resource_startup import run_resource_refresh, switch_resource_root
 
 LANGUAGE_NAMES = {
     "de": "Deutsch", "en": "English", "da": "Dansk",
@@ -36,8 +37,8 @@ def show_settings(parent):
     dialog.title(_("Einstellungen"))
     dialog.transient(parent)
     apply_window_icon(dialog)
-    center_window(dialog, 680, 300, parent=parent)
     dialog.minsize(620, 280)
+    remember_window(dialog, "settings", parent=parent)
     body = ttk.Frame(dialog, padding=14)
     body.pack(fill="both", expand=True)
     tabs = ttk.Notebook(body)
@@ -82,10 +83,11 @@ def show_settings(parent):
     ttk.Combobox(general, textvariable=language, values=list(choices),
                  state="readonly").grid(row=0, column=1, sticky="ew", padx=8)
 
+    check(general, 1, "remember_window_size", _("Letzte Fenstergröße merken"))
+
     folders = tab(_("Verzeichnisse"))
-    directory(folders, 0, "last_folder", _("Signum-TBL-Ordner"))
     directory(folders, 1, "export_folder", _("Exportordner"))
-    directory(folders, 2, "signum_root", _("Signum-Ordner"))
+    directory(folders, 0, "signum_root", _("Signum-Ordner"))
 
     resources = tab(_("Ressourcenkatalog"))
     check(resources, 0, "resource_auto_check", _("Ressourcen beim Programmstart überprüfen"))
@@ -133,14 +135,12 @@ def show_settings(parent):
     def save():
         nonlocal result
         changes = current_changes()
-        for key in ("last_folder", "export_folder",
-                    "signum_root"):
-            if key not in changes or not changes[key]:
+        for key in ("export_folder", "signum_root"):
+            if key not in changes or (key == "export_folder" and not changes[key]):
                 continue
             try:
                 path = Path(changes[key]).resolve()
-                valid = path.is_dir() and not (
-                    key == "last_folder" and path in settings_path().resolve().parents)
+                valid = bool(changes[key].strip()) and path.is_dir()
             except (OSError, ValueError):
                 valid = False
             if not valid:
@@ -151,7 +151,10 @@ def show_settings(parent):
             if not validate_directory(dialog, path, key):
                 return
             changes[key] = str(path)
-        if changes and not save_options(changes):
+        if "signum_root" in changes:
+            if not switch_resource_root(dialog, changes["signum_root"], lambda: save_options(changes)):
+                return
+        elif changes and not save_options(changes):
             messagebox.showerror(_("Einstellungen"), _("Speichern fehlgeschlagen"),
                                  parent=dialog)
             return
@@ -160,6 +163,11 @@ def show_settings(parent):
 
     buttons = ttk.Frame(body)
     buttons.pack(fill="x", pady=(12, 0))
+    def help_current_tab():
+        return open_help(dialog, "settings", SETTINGS_SECTIONS[tabs.index(tabs.select())])
+
+    ttk.Button(buttons, text=_("Hilfe"), command=help_current_tab).pack(side="left")
+    dialog.bind("<F1>", lambda event: help_current_tab())
     ttk.Button(buttons, text=_("Abbrechen"), command=cancel).pack(side="right")
     ttk.Button(buttons, text=_("Speichern"), command=save).pack(side="right", padx=8)
     dialog.protocol("WM_DELETE_WINDOW", cancel)

@@ -31,10 +31,13 @@ from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2 import ignore as tb2_ignore
-from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
+from tb2.folder_combobox import FolderCombobox
+from tb2.settings import load_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
 from tb2.glyphs import PROFILES, find_all, has_glyph_80_marker_80_pattern, has_glyph_80_marker_81_pattern, has_glyph_587_variable_pattern, has_glyph_80_marker_82_pattern, has_glyph_98_variable_pattern, has_glyph_106_variable_pattern
 from tb2.counter import counter_lines, SPACE_CODE
+from tb2.file_preview import FilePreview
 from tb2.window_position import center_window
+from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk, font as tkfont
@@ -67,10 +70,13 @@ def _printable_codes() -> set[int]:
 PRINTABLE_CODES = _printable_codes()
 
 
-def has_known_glyph_pattern(data: bytes, minimum: int = MIN_CHARACTERS) -> bool:
+def has_known_glyph_pattern(data: bytes, minimum: int = MIN_CHARACTERS, *, file_header=None) -> bool:
     """Mindestens N Zeichen müssen im bekannten Markerabstand aufeinanderfolgen."""
     if not data or minimum < 1:
         return False
+    from tb2.muster import variable_contour_lines
+    if any(len(line) >= minimum for line in variable_contour_lines(data, file_header)):
+        return True
     for _name, marker, strides in PROFILES:
         marker_length = len(marker)
         for stride in strides:
@@ -140,10 +146,10 @@ def has_pattern_in_mode(data, search_mode, minimum=MIN_CHARACTERS):
     from tb2.jpeg_fast import jpeg_ranges
     previous = 0
     for start, end in jpeg_ranges(data):
-        if start > previous and has_known_glyph_pattern(data[previous:start], minimum):
+        if start > previous and has_known_glyph_pattern(data[previous:start], minimum, file_header=data[:4]):
             return True
         previous = end
-    return previous < len(data) and has_known_glyph_pattern(data[previous:], minimum)
+    return previous < len(data) and has_known_glyph_pattern(data[previous:], minimum, file_header=data[:4])
 
 
 def inspect_file(path: Path, search_mode: str = "full") -> tuple[str, str]:
@@ -216,8 +222,9 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "last_folder" in changes:
-            self.folder_var.set(changes["last_folder"])
+        if "signum_root" in changes:
+            self.folder_var.set(load_last_folder())
+        self.folder_entry.refresh()
         language_changed = "language" in changes
         mode_index = self.mode_box.current()
         filter_index = self.filter_box.current()
@@ -252,9 +259,10 @@ class App(tk.Tk):
         self.language_bindings = LanguageBindings()
         apply_window_icon(self)
         self.title(window_title("TB2-Negativtester", APP_VERSION))
-        center_window(self, 900, 560)
         self.minsize(800, 480)
+        remember_window(self, "negativtester")
         self.events: queue.Queue = queue.Queue()
+        self.preview = None
         self.scanning = False
         self.exporting = False
         self.cancel_scan_event = threading.Event()
@@ -285,7 +293,7 @@ class App(tk.Tk):
         frame.pack(fill="both", expand=True)
         self._localized(ttk.Label, frame, text=lambda: tr("Zu prüfender Ordner:")).grid(row=0, column=0, sticky="w")
         self.folder_var = tk.StringVar(value=load_last_folder())
-        self.folder_entry = ttk.Entry(frame, textvariable=self.folder_var)
+        self.folder_entry = FolderCombobox(frame, textvariable=self.folder_var)
         self.folder_entry.grid(row=0, column=1, sticky="ew", padx=10)
         self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Signum-TBL-Ordner …"), command=self.choose_folder)
         self.folder_button.grid(row=0, column=2)
@@ -315,6 +323,8 @@ class App(tk.Tk):
         # Erst nach einer Prüfung mit Zugriffsproblemen sichtbar.
         self.open_button = self._localized(ttk.Button, actions, text=lambda: tr("Datei öffnen"), command=self.open_selected, state="disabled")
         self.open_button.pack(side="left", padx=(8, 0))
+        self.preview_button = self._localized(ttk.Button, actions, text=lambda: tr("Vorschau"), command=self.show_preview, state="disabled")
+        self.preview_button.pack(side="left", padx=(8, 0))
         self.ignore_button = self._localized(ttk.Button, actions, text=lambda: tr("Ignorieren"), command=self.toggle_ignore, state="disabled")
         self.ignore_button.pack(side="left", padx=(8, 0))
         self.copy_button = self._localized(ttk.Button, actions, text=lambda: tr("Pfade kopieren"), command=self.copy_paths, state="disabled")
@@ -448,7 +458,7 @@ class App(tk.Tk):
         folder = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder_var.get() or None)
         if folder and validate_directory(self, folder, "last_folder"):
             self.folder_var.set(folder)
-            remember_last_folder(folder)
+            self.folder_entry.remember(folder)
 
     def _update_scan_button(self, *_args):
         """Ordner prüfen anbieten oder laufende Prüfung abbrechbar halten."""
@@ -514,7 +524,7 @@ class App(tk.Tk):
             return
         if self.scanning:
             return
-        remember_last_folder(folder_text)
+        self.folder_entry.remember(folder_text)
         self.scan_root = Path(folder_text).resolve()
         self.cancel_scan_event.clear()
         self.scan_started_at = perf_counter()
@@ -537,6 +547,9 @@ class App(tk.Tk):
         self.copy_row_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
         self.open_button.configure(state="disabled")
+        self.preview_button.configure(state="disabled")
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(None)
         self.ignore_button.configure(state="disabled")
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
@@ -1055,6 +1068,10 @@ class App(tk.Tk):
         self.selected_repair_button.configure(state="normal" if can_repair else "disabled")
         self.open_button.configure(
             state="normal" if len(paths) == 1 and not self.scanning else "disabled")
+        path = paths[0] if len(paths) == 1 and not self.scanning and not self.exporting else None
+        self.preview_button.configure(state="normal" if path else "disabled")
+        if self.preview is not None and self.preview.winfo_exists():
+            self.preview.select(path)
         states = {self.is_ignored(path) for path in paths}
         uniform = bool(paths) and len(states) == 1 and not self.scanning
         self.copy_row_button.configure(state="normal" if paths and not self.scanning else "disabled")
@@ -1098,6 +1115,15 @@ class App(tk.Tk):
             return None
         values = self.tree.item(selected[0], "values")
         return str(values[1]) if len(values) > 1 else None
+
+    def show_preview(self):
+        path = self.selected_path()
+        if not path or self.scanning or self.exporting:
+            return
+        if self.preview is None or not self.preview.winfo_exists():
+            self.preview = FilePreview(self, self.open_path)
+        self.preview.select(path)
+        self.preview.lift()
 
     def open_selected(self):
         path = self.selected_path()
@@ -1362,7 +1388,11 @@ class App(tk.Tk):
 if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
-    from tb2.resource_startup import startup_resources
+    from tb2.resource_startup import ensure_signum_root, startup_resources
+    if not ensure_signum_root():
+        raise SystemExit(0)
     app = App()
-    startup_resources(app)
+    if not startup_resources(app):
+        app.destroy()
+        raise SystemExit(0)
     app.mainloop()

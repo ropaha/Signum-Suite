@@ -168,9 +168,6 @@ msgstr "Gotowe. Wpisz szukany tekst i wybierz folder."
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr "Potwierdzić, że plik nie zawiera tekstu?"
 
-#: tb2/resource_catalog_dialog.py:129
-msgid "Bitte die Erfassung abwarten."
-msgstr "Poczekaj na zakończenie zbierania danych."
 
 #: tools/TB2_Negativtester.py:833
 msgid "Bitte einen Ersatzkandidaten auswählen:"
@@ -1586,10 +1583,6 @@ msgstr "Język"
 msgid "Verzeichnisse"
 msgstr "Katalogi"
 
-#: tb2/settings_dialog.py:84
-msgid "Signum-TBL-Ordner"
-msgstr "Folder TBL Signum"
-
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Folder eksportu"
@@ -1686,3 +1679,76 @@ msgstr "Rzeczywisty wynik:"
 
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr "W przypadku błędów rozpoznawania dołącz ręcznie pliki TB2/TBL i LST."
+
+msgid "Dateivorschau"
+msgstr "Podgląd pliku"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Datei wird gelesen …"
+msgstr "Odczytywanie pliku …"
+
+msgid "Text möglicherweise unvollständig."
+msgstr "Tekst może być niekompletny."
+
+msgid "Keine Textzeilen erkannt."
+msgstr "Nie wykryto wierszy tekstu."
+
+#: tb2/file_preview.py:60
+msgid "Schrifttexte"
+msgstr "Wiersze tekstu"
+
+#: tb2/file_preview.py:62
+msgid "Entwurf"
+msgstr "Projekt"
+
+#: tb2/file_preview.py:149
+msgid "Entwurf möglicherweise veraltet."
+msgstr "Projekt może być nieaktualny."
+
+#: tb2/file_preview.py:152
+msgid "Entwurf nicht lesbar."
+msgstr "Nie można odczytać projektu."
+
+#: tb2/file_preview.py:154
+msgid "Kein Entwurf gefunden."
+msgstr "Nie znaleziono projektu."
+
+#: TB2_Textfinder.py:120 tools/TB2_Negativtester.py:320
+msgid "Vorschau"
+msgstr "Podgląd"
+
+#: tb2/settings_dialog.py:85
+msgid "Letzte Fenstergröße merken"
+msgstr "Zapamiętaj ostatni rozmiar okna"
+
+#: tb2/resource_startup.py:27
+msgid "Signum – Ersteinrichtung"
+msgstr "Signum – Konfiguracja początkowa"
+
+#: tb2/resource_startup.py:32
+msgid "Willkommen!"
+msgstr "Witaj!"
+
+#: tb2/resource_startup.py:33
+msgid "Bitte wähle den Stammordner deiner Signum-Installation aus.\n\nDieser muss die Unterordner TBL, FNT, STN, ORN und BAU enthalten.\n\nAnschließend wird der Ressourcenkatalog automatisch erstellt."
+msgstr "Wybierz folder główny instalacji Signum.\n\nMusi on zawierać podfoldery TBL, FNT, STN, ORN i BAU.\n\nNastępnie katalog zasobów zostanie utworzony automatycznie."
+
+#: tb2/resource_startup.py:45
+msgid "Ordner auswählen …"
+msgstr "Wybierz folder …"
+
+#: tb2/resource_startup.py:128
+msgid "Ressourcenprüfung wird abgebrochen …"
+msgstr "Anulowanie sprawdzania zasobów …"
+
+#: tb2/resource_startup.py:81
+msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
+msgstr "Dotychczasowy katalog zasobów będzie nadal używany."
+
+msgid "Hilfe"
+msgstr "Pomoc"
+
+msgid "Die lokale Hilfe konnte nicht geöffnet werden."
+msgstr "Nie można otworzyć pomocy lokalnej."

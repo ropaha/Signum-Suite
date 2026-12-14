@@ -2,16 +2,17 @@
 import random
 import re
 
+from tb2.word_boundaries import is_word_char
 from tb2.whole_words import (
-    _blocked_single_glyph, _glyph_match, _word_char, _utf8_continuation,
+    _blocked_single_glyph, _glyph_match, _utf8_continuation,
     contains_whole_word,
 )
 from tb2.jpeg_fast import search_data
 
 def previous_plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     # Only word-character edges require an adjacent word boundary.
-    left = r"(?<!\w)" if term and _word_char(term[0]) else ""
-    right = r"(?!\w)" if term and _word_char(term[-1]) else ""
+    left = r"(?<!\w)" if term and is_word_char(term[0]) else ""
+    right = r"(?!\w)" if term and is_word_char(term[-1]) else ""
     pattern = re.compile(left + re.escape(term) + right,
                          0 if case_sensitive else re.IGNORECASE)
     # A different decoding must not turn a word character into a separator
@@ -66,7 +67,7 @@ def previous_plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     # A single-byte word character can also be a glyph surrounded by
     # binary control fields. Do not let that interpretation bypass a
     # confirmed glyph neighbour at the same byte position.
-    if len(term) == 1 and _word_char(term):
+    if len(term) == 1 and is_word_char(term):
         for start, end in accepted - blocked:
             if end != start + 1:
                 continue
@@ -119,5 +120,5 @@ def test_mixed_encoding_differential():
             if before != after:
                 changed += 1
                 assert before and not after
-                assert len(term) == 1 and not term.isascii() and _word_char(term)
+                assert len(term) == 1 and not term.isascii() and is_word_char(term)
     assert changed

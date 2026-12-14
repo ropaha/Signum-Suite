@@ -5,30 +5,38 @@ import os
 import tempfile
 from pathlib import Path
 
+from tb2.directory_management import (
+    folder_choices, migrate_folder_history, recent_folders, tbl_root, valid_folder,
+)
+
 logger = logging.getLogger(__name__)
 
 def settings_path():
-    return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".config") / "Signum Textfinder" / "TB2-Textfinder.json"
+    return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".config") / "Signum Textfinder" / "settings.json"
+
+def _read_settings_with_origin():
+    path = settings_path()
+    candidates = (path, path.with_name("TB2-Textfinder.json"),
+                  path.parent.parent / "SignumRegressiontester" / "settings.json")
+    for candidate in candidates:
+        try:
+            data = json.loads(candidate.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError):
+            return {}, False
+        return (data, candidate != path) if isinstance(data, dict) else ({}, False)
+    return {}, False
+
 
 def _read_settings():
-    path = settings_path()
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        legacy = path.parent.parent / "SignumRegressiontester" / "settings.json"
-        try:
-            data = json.loads(legacy.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            data = {}
-    except (OSError, ValueError):
-        data = {}
-    return data if isinstance(data, dict) else {}
+    return _read_settings_with_origin()[0]
 
 
 def load_settings():
-    data = _read_settings()
+    data, legacy = _read_settings_with_origin()
     migrated = migrate_directory_settings(data)
-    if migrated != data:
+    if legacy or migrated != data:
         _write_settings(migrated)
     return migrated
 
@@ -53,14 +61,38 @@ def migrate_directory_settings(data):
     if not isinstance(result.get("export_folder"), str) or not result["export_folder"].strip():
         if isinstance(legacy_export, str) and legacy_export.strip():
             result["export_folder"] = legacy_export
-    return result
+    return migrate_folder_history(result)
 
-def load_last_folder():
-    folder = load_settings().get("last_folder", "")
+
+def _last_folder(data):
+    root = data.get("signum_root")
+    base = tbl_root(root)
+    if base is not None:
+        selection = data.get("folder_at_root", {})
+        if isinstance(selection, dict) and selection.get(str(base.parent)) is True:
+            return str(base)
+        recent = recent_folders(root, data.get("folder_history", {}))
+        return recent[0] if recent else str(base)
+    folder = data.get("last_folder", "")
     return folder if isinstance(folder, str) else ""
 
+
+def load_last_folder():
+    return _last_folder(load_settings())
+
+
+def load_folder_choices():
+    data = load_settings()
+    return folder_choices(data.get("signum_root"), data.get("folder_history", {}))
+
+
 def remember_last_folder(folder):
-    remember_directory("last_folder", folder)
+    data = load_settings()
+    root = data.get("signum_root")
+    if tbl_root(root) is None:
+        return remember_directory("last_folder", folder)
+    if valid_folder(root, folder) is not None:
+        return save_options({"last_folder": str(folder)})
 
 def load_export_folder():
     folder = load_settings().get("export_folder", "")
@@ -100,6 +132,10 @@ def save_options(values):
     """Merge settings and replace the JSON file in one atomic write."""
     data = migrate_directory_settings(_read_settings())
     data.update(values)
+    root = data.get("signum_root")
+    if "last_folder" in values and tbl_root(root) is not None:
+        if valid_folder(root, values["last_folder"]) is None:
+            return False
     return _write_settings(migrate_directory_settings(data))
 
 
@@ -136,6 +172,7 @@ SETTINGS_DEFAULTS = {
     "analyzer_include_ignored": False,
     "analyzer_resource_enabled": False,
     "language": "de-DE",
+    "remember_window_size": True,
 }
 
 
@@ -144,7 +181,7 @@ def dialog_settings():
     data = load_settings()
     result = {}
     for key, default in SETTINGS_DEFAULTS.items():
-        value = data.get(key, default)
+        value = _last_folder(data) if key == "last_folder" else data.get(key, default)
         if type(value) is not type(default):
             value = default
         result[key] = value

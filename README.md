@@ -4,7 +4,7 @@
 
 Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
 
-**Aktueller Entwicklungsstand:** 2.3.2-dev (letztes Release: 2.3.1). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
+**Aktuelles Release:** 2.5.0. · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
 ![TB2-Textfinder Projektbanner](images/banner.svg)
 
@@ -28,6 +28,12 @@ Dieses Projekt entstand in enger Zusammenarbeit zwischen Mensch und künstlicher
 
 Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestandteil dieses Projekts. Entscheidungen über Änderungen und Veröffentlichungen sowie die abschließende Prüfung liegen beim Projektverantwortlichen.
 
+## Programmdokumentation
+
+Die Offline-Hilfe ist über **Hilfe** oder F1 erreichbar. Beim Start aus dem Python-Quellcode wird für die Hilfe zusätzlich `python -m pip install Markdown` benötigt.
+
+[Textfinder](docs/signum-textfinder-de.md) · [Textcounter](docs/signum-textcounter-de.md) · [Analyzer](docs/signum-analyzer-de.md) · [Einstellungen](docs/signum-settings-de.md)
+
 ## Funktionen
 
 - Durchsucht einen gewählten Ordner nach `.TB2`- und `.TBL`-Dateien, auf Wunsch einschließlich Unterordnern.
@@ -42,11 +48,21 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 - Treffer lassen sich per Doppelklick oder über **Datei öffnen** mit der in Windows verknüpften Anwendung öffnen.
 - TB2-Dateien werden nur gelesen und nicht verändert.
 
+## Textfinder und Negativtester: Dateivorschau
+
+Nach einer Suche oder Prüfung einen Eintrag markieren und auf **Vorschau** klicken. Ein separates, nicht modales Fenster zeigt den Dateipfad und die erkannten Textzeilen mit ihrer jeweiligen Schrift in einer Tabelle an, ohne Signum zu starten.
+
+- Die Vorschau folgt automatisch der Auswahl in der Trefferliste. Haupt- und Vorschaufenster lassen sich nebeneinander oder untereinander anordnen; mit den Pfeiltasten können die Treffer durchgegangen werden.
+- Die Spaltenbreiten passen sich dem Inhalt an und lassen sich manuell ändern. Lange Zeilen können horizontal gescrollt werden.
+- **Datei öffnen** öffnet den angezeigten Entwurf über die Windows-Dateizuordnung.
+- Der Reiter **Entwurf** zeigt eine gleichnamige JPG-Datei im selben Ordner proportional und an die Fenstergröße angepasst. Bei weniger als drei Zeichen pro Textzeile wird ein vorhandener Entwurf bevorzugt; kurze Textfragmente bleiben sichtbar. Fehlende, nicht lesbare oder möglicherweise veraltete JPG-Dateien werden durch einen Hinweis gekennzeichnet.
+- Die Vorschau liest die Datei im Hintergrund mit dem vorhandenen Textcounter-Parser. Sie verändert keine Dateien. Unbekannte Formate und Sonderzeichen können zu unvollständiger oder abweichender Darstellung führen.
+
 ## Weitere Werkzeuge
 
 - **Textcounter:** Zeichen (ohne Leerzeichen) und Zeilen nach Schriftart zählen. Start über `TB2_Textcounter.py`, Build über `packaging/Build_EXE.bat`.
 
-- **Signum Analyzer:** Dateiversionen, Zeichen und Zeilen analysieren, offene Prüffälle in Signum kontrollieren und bestätigte Fälle dauerhaft ignorieren. Start über `Start_TB2_Analyzer.bat`. [Anleitung](docs/signum-analyzer.md).
+- **Signum Analyzer:** Dateiversionen, Zeichen und Zeilen analysieren, offene Prüffälle in Signum kontrollieren und bestätigte Fälle dauerhaft ignorieren. Start über `Start_TB2_Analyzer.bat`. [Anleitung](docs/signum-analyzer-de.md).
 
 ### Interne Entwicklungswerkzeuge
 
@@ -55,16 +71,25 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 
 ## Einstellungen und Ignorierliste
 
-Unter `%LOCALAPPDATA%\Signum Textfinder` liegen die gemeinsamen Einstellungen (`TB2-Textfinder.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
+
+Unter **Einstellungen → Allgemein** lässt sich **Letzte Fenstergröße merken** deaktivieren (standardmäßig aktiv). Die Fenstergrößen werden individuell gespeichert; Fensterpositionen werden nicht gespeichert. Bei deaktivierter Option öffnen sich die Fenster mit ihrer Mindestgröße. Vorhandene Größen bleiben erhalten und werden nach erneuter Aktivierung beim nächsten Öffnen wieder verwendet.
+
+Unter `%LOCALAPPDATA%\Signum Textfinder` liegen die gemeinsamen Einstellungen (`settings.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Eine vorhandene `TB2-Textfinder.json` wird automatisch übernommen, sofern noch keine `settings.json` existiert. Die alte Datei bleibt unverändert. Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
+
+## Ersteinrichtung und Verzeichnisse
+
+Beim ersten Start ohne gültigen Signum-Stammordner führt ein Willkommensdialog zur Ordnerauswahl. Der Stammordner muss die Unterordner `TBL`, `FNT`, `STN`, `ORN` und `BAU` enthalten. Bei Abbruch wird das Programm nicht gestartet. Vorhandene gültige Einstellungen werden übernommen.
+
+- Der gemeinsame Stammordner lässt sich unter **Einstellungen → Verzeichnisse** ändern. Der TBL-Ordner wird daraus automatisch abgeleitet.
+- Die Ordnerauswahl im Hauptfenster aller fünf Programme bietet den TBL-Ordner und bis zu zehn zuletzt verwendete Unterordner. Die Historie und letzte Auswahl werden je Stammordner gespeichert und programmübergreifend verwendet.
+- Nur der aktive TBL-Ordner und seine Unterordner sind als Such- oder Prüfverzeichnis zulässig. Beim Wechsel des Stammordners wird der Ressourcenkatalog vor dem Speichern neu erstellt.
 
 ## Ressourcenkatalog
-
-In **Einstellungen → Verzeichnisse** den Signum-Stammordner auswählen. Dieser muss die Unterordner `TBL`, `FNT`, `STN`, `ORN` und `BAU` enthalten. Der Signum-TBL-Ordner darf auch ein Unterordner innerhalb von `TBL` sein.
 
 Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Textfinder` erfasst FNT-, FN2-, FN3-, STN-, ORN- und BAU-Dateien mit relativen Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.
 
 - Beim Programmstart werden neue, geänderte und entfernte Ressourcen automatisch berücksichtigt. Unveränderte Dateien werden anhand von Pfad, Größe und Änderungszeitpunkt erkannt und nicht erneut gehasht.
-- Ein fehlender oder inkompatibler Katalog wird bei gültigem Stammordner neu aufgebaut, auch wenn die automatische Prüfung deaktiviert ist.
+- Ein fehlender, inkompatibler oder einem anderen Stammordner zugeordneter Katalog wird bei gültigem Stammordner neu aufgebaut, auch wenn die automatische Prüfung deaktiviert ist.
 - Unter **Einstellungen → Ressourcenkatalog** lässt sich die automatische Prüfung deaktivieren. Die drei Anwenderprogramme zeigen dann einen dauerhaften Hinweis an. Änderungen am Ressourcenbestand können bis zur nächsten Aktualisierung unberücksichtigt bleiben.
 - **Ressourcenkatalog neu erstellen** berechnet alle Prüfsummen erneut, unabhängig von der automatischen Prüfung. Änderungen am Stammordner müssen vorher gespeichert werden.
 - Bei längeren automatischen Prüfungen erscheint nach 1,5 Sekunden eine Fortschrittsanzeige. Bei Lesefehlern bleibt der bisherige Katalog erhalten.

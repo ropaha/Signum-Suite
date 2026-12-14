@@ -48,6 +48,9 @@ def identity():
 
 
 def window_title(name, version):
+    from tb2.settings import load_option
+    if load_option("hide_version", False):
+        return name
     branch, _ = identity()
     return f"{name} – {version}" + (f" [{branch}]" if version.endswith("-dev") or "-beta." in version or branch.startswith("release/") else "")
 
