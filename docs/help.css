@@ -1,0 +1,22 @@
+/* Shared offline help stylesheet. */
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.65; }
+body { margin: 0; background: #f4f6f8; color: #202a35; }
+main { max-width: 960px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem); background: white; min-height: 100vh; box-sizing: border-box; }
+h1, h2, h3 { line-height: 1.25; color: #173c59; }
+h1 { border-bottom: 2px solid #d5e0e9; padding-bottom: .6rem; }
+h2 { margin-top: 2rem; }
+a { color: #075e9b; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; }
+code { overflow-wrap: anywhere; background: #eef2f5; padding: .1em .25em; }
+pre { overflow: auto; background: #eef2f5; padding: 1rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; }
+th, td { border: 1px solid #c6d1da; padding: .5rem .75rem; text-align: left; }
+li { margin: .25rem 0; }
+@media (prefers-color-scheme: dark) {
+  body { background: #141a20; color: #e0e6eb; }
+  main { background: #202932; }
+  h1, h2, h3 { color: #a9d6f5; }
+  a { color: #8dceff; }
+  code, pre { background: #303d49; }
+  th, td { border-color: #536473; }
+}
