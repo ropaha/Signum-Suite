@@ -1,5 +1,6 @@
 """Open local help in the default browser, with no frozen Markdown dependency."""
 from functools import lru_cache
+from html import escape
 import importlib
 from pathlib import Path
 import shutil
@@ -50,6 +51,14 @@ def open_help(parent, topic, section=None):
         url = path.resolve().as_uri()
         if section in SETTINGS_SECTIONS and topic == "settings":
             url += "#settings-" + section
+        if section in SETTINGS_SECTIONS and topic == "settings":
+            # Windows ShellExecute can discard fragments of file URLs.
+            redirect = path.with_name(f"{path.stem}-{section}-jump.html")
+            target = escape(url, quote=True)
+            redirect.write_text(f'<!doctype html><meta charset="utf-8">'
+                                f'<meta http-equiv="refresh" content="0;url={target}">'
+                                f'<a href="{target}">Help</a>', encoding="utf-8")
+            url = redirect.resolve().as_uri()
         if not webbrowser.open(url):
             raise OSError("Browser unavailable")
     except (OSError, ImportError, ValueError) as exc:

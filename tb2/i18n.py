@@ -56,9 +56,34 @@ def N_(message):
     return message
 
 
+def compile_source_catalogs():
+    """Refresh missing or outdated catalogs when running from source."""
+    if getattr(sys, "frozen", False):
+        return
+    try:
+        from babel.messages.pofile import read_po
+        from babel.messages.mofile import write_mo
+    except ImportError:
+        return
+    for source in LOCALE_DIR.glob("*/LC_MESSAGES/messages.po"):
+        target = source.with_suffix(".mo")
+        try:
+            if target.is_file() and target.stat().st_mtime_ns >= source.stat().st_mtime_ns:
+                continue
+            with source.open("rb") as stream:
+                catalog = read_po(stream, locale=source.parent.parent.name)
+            from io import BytesIO
+            output = BytesIO()
+            write_mo(output, catalog)
+            target.write_bytes(output.getvalue())
+        except (OSError, ValueError):
+            continue
+
+
 def initialize_language():
     """Load the shared language preference before constructing the GUI."""
     from tb2.settings import load_option
+    compile_source_catalogs()
     language = load_option("language", "de-DE")
     return set_language(language)
 

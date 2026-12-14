@@ -2,18 +2,14 @@
 
 Textfinder, Textcounter and Analyzer use a shared settings dialog. Settings are stored locally and shared across applications. Open the dialog using **Settings**.
 
-<a id="settings-general"></a>
-
-## General
+## General {#settings-general}
 
 ![Application interface](../images/screenshots/signum-settings-general-en.png)
 
 - **Language:** Select German, English, Danish, French, Italian, Dutch or Polish. The interface language can be changed without restarting.
 - **Remember last window size:** Saves the size of individual windows (enabled by default). Window positions are not saved. When disabled, windows open at their minimum size. Previously saved sizes are retained.
 
-<a id="settings-directories"></a>
-
-## Directories
+## Directories {#settings-directories}
 
 ![Application interface](../images/screenshots/signum-settings-directories-en.png)
 
@@ -23,9 +19,7 @@ Textfinder, Textcounter and Analyzer use a shared settings dialog. Settings are 
 
 The folder selector in the main window offers the TBL folder and up to ten recently used subfolders. History is stored separately for each root folder. When the Signum folder changes, the resource catalog is rebuilt before saving.
 
-<a id="settings-resources"></a>
-
-## Resource catalog
+## Resource catalog {#settings-resources}
 
 ![Application interface](../images/screenshots/signum-settings-resources-en.png)
 
@@ -38,9 +32,7 @@ If automatic checks are disabled, changes to resources may go unnoticed. The app
 
 The resources themselves are not modified. Automatic catalog updates are independent of the Analyzer's resource checks.
 
-<a id="settings-search"></a>
-
-## Search and processing
+## Search and processing {#settings-search}
 
 ![Application interface](../images/screenshots/signum-settings-search-en.png)
 
@@ -50,9 +42,7 @@ The resources themselves are not modified. Automatic catalog updates are indepen
 
 The last two options apply to text searches; not every setting is relevant to every application.
 
-<a id="settings-analyzer"></a>
-
-## Analyzer
+## Analyzer {#settings-analyzer}
 
 ![Application interface](../images/screenshots/signum-settings-analyzer-en.png)
 

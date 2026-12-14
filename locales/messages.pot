@@ -1911,10 +1911,10 @@ msgstr ""
 msgid "Der bisherige Ressourcenkatalog wird weiterverwendet."
 msgstr ""
 
-#: TB2_Textfinder.py:171 TB2_Textcounter.py:172 TB2_Analyzer.py:142 tb2/settings_dialog.py:169 tb2/help_viewer.py:57
+#: TB2_Textfinder.py:171 TB2_Textcounter.py:172 TB2_Analyzer.py:142 tb2/settings_dialog.py:169 tb2/help_viewer.py:66
 msgid "Hilfe"
 msgstr ""
 
-#: tb2/help_viewer.py:57
+#: tb2/help_viewer.py:66
 msgid "Die lokale Hilfe konnte nicht geöffnet werden."
 msgstr ""

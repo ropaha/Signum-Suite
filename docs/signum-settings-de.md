@@ -2,18 +2,14 @@
 
 Textfinder, Textcounter und Analyzer verwenden einen gemeinsamen Einstellungsdialog. Die Einstellungen werden lokal gespeichert und programmübergreifend genutzt. Der Dialog ist über **Einstellungen** erreichbar.
 
-<a id="settings-general"></a>
-
-## Allgemein
+## Allgemein {#settings-general}
 
 ![Programmoberfläche](../images/screenshots/signum-settings-general-de.png)
 
 - **Sprache:** Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch oder Polnisch auswählen. Die Oberfläche lässt sich ohne Neustart umstellen.
 - **Letzte Fenstergröße merken:** Speichert die Größe der einzelnen Fenster (standardmäßig aktiv). Fensterpositionen werden nicht gespeichert. Bei deaktivierter Option öffnen sich Fenster mit ihrer Mindestgröße. Bereits gespeicherte Größen bleiben erhalten.
 
-<a id="settings-directories"></a>
-
-## Verzeichnisse
+## Verzeichnisse {#settings-directories}
 
 ![Programmoberfläche](../images/screenshots/signum-settings-directories-de.png)
 
@@ -23,9 +19,7 @@ Textfinder, Textcounter und Analyzer verwenden einen gemeinsamen Einstellungsdia
 
 Die Ordnerauswahl im Hauptfenster bietet den TBL-Ordner und bis zu zehn zuletzt verwendete Unterordner. Die Historie wird je Stammordner gespeichert. Beim Wechsel des Signum-Ordners wird der Ressourcenkatalog vor dem Speichern neu aufgebaut.
 
-<a id="settings-resources"></a>
-
-## Ressourcenkatalog
+## Ressourcenkatalog {#settings-resources}
 
 ![Programmoberfläche](../images/screenshots/signum-settings-resources-de.png)
 
@@ -38,9 +32,7 @@ Bei deaktivierter automatischer Prüfung können Änderungen am Ressourcenbestan
 
 Die Ressourcen selbst werden nicht verändert. Die automatische Katalogaktualisierung ist unabhängig von der Ressourcenprüfung des Analyzers.
 
-<a id="settings-search"></a>
-
-## Suche und Verarbeitung
+## Suche und Verarbeitung {#settings-search}
 
 ![Programmoberfläche](../images/screenshots/signum-settings-search-de.png)
 
@@ -50,9 +42,7 @@ Die Ressourcen selbst werden nicht verändert. Die automatische Katalogaktualisi
 
 Die beiden letzten Optionen betreffen die Textsuche; nicht jede Einstellung ist für jedes Programm relevant.
 
-<a id="settings-analyzer"></a>
-
-## Analyzer
+## Analyzer {#settings-analyzer}
 
 ![Programmoberfläche](../images/screenshots/signum-settings-analyzer-de.png)
 

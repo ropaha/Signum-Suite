@@ -79,7 +79,9 @@ def test_browser(bundle, monkeypatch):
     monkeypatch.setattr(help_viewer, "get_language", lambda: "pl")
     monkeypatch.setattr(help_viewer.webbrowser, "open", lambda url: opened.append(url) or True)
     assert help_viewer.open_help(None, "settings", "resources") == "break"
-    assert opened == [(bundle / "docs/signum-settings-en.html").as_uri() + "#settings-resources"]
+    redirect = bundle / "docs/signum-settings-en-resources-jump.html"
+    assert opened == [redirect.as_uri()]
+    assert (bundle / "docs/signum-settings-en.html").as_uri() + "#settings-resources" in redirect.read_text(encoding="utf-8")
 
 
 def test_frozen_help(bundle, tmp_path, monkeypatch):
@@ -132,3 +134,16 @@ def test_source_help_refresh(tmp_path, monkeypatch):
     guide.write_text(guide.read_text(encoding="utf-8") + "\n\nLive refresh marker\n", encoding="utf-8")
     help_viewer.prepare_help()
     assert "Live refresh marker" in page.read_text(encoding="utf-8")
+
+
+def test_source_catalogs(tmp_path, monkeypatch):
+    from tb2 import i18n
+    source = tmp_path / "en/LC_MESSAGES/messages.po"
+    source.parent.mkdir(parents=True)
+    source.write_text('msgid "Hilfe"\nmsgstr "Help"\n', encoding="utf-8")
+    monkeypatch.setattr(i18n, "LOCALE_DIR", tmp_path)
+    monkeypatch.setattr(i18n.sys, "frozen", False, raising=False)
+    i18n.compile_source_catalogs()
+    assert "en" in i18n.available_languages()
+    import gettext
+    assert gettext.translation("messages", tmp_path, languages=["en"]).gettext("Hilfe") == "Help"
