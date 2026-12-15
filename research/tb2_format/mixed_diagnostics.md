@@ -1,0 +1,2 @@
+# Mixed object diagnostics V3
+Keep the V2 parser unchanged. Independently scan known type signatures and validate candidates using the existing record readers, even without text groups. Extra candidates are provisional, especially in image payloads. Unknown types and alternate layouts are not ruled out by an empty inventory. Report zero-boundary byte distribution, unmatched or duplicate identifiers on both sides, and offsets of additional candidates. No text, identifiers or raw binary content is exported; file paths are opt-in. No resource catalog required.
