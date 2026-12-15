@@ -62,8 +62,6 @@ def read_glyphs(data, p, count):
             n = int.from_bytes(data[p+12:p+16], "little")
             if not n or n % 5 or p+20+n+13 > len(data):
                 return []
-            if data[p+16+n:p+20+n] != b"\0"*4:
-                return []
             p += 20+n
         if p+13 > len(data) or data[p] < 32:
             return []
