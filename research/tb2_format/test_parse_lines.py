@@ -1,0 +1,25 @@
+import unittest
+from parse_lines import parse_lines, real48
+
+class StructureTests(unittest.TestCase):
+    def test_real48(self):
+        self.assertEqual(real48(bytes.fromhex("820000000010")), 2.25)
+        self.assertEqual(real48(bytes.fromhex("800000000060")), .875)
+
+    def test_transformed_glyph_and_short_tail(self):
+        b = bytearray(4+343+106+13)
+        b[:4] = bytes.fromhex("1411cdab")
+        b[4:8] = b"EVA2"
+        b[4+284:4+286] = bytes([1,2])
+        p = 4+343
+        b[p:p+13] = bytes.fromhex("41820000000010810000000000")
+        b[p+106:p+119] = bytes.fromhex("42820000000010819ee9d9785e")
+        lines = parse_lines(bytes(b))
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(lines[0]["preview"], "AB")
+        self.assertGreater(lines[0]["glyphs"][1]["scale_y"], 1)
+        self.assertEqual(parse_lines(bytes(b[:-1])), [])
+        self.assertEqual(parse_lines(b"wrong"), [])
+
+if __name__ == "__main__":
+    unittest.main()
