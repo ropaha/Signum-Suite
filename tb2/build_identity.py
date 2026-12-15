@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import struct
+import platform
 from functools import lru_cache
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,3 +60,8 @@ def window_title(name, version):
 def info_identity():
     branch, commit = identity()
     return f"Branch: {branch} | Commit: {commit}"
+
+
+def python_identity():
+    """Report the actual interpreter version and process bitness."""
+    return f"Python: {platform.python_version()} ({struct.calcsize('P') * 8}-bit)"
