@@ -1,0 +1,2 @@
+# Object diagnostics
+V1 baseline: 2160 modern, 1925 validated, 235 unresolved, 703 objects, 1306 provisional zero counts. Separate no-text cases from counter mismatches; retain candidate metadata for preceding record. Zero count remains provisional. Restrict catalog to ORN/STN/BAU under Signum root and compare relative paths before basename fallback. Partial records in unresolved files are included in match statistics, not proof of completeness. Default report excludes paths; --include-paths exposes local file and missing resource paths for diagnosis. No production changes.
