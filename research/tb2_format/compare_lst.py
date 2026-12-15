@@ -46,6 +46,7 @@ def read_lst(raw):
                 vx=int(parts[8]), vy=int(parts[9]), points=int(parts[18]),
                 edited=bool(int(parts[21], 2) & 2),
                 goptions=int(parts[21], 2),
+                balken=int(parts[21], 2)==0x0440040D,
                 matrix={key: float(value) for value,key in re.findall(
                     r"([-+]?\d+(?:\.\d+)?)\s*\[(\d,\d)\]", row)}))
         except (ValueError, TypeError) as exc:
@@ -88,11 +89,12 @@ def compare(data, reference):
                     continue
                 check(field, struct.unpack_from("<i",data,p+offset)[0],ref[field],i,j)
             check("edited", g["edited"], ref["edited"], i,j)
+            check("balken", g.get("balken",False), ref["balken"], i,j)
             start = g["record_offset"]
             if start < 57:
                 raise ValueError("Truncated glyph prefix")
             check("goptions", struct.unpack_from("<I",data,start-21)[0], ref["goptions"], i,j)
-            if not g["edited"]:
+            if not g["edited"] and not g.get("balken"):
                 check("plus_y", struct.unpack_from("<i",data,start-14)[0],ref["plus_y"],i,j)
             # The first four Real48 values appear to be a linear transform.
             # Do not assume the export uses the same matrix convention.
@@ -105,7 +107,7 @@ def compare(data, reference):
                 check("matrix_"+key,a,b,i,j,.005001)
                 if abs(a-b) > .005001:
                     matrix_differences.append(dict(line=i,glyph=j,component=key,stored=a,exported=b))
-            if g["edited"]:
+            if g["edited"] or g.get("balken"):
                 plus_y, width, height, size = struct.unpack_from("<4I",data,start)
                 for field, value in (("plus_y",plus_y),("width",width),("height",height),("points",size//5)):
                     check("digi_"+field,value,ref[field],i,j)

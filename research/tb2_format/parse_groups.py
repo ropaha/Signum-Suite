@@ -30,7 +30,7 @@ def read_line(data, start):
     if not plausible_geometry(line):
         return None
     last=glyphs[-1]
-    end=last["offset"]+49+31*last["edited"]
+    end=last["offset"]+49+(175 if last.get("balken") else 31*last["edited"])
     if end>len(data):
         return None
     return line,end

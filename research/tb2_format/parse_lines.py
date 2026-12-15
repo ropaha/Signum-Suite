@@ -56,20 +56,22 @@ def read_glyphs(data, p, count):
     for j in range(count):
         edited = data[p-21:p-19] == b"\x0f\x04"
         start = p
-        if edited:
+        options = int.from_bytes(data[p-21:p-17], "little")
+        balken = options == 0x0440040D
+        if edited or balken:
             if p+20 > len(data):
                 return []
             n = int.from_bytes(data[p+12:p+16], "little")
-            if not n or n % 5 or p+20+n+13 > len(data):
+            if not n or n % 5 or p+(60 if balken else 20)+n+13 > len(data):
                 return []
-            p += 20+n
+            p += (60 if balken else 20)+n
         if p+13 > len(data) or data[p] < 32:
             return []
         glyphs.append(dict(offset=p, code=data[p],
                            scale_x=real48(data[p+1:p+7]),
                            scale_y=real48(data[p+7:p+13]),
-                           edited=edited, record_offset=start))
-        p += 137 if edited else 106
+                           edited=edited, balken=balken, record_offset=start))
+        p += 281 if balken else (137 if edited else 106)
     return glyphs
 
 

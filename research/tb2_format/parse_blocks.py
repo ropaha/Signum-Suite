@@ -17,28 +17,29 @@ def walk(data, start, count):
         plus_y = struct.unpack_from("<i",data,start+43)[0]
         record = start+57
         edited = options & 0xffff == 0x040f
+        balken = options == 0x0440040D
         p = record
-        if edited:
+        if edited or balken:
             if p+20 > len(data):
                 return []
             plus_y, digi_width, digi_height, size = struct.unpack_from("<4I",data,p)
-            if not size or size%5 or p+20+size+13 > len(data):
+            if not size or size%5 or p+(60 if balken else 20)+size+13 > len(data):
                 return []
-            p += 20+size
+            p += (60 if balken else 20)+size
         if p+13 > len(data) or data[p]<32:
             return []
         glyph = dict(start=start, offset=p, record_offset=record,
-                     code=data[p], edited=edited, matrix=matrix,
+                     code=data[p], edited=edited, balken=balken, matrix=matrix,
                      goptions=options, plus_y=plus_y,
                      scale_x=real48(data[p+1:p+7]), scale_y=real48(data[p+7:p+13]))
         if p+35 <= len(data):
             glyph.update(vx=struct.unpack_from("<i",data,p+13)[0],
                          vy=struct.unpack_from("<i",data,p+17)[0],
                          width=struct.unpack_from("<i",data,p+31)[0])
-        if edited:
+        if edited or balken:
             glyph.update(digi_width=digi_width,digi_height=digi_height,points=size//5)
         glyphs.append(glyph)
-        start = p+49+(31 if edited else 0)
+        start = p+49+(175 if balken else (31 if edited else 0))
     return glyphs
 
 
@@ -59,7 +60,7 @@ def parse_blocks(data):
 
 def signature(lines):
     return [(line["offset"],line["font"],line["count"],
-             [(g["offset"],g["code"],g["edited"],g["scale_x"],g["scale_y"])
+             [(g["offset"],g["code"],g["edited"],g.get("balken",False),g["scale_x"],g["scale_y"])
               for g in line["glyphs"]]) for line in lines]
 
 
