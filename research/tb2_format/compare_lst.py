@@ -5,7 +5,7 @@ import re
 import struct
 from collections import Counter
 from pathlib import Path
-from parse_lines import MAGIC, parse_lines
+from parse_lines import MAGIC, parse_lines, real48
 
 SUMMARY = re.compile(r"^\s*(.+?)\s+(\d+)\s+(\d+)\s+(.+?)\s+(\d+)\s+(\d+)\s+(\d+)\s*$")
 
@@ -44,7 +44,10 @@ def read_lst(raw):
                 width=int(parts[3]), height=int(parts[4]), plus_y=int(parts[5]),
                 scale_x=float(parts[6]), scale_y=float(parts[7]),
                 vx=int(parts[8]), vy=int(parts[9]), points=int(parts[18]),
-                edited=bool(int(parts[21], 2) & 2)))
+                edited=bool(int(parts[21], 2) & 2),
+                goptions=int(parts[21], 2),
+                matrix={key: float(value) for value,key in re.findall(
+                    r"([-+]?\d+(?:\.\d+)?)\s*\[(\d,\d)\]", row)}))
         except (ValueError, TypeError) as exc:
             raise ValueError("Malformed glyph row") from exc
     if not summaries or len(summaries) != len(lines):
@@ -57,6 +60,7 @@ def compare(data, reference):
         raise ValueError("Only ABCD1114 is supported")
     actual = parse_lines(data)
     checks, mismatches = Counter(), []
+    length_differences, matrix_differences = [], []
     def check(field, a, b, line=0, glyph=0, tolerance=None):
         checks[field] += 1
         equal = abs(a-b) <= tolerance if tolerance is not None else a == b
@@ -69,6 +73,8 @@ def compare(data, reference):
             if field == "font":
                 a, b = a.casefold(), b.casefold()
             check(field, a, b, i)
+            if field == "length" and a != b:
+                length_differences.append(dict(line=i, stored=a, exported=b, delta=b-a))
         check("glyph_count", len(line["glyphs"]), len(rows), i)
         check("text", line["preview"], summary["text"], i)
         for j, (g, ref) in enumerate(zip(line["glyphs"], rows), 1):
@@ -82,12 +88,29 @@ def compare(data, reference):
                     continue
                 check(field, struct.unpack_from("<i",data,p+offset)[0],ref[field],i,j)
             check("edited", g["edited"], ref["edited"], i,j)
+            start = g["record_offset"]
+            if start < 57:
+                raise ValueError("Truncated glyph prefix")
+            check("goptions", struct.unpack_from("<I",data,start-21)[0], ref["goptions"], i,j)
+            if not g["edited"]:
+                check("plus_y", struct.unpack_from("<i",data,start-14)[0],ref["plus_y"],i,j)
+            # The first four Real48 values appear to be a linear transform.
+            # Do not assume the export uses the same matrix convention.
+            keys = ("1,1","1,2","2,1","2,2")
+            for k, key in enumerate(keys):
+                if key not in ref["matrix"]:
+                    continue
+                a = real48(data[start-57+6*k:start-51+6*k])
+                b = ref["matrix"][key]
+                check("matrix_"+key,a,b,i,j,.005001)
+                if abs(a-b) > .005001:
+                    matrix_differences.append(dict(line=i,glyph=j,component=key,stored=a,exported=b))
             if g["edited"]:
-                start = g["record_offset"]
                 plus_y, width, height, size = struct.unpack_from("<4I",data,start)
                 for field, value in (("plus_y",plus_y),("width",width),("height",height),("points",size//5)):
                     check("digi_"+field,value,ref[field],i,j)
-    return dict(checks=dict(checks), mismatches=mismatches)
+    return dict(checks=dict(checks), mismatches=mismatches,
+                length_differences=length_differences, matrix_differences=matrix_differences)
 
 
 def main():
@@ -99,6 +122,9 @@ def main():
     for i,(tb2,lst) in enumerate(args.pair,1):
         try:
             result = compare(Path(tb2).read_bytes(),read_lst(Path(lst).read_bytes()))
+        except FileNotFoundError as exc:
+            print("Missing input:", exc.filename)
+            result = dict(error=type(exc).__name__)
         except (OSError,ValueError) as exc:
             result = dict(error=type(exc).__name__)
         results.append(dict(pair=i,**result))
