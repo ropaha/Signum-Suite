@@ -1,0 +1,3 @@
+ # Sequential text groups V1
+
+Controlled two-group files confirm 129-byte headers at offsets 640 and 3644: 16 little-endian doubles and a byte count of three lines. Rotation changes the second matrix; subsequent local-axis movement preserves it. Gap is interpreted as signed Int16, line Y as signed Int32. V1 uses existing detected lines to anchor groups, then walks the declared number of lines without searching. It compares exact glyph signatures and reports failures, negative gaps and Y agreement. Matrix validation is provisional. No independent file-level discovery yet; no production changes or private text/path export.
