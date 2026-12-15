@@ -24,9 +24,9 @@ def variable(d,p,limit):
     if not n or n%5: return None
     q=p+77+n
     if q+832>limit: return None
-    name=b"\\x04TEXT" if kind==13 else b"\\x03DIM"
+    name=b"\x04TEXT" if kind==13 else b"\x03DIM"
     if not d.startswith(name,q): return None
-    if d[q+804:q+812]!=b"\\xff"*4+b"\\x78\\x00\\x00\\x00": return None
+    if d[q+804:q+812]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
     try:
         obj=dict(offset=p,kind=kind,options=options,contours=n//5)
         if kind==13:
@@ -49,7 +49,7 @@ def mixed(d):
     if not groups: return "no_text_groups",[]
     end=groups[0]["start"]-4
     candidates={}
-    for m in re.finditer(rb"[\\x0d\\x0e]\\x00\\x00\\x00",d,):
+    for m in re.finditer(rb"[\x0d\x0e]\x00\x00\x00",d[:end]):
         p=m.start()-40
         if p>=end: break
         if p<0: continue
@@ -68,7 +68,7 @@ def mixed(d):
     objects.reverse()
     if not objects: return "zero_provisional",objects
     if end and d[end-1]==len(objects): return "count_match",objects
-    if end>=28 and d[end-28:end]==b"\\x00"*4+b"\\xff"*4+b"\\x78"+b"\\x00"*19:
+    if end>=32 and d[end-32:end]==b"\x00"*4+b"\xff"*4+b"\x78"+b"\x00"*23:
         return "header_variant_provisional",objects
     return "counter_mismatch",objects
 
