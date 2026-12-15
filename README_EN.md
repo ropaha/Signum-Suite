@@ -96,9 +96,7 @@ The user interface is available in German, English, Danish, French, Italian, Dut
 
 ## Interface preview
 
-![Illustrative interface preview](images/screenshot.svg)
-
-*Illustrative preview, not an actual screenshot of a running application. The real appearance may vary by version and Windows theme.*
+![Signum Textfinder application interface](images/screenshots/signum-textfinder-en.png)
 
 ## Run on Windows
 
