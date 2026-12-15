@@ -7,12 +7,13 @@ from pathlib import Path
 from parse_blocks import parse_blocks
 from parse_lines import MAGIC
 
-EPS = 1e-8
+EPS = 1e-6
+TRANSLATION_EPS = 0.001
 
 
 def classify(matrix):
     a,b,c,d,x,y = matrix
-    translated = max(abs(x),abs(y)) > EPS
+    translated = max(abs(x),abs(y)) > TRANSLATION_EPS
     sx,sy = math.hypot(a,c),math.hypot(b,d)
     det = a*d-b*c
     if max(abs(a-1),abs(b),abs(c),abs(d-1)) <= EPS:
@@ -32,10 +33,20 @@ def classify(matrix):
     return kind, translated, sx, sy, det, math.degrees(math.atan2(c,a))
 
 
+def translation_bucket(value):
+    for limit in (0, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, .001, .01, .1, 1, 10, 100, 1000, 10000):
+        if value <= limit:
+            return f"<= {limit:g}"
+    return "> 10000"
+
+
 def profile(paths):
     totals = Counter(files=0,modern=0,errors=0,lines=0,glyphs=0,translated=0,nonidentity=0)
     kinds,angles,flags,translations = Counter(),Counter(),Counter(),Counter()
     ranges = {}
+    magnitudes = Counter()
+    magnitudes_by_category = {}
+    legacy_nonidentity = 0
     examples = {}
     for path in paths:
         totals["files"]+=1
@@ -54,6 +65,11 @@ def profile(paths):
                 totals["glyphs"]+=1
                 m=g["matrix"]
                 kind,t,sx,sy,det,angle=classify(m)
+                magnitude = max(abs(m[4]),abs(m[5]))
+                bucket = translation_bucket(magnitude)
+                magnitudes[bucket] += 1
+                magnitudes_by_category.setdefault(kind, Counter())[bucket] += 1
+                legacy_nonidentity += any(abs(a-b)>1e-8 for a,b in zip(m,(1,0,0,1,0,0)))
                 kinds[kind]+=1
                 totals["translated"]+=t
                 totals["nonidentity"]+=kind!="identity"
@@ -69,7 +85,11 @@ def profile(paths):
                     ranges[key]=[min(lo,v),max(hi,v)]
     return dict(totals=dict(totals),categories=dict(kinds),translated_by_category=dict(translations),
                 rotation_angle_histogram=dict(angles),nonidentity_options=dict(flags),
-                ranges=ranges,examples=examples,tolerance=EPS)
+                ranges=ranges,examples=examples,tolerance=EPS,
+                translation_tolerance=TRANSLATION_EPS,
+                translation_magnitude_histogram=dict(magnitudes),
+                translation_magnitude_by_category={k:dict(v) for k,v in magnitudes_by_category.items()},
+                legacy_nonidentity=legacy_nonidentity)
 
 
 def main():

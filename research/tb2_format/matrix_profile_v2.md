@@ -1,0 +1,3 @@
+# Matrix profiling V2
+
+V1 full archive: 117742 glyphs, 95714 identity, 21951 translation-only, 61 rotation, 16 rotation-and-scale. Column norms range 0.999999971011 to 1.000000026658; apparent scaling likely numerical noise. Cortana: 519 identity, 69 translation-only, one rotation. V2 uses 1e-6 for linear coefficients and 0.001 for translation, in raw stored units (physical units not confirmed). Histograms use max(abs(x),abs(y)) and mutually exclusive upper-bound buckets; include zero and category breakdown. Legacy nonidentity count uses original block comparison threshold 1e-8. These are analytical thresholds, not changes to stored geometry. No production changes.
