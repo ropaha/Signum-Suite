@@ -40,5 +40,16 @@ class StructureTests(unittest.TestCase):
                 b[348] = 0
                 self.assertEqual(parse_lines(bytes(b)), [])
 
+    def test_geometry_filter(self):
+        b = bytearray(361)
+        b[:4] = bytes.fromhex("1411cdab")
+        b[4:9] = b"\x04EVA2"
+        b[262] = 40
+        b[266] = 100
+        b[289:291] = bytes([1,1])
+        b[348:361] = bytes.fromhex("41ff0000000000810000000000")
+        self.assertEqual(len(parse_lines(bytes(b), geometry=False)), 1)
+        self.assertEqual(parse_lines(bytes(b)), [])
+
 if __name__ == "__main__":
     unittest.main()

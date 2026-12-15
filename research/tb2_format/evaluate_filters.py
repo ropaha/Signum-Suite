@@ -55,7 +55,7 @@ def main():
             old,_=counter_lines(data,"full")
             a=b"".join(bytes(g) for _,g in old)
             spans=jpeg_ranges(data)
-            rows=[(line,flags(line,spans,fonts)) for line in parse_lines(data)]
+            rows=[(line,flags(line,spans,fonts)) for line in parse_lines(data, geometry=False)]
             for line,f in rows:
                 patterns["".join(str(int(v)) for v in f)]+=1
                 if not f[1] and f[0] and f[2]:

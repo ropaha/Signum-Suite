@@ -47,7 +47,12 @@ def candidates(data):
         yield s, font
 
 
-def parse_lines(data):
+def plausible_geometry(line):
+    return all(0.001 <= abs(g[k]) <= 100 for g in line['glyphs']
+               for k in ('scale_x', 'scale_y'))
+
+
+def parse_lines(data, *, geometry=True):
     if not data.startswith(MAGIC):
         return []
     lines = []
@@ -71,7 +76,7 @@ def parse_lines(data):
                           count=count, gap=gap, height=height, length=length,
                           width_percent=width, spacing_percent=data[s+263],
                           flags=data[s+264], preview=preview, glyphs=glyphs))
-    return lines
+    return [line for line in lines if plausible_geometry(line)] if geometry else lines
 
 
 def main():
