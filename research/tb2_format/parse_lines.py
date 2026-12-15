@@ -42,14 +42,37 @@ def candidates(data):
         _, height, _, width = struct.unpack_from("<4H",data,s+255)
         if not height or not width:
             continue
-        if any(data[s+343+j*106] < 32 for j in range(count)):
-            continue
         yield s, font
 
 
 def plausible_geometry(line):
     return all(0.001 <= abs(g[k]) <= 100 for g in line['glyphs']
                for k in ('scale_x', 'scale_y'))
+
+
+def read_glyphs(data, p, count):
+    """Walk records using the observed preceding Digi flag."""
+    glyphs = []
+    for j in range(count):
+        edited = data[p-21:p-19] == b"\x0f\x04"
+        start = p
+        if edited:
+            if p+20 > len(data):
+                return []
+            n = int.from_bytes(data[p+12:p+16], "little")
+            if not n or n % 5 or p+20+n+13 > len(data):
+                return []
+            if data[p+16+n:p+20+n] != b"\0"*4:
+                return []
+            p += 20+n
+        if p+13 > len(data) or data[p] < 32:
+            return []
+        glyphs.append(dict(offset=p, code=data[p],
+                           scale_x=real48(data[p+1:p+7]),
+                           scale_y=real48(data[p+7:p+13]),
+                           edited=edited, record_offset=start))
+        p += 137 if edited else 106
+    return glyphs
 
 
 def parse_lines(data, *, geometry=True):
@@ -62,12 +85,9 @@ def parse_lines(data, *, geometry=True):
         if data[s+284] != 1 or not count or p+(count-1)*106+13 > len(data):
             continue
         gap, height, length, width = struct.unpack_from("<4H", data, s+255)
-        glyphs = []
-        for j in range(count):
-            q = p+j*106
-            glyphs.append(dict(offset=q, code=data[q],
-                               scale_x=real48(data[q+1:q+7]),
-                               scale_y=real48(data[q+7:q+13])))
+        glyphs = read_glyphs(data, p, count)
+        if not glyphs:
+            continue
         # Preserve raw codes; display mapping is provisional, not a font decoder.
         preview = "".join(" " if g["code"] == 250 else
                           chr(g["code"]) if 32 <= g["code"] < 127 else

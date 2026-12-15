@@ -51,5 +51,24 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(len(parse_lines(bytes(b), geometry=False)), 1)
         self.assertEqual(parse_lines(bytes(b)), [])
 
+    def test_digi_record(self):
+        b = bytearray(348+106+25+137+13)
+        b[:4] = bytes.fromhex("1411cdab")
+        b[4:9] = b"\x04EVA2"
+        b[262] = 40
+        b[266] = 100
+        b[289:291] = bytes([1,3])
+        glyph = bytes.fromhex("41810000000000810000000000")
+        b[348:361] = glyph
+        p = 454
+        b[p-21:p-19] = b"\x0f\x04"
+        b[p+12:p+16] = (5).to_bytes(4,"little")
+        b[p+25:p+38] = b"B"+glyph[1:]
+        b[p+162:p+175] = b"C"+glyph[1:]
+        self.assertEqual(parse_lines(bytes(b))[0]["preview"], "ABC")
+        self.assertTrue(parse_lines(bytes(b))[0]["glyphs"][1]["edited"])
+        b[p+12] = 6
+        self.assertEqual(parse_lines(bytes(b)), [])
+
 if __name__ == "__main__":
     unittest.main()
