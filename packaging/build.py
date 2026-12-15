@@ -120,10 +120,18 @@ def main():
     if sys.version_info < (3, 10):
         parser.error("Python 3.10 or newer is required")
     if args.local:
+        if sys.version_info[:2] != (3, 12):
+            parser.error("Local EXE builds require Python 3.12. Run py -3.12 packaging/build.py all --local.")
         env = ROOT / ".venv"
         python = env / "Scripts" / "python.exe"
         if not python.is_file():
             run([sys.executable, "-m", "venv", str(env)])
+        version = subprocess.check_output(
+            [str(python), "-c", "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"],
+            cwd=ROOT, text=True).strip()
+        if version != "3.12":
+            parser.error(f"Existing .venv uses Python {version}; Python 3.12 is required. "
+                         "Rename or remove .venv and restart the build.")
         run([str(python), "-m", "pip", "install", "-r", "packaging/requirements-build.txt"])
         run([str(python), str(Path(__file__).resolve()), *keys])
         return
