@@ -18,15 +18,41 @@ def real48(raw):
     return (-1 if mantissa >> 39 else 1) * (1 + (mantissa & ((1 << 39)-1)) / 2**39) * 2.0**(raw[0]-129)
 
 
+# HEADER remains available for the original diagnostic tool.
+FONT_NAME = re.compile(r"[A-Za-z0-9À-ÖØ-öø-ÿ_ .()#&+'-]+(?:[\\/][A-Za-z0-9À-ÖØ-öø-ÿ_ .()#&+'-]+)*")
+
+
+def candidates(data):
+    """Anchor on the observed line type; read the Pascal-style name."""
+    for match in re.finditer(rb"\x01", data):
+        s = match.start()-284
+        if s < 5 or s+343 > len(data):
+            continue
+        n = data[s-1]
+        count = data[s+285]
+        if not n or not count or s+343+(count-1)*106+13 > len(data):
+            continue
+        raw = data[s:s+n]
+        font = raw.decode("latin-1")
+        if not FONT_NAME.fullmatch(font) or not any(c.isalpha() for c in font):
+            continue
+        if any(not part.strip() for part in re.split(r"[\\/]",font)):
+            continue
+        # Independent plausibility checks, not Real48 exponent profiles.
+        _, height, _, width = struct.unpack_from("<4H",data,s+255)
+        if not height or not width:
+            continue
+        if any(data[s+343+j*106] < 32 for j in range(count)):
+            continue
+        yield s, font
+
+
 def parse_lines(data):
     if not data.startswith(MAGIC):
         return []
     lines = []
-    for match in HEADER.finditer(data):
-        s = match.start()
+    for s, font in candidates(data):
         p = s + 343
-        if match.end() != s + 255 or p > len(data):
-            continue
         count = data[s+285]
         if data[s+284] != 1 or not count or p+(count-1)*106+13 > len(data):
             continue
@@ -41,7 +67,7 @@ def parse_lines(data):
         preview = "".join(" " if g["code"] == 250 else
                           chr(g["code"]) if 32 <= g["code"] < 127 else
                           "\\x%02X" % g["code"] for g in glyphs)
-        lines.append(dict(offset=s, font=match.group().split(b"\0",1)[0].decode("ascii"),
+        lines.append(dict(offset=s, font=font,
                           count=count, gap=gap, height=height, length=length,
                           width_percent=width, spacing_percent=data[s+263],
                           flags=data[s+264], preview=preview, glyphs=glyphs))

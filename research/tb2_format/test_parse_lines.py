@@ -7,11 +7,14 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(real48(bytes.fromhex("800000000060")), .875)
 
     def test_transformed_glyph_and_short_tail(self):
-        b = bytearray(4+343+106+13)
+        b = bytearray(5+343+106+13)
         b[:4] = bytes.fromhex("1411cdab")
-        b[4:8] = b"EVA2"
-        b[4+284:4+286] = bytes([1,2])
-        p = 4+343
+        b[4] = 4
+        b[5:9] = b"EVA2"
+        b[5+257] = 40
+        b[5+261] = 100
+        b[5+284:5+286] = bytes([1,2])
+        p = 5+343
         b[p:p+13] = bytes.fromhex("41820000000010810000000000")
         b[p+106:p+119] = bytes.fromhex("42820000000010819ee9d9785e")
         lines = parse_lines(bytes(b))
@@ -20,6 +23,22 @@ class StructureTests(unittest.TestCase):
         self.assertGreater(lines[0]["glyphs"][1]["scale_y"], 1)
         self.assertEqual(parse_lines(bytes(b[:-1])), [])
         self.assertEqual(parse_lines(b"wrong"), [])
+
+    def test_length_byte_and_dirty_padding(self):
+        for name in (b"BRONZE\\STRASSACKER\\SCHWERE BLOCK", b"PR\xc4GNANT", b"EVA2"):
+            with self.subTest(name=name):
+                b = bytearray(5+343+13)
+                b[:4] = bytes.fromhex("1411cdab")
+                b[4] = len(name)
+                b[5:5+len(name)] = name
+                b[5+len(name):260] = b"\xff"*(255-len(name))
+                b[5+257] = 40
+                b[5+261] = 100
+                b[5+284:5+286] = bytes([1,1])
+                b[348:361] = bytes.fromhex("41820000000010810000000000")
+                self.assertEqual(parse_lines(bytes(b))[0]["font"],name.decode("latin-1"))
+                b[348] = 0
+                self.assertEqual(parse_lines(bytes(b)), [])
 
 if __name__ == "__main__":
     unittest.main()
