@@ -1,0 +1,2 @@
+# V4 validation
+Run validate_v4.py ROOT --output validation_v4.json --include-paths locally. No text codes exported; paths optional and private. Glyph alignment uses SequenceMatcher, so repeated characters can yield ambiguous matches and apparent missing glyphs even when old text is a subsequence. Font comparisons concern aligned glyphs rather than whole font lists. JPEG overlap is diagnostic only. Digi prefix lengths are counted across all accepted lines. Manual Signum verification remains necessary; no production changes.
