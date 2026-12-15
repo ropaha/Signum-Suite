@@ -1,0 +1,2 @@
+# Resource objects v1
+Controlled ORN/STN/BAU samples show 889-byte records, type uint32 at +40, options at +36, Pascal path at +57. BAU/H.ORN is type 2, not a separate type. Read backwards from discovered text group count and verify preceding byte equals record count. This is not a sequential file reader; zero count is provisional and files without text or variable object records remain unresolved. Catalog comparison is case-insensitive basename only, not a definitive missing-resource diagnosis. No customer paths or text exported. Production unchanged.
