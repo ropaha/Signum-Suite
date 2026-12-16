@@ -1,4 +1,4 @@
-"""V32: test ABCD0830 using the extended shared legacy probe."""
+"""V33: test ABCD0830 using the extended shared legacy probe."""
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -29,13 +29,20 @@ def object_0830(d, p):
             return "ok", p+640
         return "unknown_image", p
     if kind == 13 and options == 0x0d and d[p+57:p+62] == b"\x04TEXT":
-        return "ok", p+612
+        if p+598 > len(d):
+            return "short_text_object", p
+        return "ok", p+598+d[p+597]
+    if kind == 12 and options == 0x0d and d[p+57:p+69] == b"\x0bSOCKEL V1.0":
+        return "ok", p+345
+    if kind == 2 and options == 0x142f:
+        n = struct.unpack_from("<I", d, p+69)[0]
+        return "ok", p+339+3*n
     if kind in (1, 2, 3) and options in (0x40f, 0x4040f, 0x40e, 0xc0f):
         n = struct.unpack_from("<I", d, p+69)[0]
         if n and n % 5 == 0:
             return "ok", p+374+n
         return "unknown_contour", p
-    if kind in (1, 2, 3) and options in (0xf, 0x80f, 0x4080f, 0x4000f):
+    if kind in (1, 2, 3) and options in (0xf, 0x80f, 0x4080f, 0x4000f, 0x4080e, 0x80e, 0xe):
         n = d[p+57]
         if n and n <= 255 and b"." in d[p+58:p+58+n]:
             return "ok", p+339
@@ -68,7 +75,7 @@ def main():
             totals["errors"] += 1
             if len(samples["error"]) < 10:
                 samples["error"].append(dict(error=str(exc)))
-    report = dict(version="V32", format="ABCD0830", baseline="V32", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples))
+    report = dict(version="V33", format="ABCD0830", baseline="V33", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples))
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(report["totals"], report["outcomes"])
     return int(bool(totals["errors"]))
