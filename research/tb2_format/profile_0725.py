@@ -1,4 +1,4 @@
-"""V37: probe ABCD0725 against the ABCD0830 reference layout."""
+"""V38: probe ABCD0725 with short header and fixed 587-byte glyphs."""
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -26,7 +26,7 @@ def main():
                     continue
                 totals["matched"] += 1
                 d = MAGIC + stream.read()
-            status, row = probe(d, object_reader=object_0830)
+            status, row = probe(d, object_reader=object_0830, header_size=36, glyph_size=587, glyph_total_offset=32)
             outcomes[status] += 1
             if len(samples[status]) < 10:
                 if args.include_paths:
@@ -36,7 +36,7 @@ def main():
             totals["errors"] += 1
             if len(samples["error"]) < 10:
                 samples["error"].append(dict(error=str(exc)))
-    report = dict(version="V37", format="ABCD0725", baseline="ABCD0830 V35", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples))
+    report = dict(version="V38", format="ABCD0725", baseline="ABCD0830 V35", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples))
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(report["totals"], report["outcomes"])
     return int(bool(totals["errors"]))
