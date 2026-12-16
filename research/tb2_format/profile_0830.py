@@ -1,4 +1,4 @@
-"""V34: test ABCD0830 using the extended shared legacy probe."""
+"""V35: test ABCD0830 using the extended shared legacy probe."""
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -34,7 +34,7 @@ def object_0830(d, p):
         return "ok", p+598+d[p+597]
     if kind == 12 and options == 0x0d and d[p+57:p+69] == b"\x0bSOCKEL V1.0":
         return "ok", p+345
-    if kind == 2 and options in (0x42e, 0x142f):
+    if kind == 2 and options in (0x42e, 0x42f, 0x142f):
         n = struct.unpack_from("<I", d, p+69)[0]
         return "ok", p+339+3*n
     if kind == 2 and options == 0x40d:
@@ -78,7 +78,7 @@ def main():
             totals["errors"] += 1
             if len(samples["error"]) < 10:
                 samples["error"].append(dict(error=str(exc)))
-    report = dict(version="V34", format="ABCD0830", baseline="V34", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples))
+    report = dict(version="V35", format="ABCD0830", baseline="V35", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples))
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(report["totals"], report["outcomes"])
     return int(bool(totals["errors"]))
