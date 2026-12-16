@@ -114,9 +114,7 @@ Die Programmoberfläche steht in Deutsch, Englisch, Dänisch, Französisch, Ital
 
 ## Programmoberfläche
 
-![Schematische Vorschau der Programmoberfläche](images/screenshot.svg)
-
-*Hinweis: Dies ist eine schematische Vorschau, kein echter Screenshot eines laufenden Programms. Das tatsächliche Erscheinungsbild kann je nach Version und Windows-Design abweichen.*
+![Programmoberfläche des Signum Textfinders](images/screenshots/signum-textfinder-de.png)
 
 ## Starten
 
