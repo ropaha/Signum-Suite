@@ -114,9 +114,42 @@ def variable(d,p,limit):
         return obj
     except (ValueError,struct.error): return None
 
+def incomplete_image(d):
+    # Narrow recognition of observed EOF fragments, not complete objects.
+    if not d.startswith(MAGIC): return None
+    found=[]
+    for m in re.finditer(rb"\x08IMAGESTN",d):
+        q=m.start()
+        p=q-102
+        if p<1: continue
+        options,kind=struct.unpack_from("<II",d,p+36)
+        if kind!=1 or u32(d,p+69)!=25: continue
+        shape=(len(d)-p,options,d[p-1])
+        if shape not in ((646,0x00420409,1),(902,0x00000409,2)): continue
+        path=d[q+289:q+545].split(b"\x00",1)[0]
+        if not path.lower().endswith(b".jpg") or any(c<32 for c in path): continue
+        if any(d[-64:]): continue
+        found.append(dict(offset=p,remaining=len(d)-p,stored_count=d[p-1]))
+    return found[0] if len(found)==1 else None
+
+def paired_offsets(objects):
+    groups={}
+    for o in objects:
+        if o["kind"] in (13,14) and o["identifier"]:
+            groups.setdefault(o["identifier"],[]).append(o)
+    paired=set()
+    for group in groups.values():
+        if len(group)==2 and {o["kind"] for o in group}=={13,14}:
+            paired.update(o["offset"] for o in group)
+        elif len(group)>2 and len(group)%2==0:
+            pairs=list(zip(group[::2],group[1::2]))
+            if all(a["kind"]==13 and z["kind"]==14 and a["end"]==z["offset"] for a,z in pairs):
+                paired.update(o["offset"] for o in group)
+    return paired
+
 def mixed(d):
     end=object_boundary(d)
-    if end is None: return "no_text_groups",[]
+    if end is None: return ("incomplete_imagestn" if incomplete_image(d) else "no_text_groups"),[]
     candidates={}
     for m in re.finditer(rb"[\x01\x02\x04\x0c\x0d\x0e]\x00\x00\x00",d[:end]):
         p=m.start()-40
@@ -158,7 +191,7 @@ def main():
             totals["modern"]+=1
             reason,objects=mixed(d)
             reasons[reason]+=1
-            dims=Counter(o["identifier"] for o in objects if o["kind"]==14 and o["identifier"])
+            paired=paired_offsets(objects)
             for o in objects:
                 kinds[o["kind"]]+=1
                 if "name" in o:
@@ -169,7 +202,7 @@ def main():
                         variants["image_format_mismatch"]+=1
                 if o["kind"]==13:
                     ident=o["identifier"]
-                    texts["paired" if ident and dims[ident]==1 else "standalone" if not ident else "unresolved_link"]+=1
+                    texts["paired" if o["offset"] in paired else "standalone" if not ident else "unresolved_link"]+=1
                 if "path" in o:
                     exact=paths.get(key(o["path"]),[])
                     fallback=names.get(PureWindowsPath(o["path"]).name.casefold(),[])

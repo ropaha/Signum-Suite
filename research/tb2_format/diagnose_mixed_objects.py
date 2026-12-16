@@ -3,7 +3,7 @@ import argparse,json,re,struct
 from collections import Counter
 from pathlib import Path
 from discover_groups import discover,empty_group
-from parse_mixed_objects import mixed,variable,object_boundary,tail_value
+from parse_mixed_objects import mixed,variable,object_boundary,tail_value,incomplete_image,paired_offsets
 from parse_objects import read_object,SIZE
 from parse_lines import MAGIC
 
@@ -35,11 +35,12 @@ def inspect(d):
     known={o["offset"] for o in objects}
     dims=Counter(o["identifier"] for o in objects if o["kind"]==14 and o["identifier"])
     texts=Counter(o["identifier"] for o in objects if o["kind"]==13 and o["identifier"])
+    paired=paired_offsets(objects)
     links=[]
     for o in objects:
         if o["kind"] not in (13,14) or not o["identifier"]: continue
         ident=o["identifier"]
-        if dims[ident]!=1 or texts[ident]!=1:
+        if o["offset"] not in paired:
             links.append(dict(offset=o["offset"],kind=o["kind"],text_count=texts[ident],dim_count=dims[ident]))
     extra=[]
     if reason in ("counter_mismatch","zero_provisional","no_text_groups","ambiguous") or reason=="header_variant_provisional" or links:
@@ -47,7 +48,7 @@ def inspect(d):
     return dict(reason=reason,parsed=len(objects),boundary=start,counter=d[start-1] if start else None,
                 header_match=tail_value(d,start) is not None,
                 extra=extra,links=links,empty_candidates=empty,
-                header_tail=d[max(0,start-32):start].hex())
+                header_tail=d[max(0,start-32):start].hex(),incomplete_image=incomplete_image(d) if reason=="incomplete_imagestn" else None)
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -70,12 +71,13 @@ def main():
             reason=item["reason"]
             reasons[reason]+=1
             if item["empty_candidates"]: empty_counts["recognized"]+=1
+            elif reason=="incomplete_imagestn": empty_counts["incomplete_image"]+=1
             elif reason=="no_text_groups": empty_counts["unresolved"]+=1
             if reason=="header_variant_provisional": header_tails[item["header_tail"]]+=1
             if reason=="zero_provisional": zero_counters[str(item["counter"])]+=1
             extra_types.update(x["kind"] for x in item["extra"])
             if item["extra"]: extra_by_reason[reason]+=1
-            if reason in ("counter_mismatch","no_text_groups","ambiguous") or item["extra"] or item["links"] or (reason=="zero_provisional" and item["counter"]!=0):
+            if reason in ("counter_mismatch","no_text_groups","ambiguous","incomplete_imagestn") or item["extra"] or item["links"] or (reason=="zero_provisional" and item["counter"]!=0):
                 item["file_id"]=i
                 if args.include_paths: item["file"]=str(f)
                 details.append(item)
