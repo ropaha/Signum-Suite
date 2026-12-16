@@ -41,7 +41,18 @@ def jpeg_trailer_size(d,start,end):
     """Recognize ordinary JPEG or the observed Samsung SEF directory."""
     if end-start<4 or d[start:start+3]!=b"\xff\xd8\xff": return None
     if d[end-2:end]==b"\xff\xd9": return 0
-    if d[end-4:end]!=b"SEFT": return None
+    if d[end-4:end]!=b"SEFT":
+        # Observed camera debug trailer: ordered tags after JPEG EOI.
+        marker=d.rfind(b"\xff\xd9aecDebug",start,end)
+        if marker<0: return None
+        trailer=d[marker+2:end]
+        if not 1024<=len(trailer)<=262144: return None
+        pos=8
+        for tag in (b"atmDebug",b"afDebug",b"awbDebug"):
+            pos=trailer.find(tag,pos)
+            if pos<0: return None
+            pos+=len(tag)
+        return len(trailer)
     length=u32(d,end-8)
     directory=end-8-length
     if length<12 or directory<start+4 or d[directory:directory+4]!=b"SEFH": return None
@@ -90,10 +101,10 @@ def variable(d,p,limit):
             return None
         return dict(offset=p,kind=kind,options=options,name=name.decode("ascii"),
                     contours=n//5,end=q+832,embedded=True)
-    if kind==1 and options==0x0000040f:
+    if kind==1 and options in (0x0000040f,0x0040040f):
         length=d[q]
         source=d[q+1:q+1+length]
-        end=q+847
+        end=q+(847 if options==0x0000040f else 832)
         if source.lower().endswith(b".stn") and not any(c<32 for c in source) and tail_value(d,end) is not None and end<=limit:
             return dict(offset=p,kind=kind,options=options,name="STN",source_path=source.decode("latin-1"),
                         contours=n//5,end=end,embedded=True,tail_double=tail_value(d,end))
@@ -118,7 +129,8 @@ def variable(d,p,limit):
             else: return None
             return dict(offset=p,kind=kind,options=options,name=name,contours=n//5,
                         end=end,image_format=actual,declared_image_format=declared,
-                        image_size=size,image_offset=image,jpeg_trailer_size=trailer or 0)
+                        image_size=size,image_offset=image,jpeg_trailer_size=trailer or 0,
+                        jpeg_trailer_type=("SEF" if d[tail-4:tail]==b"SEFT" else "DEBUG") if trailer else None)
         end=q+1088
         if end>limit or not d.startswith(marker,q): return None
         if tail_value(d,end) is None: return None
@@ -231,7 +243,8 @@ def main():
                     variants["embedded_contour" if o.get("embedded") and o["name"]!="MITTELPUNKT" else o["name"]]+=1
                 if "image_format" in o:
                     variants[o["name"]+"_"+o["image_format"]]+=1
-                    if o.get("jpeg_trailer_size"): variants["JPEG_SEF"]+=1
+                    if o.get("jpeg_trailer_size"):
+                        variants["JPEG_"+o["jpeg_trailer_type"]]+=1
                     if o["image_format"]!=o.get("declared_image_format",o["image_format"]):
                         variants["image_format_mismatch"]+=1
                 if o["kind"]==13:

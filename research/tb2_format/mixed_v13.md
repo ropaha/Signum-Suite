@@ -1,0 +1,1 @@
+Research V13: embedded STN option 0x0040040F with 832-byte suffix. JPEG debug trailer requires EOI immediately followed by aecDebug and ordered atmDebug, afDebug, awbDebug tags, bounded trailer length (1–256 KiB heuristic). This is a signature-based rule, not a complete metadata decoder. SEF and DEBUG counters separate. No production changes.
