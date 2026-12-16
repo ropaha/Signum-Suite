@@ -1,4 +1,4 @@
-"""V40: probe ABCD0500 with short header and fixed 587-byte glyphs."""
+"""V41: probe ABCD0500 with short header and fixed 80-byte glyphs."""
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -28,7 +28,7 @@ def main():
                     continue
                 totals["matched"] += 1
                 d = MAGIC + stream.read()
-            status, row = probe(d, object_reader=object_0830, header_size=36, glyph_size=587, glyph_total_offset=32)
+            status, row = probe(d, object_reader=object_0830, header_size=36, glyph_size=80, glyph_total_offset=32)
             outcomes[status] += 1
             if row.get('glyph_count_warning'):
                 warnings[row['glyph_count_warning']] += 1
@@ -45,7 +45,7 @@ def main():
             totals["errors"] += 1
             if len(samples["error"]) < 10:
                 samples["error"].append(dict(error=str(exc)))
-    report = dict(version="V40", format="ABCD0500", baseline="ABCD0725 V39", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples), warnings=dict(warnings), warning_samples=warning_samples)
+    report = dict(version="V41", format="ABCD0500", baseline="ABCD0725 V39", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples), warnings=dict(warnings), warning_samples=warning_samples)
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(report["totals"], report["outcomes"], report["warnings"])
     return int(bool(totals["errors"]))
