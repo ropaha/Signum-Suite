@@ -1,4 +1,4 @@
-"""V24: narrow sequential probe for ABCD0854; unknown layouts are reported."""
+"""V26: narrow sequential probe for ABCD0854; unknown layouts are reported."""
 import argparse
 import json
 import re
@@ -62,6 +62,10 @@ def probe(d):
             if not n or end>len(d) or not d[p+260:p+260+n].isdigit() or d[end-43:end-35]!=TAIL:
                 return stop("unknown_sys1")
         elif d[p+102:p+111] in (b"\x08IMAGESTN", b"\x08IMAGEBMP"):
+            if p+914<=len(d) and d[p+902:p+906]==b"\x00"*4 and d[p+906:p+914]==TAIL:
+                p+=914
+                row["parsed_objects"]+=1
+                continue
             j=p+1162
             if j+14>len(d) or (d[j:j+3]!=b"\xff\xd8\xff" and d[j:j+2]!=b"BM"):
                 return stop("unknown_image")
@@ -81,6 +85,8 @@ def probe(d):
             if d[end-8:end]!=TAIL:
                 if kind in (1,2,3) and options in (0x40f,0x4040f,0x40e,0xc0f):
                     end=p+648+n
+                elif kind==2 and options==0x40d:
+                    end=p+633+n
                 elif kind==2 and options in (0x42e,0x42f,0x142f):
                     end=p+613+3*n
             if end>len(d) or d[end-8:end]!=TAIL:
@@ -105,7 +111,7 @@ def probe(d):
             q=end
             if q+98>len(d):
                 return stop("short_glyphs")
-            if d[q+36:q+38]==b"\x0f\x04":
+            if d[q+36:q+38] in (b"\x0f\x04", b"\x0d\x04"):
                 nbytes=struct.unpack_from("<I",d,q+69)[0]
                 size=149+nbytes
                 if not nbytes or nbytes%5 or q+size>len(d):
@@ -150,7 +156,7 @@ def main():
             totals["errors"]+=1
             if len(samples["error"])<10:
                 samples["error"].append(dict(error=str(exc)))
-    report=dict(totals=dict(totals),outcomes=dict(outcomes),samples=dict(samples))
+    report=dict(version="V26",format="ABCD0854",totals=dict(totals),outcomes=dict(outcomes),samples=dict(samples))
     args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(report["totals"],report["outcomes"])
     return int(bool(totals["errors"]))
