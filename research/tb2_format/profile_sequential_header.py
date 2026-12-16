@@ -8,6 +8,7 @@ from parse_lines import MAGIC
 from profile_file_header import read_header
 from profile_forward_headers import forward
 from parse_mixed_objects import mixed, object_boundary
+from parse_objects import SIZE
 
 def sequential_header(d):
     h=read_header(d)
@@ -54,7 +55,7 @@ def main():
                     status="past_boundary"
                 else:
                     chain=forward(d,h["start"],stop)
-                    signature=[(o["offset"],o["end"],o["kind"]) for o in objects]
+                    signature=[(o["offset"],o.get("end",o["offset"]+SIZE),o["kind"]) for o in objects]
                     if chain is None: status="invalid_chain"
                     elif len(chain)!=h["count"]: status="counter_mismatch"
                     elif h["start"]!=expected or chain!=signature: status="different"
