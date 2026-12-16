@@ -144,7 +144,8 @@ def probe(d, object_delta=None, tail=None, object_reader=None, header_size=545, 
     if glyph_total_offset is not None:
         row["expected_glyphs"] = struct.unpack_from("<H", d, glyph_total_offset)[0]
         if row["glyphs"] != row["expected_glyphs"]:
-            return stop("glyph_count_mismatch")
+            row["glyph_count_warning"] = "glyph_count_mismatch"
+            row["glyph_count_delta"] = row["glyphs"] - row["expected_glyphs"]
     return stop("equal_eof" if p==len(d) else "trailing_data")
 
 def main():
