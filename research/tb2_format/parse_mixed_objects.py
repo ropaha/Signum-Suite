@@ -37,6 +37,31 @@ def object_boundary(d):
     groups=discover(d)
     return groups[0]["start"]-4 if groups else preview_boundary(d)
 
+def jpeg_trailer_size(d,start,end):
+    """Recognize ordinary JPEG or the observed Samsung SEF directory."""
+    if end-start<4 or d[start:start+3]!=b"\xff\xd8\xff": return None
+    if d[end-2:end]==b"\xff\xd9": return 0
+    if d[end-4:end]!=b"SEFT": return None
+    length=u32(d,end-8)
+    directory=end-8-length
+    if length<12 or directory<start+4 or d[directory:directory+4]!=b"SEFH": return None
+    count=u32(d,directory+8)
+    if not count or length!=12+12*count: return None
+    spans=[]
+    for i in range(count):
+        entry=directory+12+12*i
+        distance,size=struct.unpack_from("<II",d,entry+4)
+        p=directory-distance
+        if size<8 or p<start+4 or p+size>directory: return None
+        name_size=u32(d,p+4)
+        if not name_size or name_size>size-8: return None
+        if d[p:p+4]!=d[entry:entry+4]: return None
+        spans.append((p,p+size))
+    spans.sort()
+    if spans[-1][1]!=directory or any(a[1]!=z[0] for a,z in zip(spans,spans[1:])): return None
+    first=spans[0][0]
+    return end-first if d[first-2:first]==b"\xff\xd9" else None
+
 def variable(d,p,limit):
     if p<0 or p+77>limit: return None
     options,kind=struct.unpack_from("<II",d,p+36)
@@ -60,7 +85,7 @@ def variable(d,p,limit):
             return dict(offset=p,kind=kind,options=options,name="ORN",source_path=name.decode("latin-1"),
                         contours=n//5,end=end,embedded=True,tail_double=tail_value(d,end))
         if d[q+804:q+812]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
-        if not ((options==0x0040042e and name==b"MITTELPUNKT" and n==10)
+        if not ((options in (0x0040042e,0x0000042f) and name==b"MITTELPUNKT" and n==10)
                 or (options in (0x0000040d,0x0040040d) and re.fullmatch(rb" ?[0-9]+/KASTEN [0-9]+(?:\.[0-9]+)?",name) and tail_value(d,q+832) is not None)):
             return None
         return dict(offset=p,kind=kind,options=options,name=name.decode("ascii"),
@@ -85,14 +110,15 @@ def variable(d,p,limit):
             if end>limit: return None
             if d[end-28:end-20]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
             declared=ext[2:].decode("ascii")
-            if size>=4 and d[image:image+3]==b"\xff\xd8\xff" and d[tail-2:tail]==b"\xff\xd9":
+            trailer=jpeg_trailer_size(d,image,tail)
+            if trailer is not None:
                 actual="JPG"
             elif size>=54 and d[image:image+2]==b"BM" and u32(d,image+2)==size:
                 actual="BMP"
             else: return None
             return dict(offset=p,kind=kind,options=options,name=name,contours=n//5,
                         end=end,image_format=actual,declared_image_format=declared,
-                        image_size=size,image_offset=image)
+                        image_size=size,image_offset=image,jpeg_trailer_size=trailer or 0)
         end=q+1088
         if end>limit or not d.startswith(marker,q): return None
         if tail_value(d,end) is None: return None
@@ -205,6 +231,7 @@ def main():
                     variants["embedded_contour" if o.get("embedded") and o["name"]!="MITTELPUNKT" else o["name"]]+=1
                 if "image_format" in o:
                     variants[o["name"]+"_"+o["image_format"]]+=1
+                    if o.get("jpeg_trailer_size"): variants["JPEG_SEF"]+=1
                     if o["image_format"]!=o.get("declared_image_format",o["image_format"]):
                         variants["image_format_mismatch"]+=1
                 if o["kind"]==13:

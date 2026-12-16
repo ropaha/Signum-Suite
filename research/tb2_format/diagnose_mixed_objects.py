@@ -8,14 +8,14 @@ from parse_objects import read_object,SIZE
 from parse_lines import MAGIC
 
 HEADER=b"\x00"*4+b"\xff"*4+b"\x78"+b"\x00"*23
-TYPES=re.compile(rb"[\x01\x02\x04\x0c\x0d\x0e]\x00\x00\x00")
+TYPES=re.compile(rb"[\x01\x02\x03\x04\x0c\x0d\x0e]\x00\x00\x00")
 
 def inventory(d,limit):
     found=[]
     for m in TYPES.finditer(d,40,limit):
         p=m.start()-40
         kind=d[m.start()]
-        obj=read_object(d,p) if kind in (1,2) and p+SIZE<=limit else None
+        obj=read_object(d,p) if kind in (1,2,3) and p+SIZE<=limit else None
         if obj is None and kind in (1,2,4,12,13,14): obj=variable(d,p,limit)
         if obj:
             found.append((p,obj.get("end",p+SIZE),kind))

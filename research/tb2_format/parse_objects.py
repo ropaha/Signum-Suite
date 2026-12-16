@@ -10,11 +10,12 @@ def read_object(data,p):
     if p<0 or p+SIZE>len(data): return None
     options,kind=struct.unpack_from("<II",data,p+36)
     n=data[p+57]
-    if kind not in (1,2) or not n: return None
+    if kind not in (1,2,3) or not n: return None
     name=data[p+58:p+58+n].decode("latin-1")
     if any(ord(c)<32 for c in name): return None
     path=PureWindowsPath(name)
     if path.suffix.lower() not in (".orn",".stn",".bau"): return None
+    if kind==3 and path.suffix.lower()!=".bau": return None
     return dict(offset=p,kind=kind,options=options,path=name,
                 matrix=[real48(data[p+i:p+i+6]) for i in range(0,36,6)])
 
