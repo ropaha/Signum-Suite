@@ -19,11 +19,34 @@ def string(d,p,limit):
 def variable(d,p,limit):
     if p<0 or p+77>limit: return None
     options,kind=struct.unpack_from("<II",d,p+36)
-    if kind not in (13,14): return None
+    if kind==12:
+        end=p+895
+        if end>limit or d[p+57:p+69]!=b"\x0bSOCKEL V1.0": return None
+        return dict(offset=p,kind=kind,options=options,name="SOCKEL V1.0",end=end,
+                    dimensions=struct.unpack_from("<3H",d,end-6))
+    if kind not in (2,4,13,14): return None
     n=u32(d,p+69)
     if not n or n%5: return None
     q=p+77+n
     if q+832>limit: return None
+    if kind==2:
+        if d[q+804:q+812]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
+        length=d[q]
+        name=d[q+1:q+1+length]
+        if not ((options==0x0040042e and name==b"MITTELPUNKT" and n==10)
+                or (options==0x0040040d and re.fullmatch(rb"[0-9]+/KASTEN [0-9.]+",name))):
+            return None
+        return dict(offset=p,kind=kind,options=options,name=name.decode("ascii"),
+                    contours=n//5,end=q+832,embedded=True)
+    if kind==4:
+        end=q+1088
+        if end>limit or not d.startswith(b"\x08IMAGEBMP",q): return None
+        if d[end-32:end]!=b"\x00"*4+b"\xff"*4+b"\x78"+b"\x00"*23: return None
+        length=d[q+288]
+        path=d[q+289:q+289+length].decode("latin-1")
+        if not path.lower().endswith(".bmp") or any(ord(c)<32 for c in path): return None
+        return dict(offset=p,kind=kind,options=options,name="IMAGEBMP",
+                    bitmap_path=path,contours=n//5,end=end)
     name=b"\x04TEXT" if kind==13 else b"\x03DIM"
     if not d.startswith(name,q): return None
     if d[q+804:q+812]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
@@ -49,7 +72,7 @@ def mixed(d):
     if not groups: return "no_text_groups",[]
     end=groups[0]["start"]-4
     candidates={}
-    for m in re.finditer(rb"[\x0d\x0e]\x00\x00\x00",d[:end]):
+    for m in re.finditer(rb"[\x02\x04\x0c\x0d\x0e]\x00\x00\x00",d[:end]):
         p=m.start()-40
         if p>=end: break
         if p<0: continue
@@ -81,7 +104,7 @@ def main():
     paths,names=catalog(args.resources)
     files=sorted({f for p in args.paths for f in (p.rglob("*") if p.is_dir() else [p]) if f.is_file() and f.suffix.lower() in (".tb2",".tbl")})
     totals=Counter(files=len(files),modern=0,errors=0)
-    reasons,kinds,matches,texts=Counter(),Counter(),Counter(),Counter()
+    reasons,kinds,matches,texts,variants=Counter(),Counter(),Counter(),Counter(),Counter()
     for f in files:
         try:
             d=f.read_bytes()
@@ -92,6 +115,8 @@ def main():
             dims=Counter(o["identifier"] for o in objects if o["kind"]==14 and o["identifier"])
             for o in objects:
                 kinds[o["kind"]]+=1
+                if "name" in o:
+                    variants["embedded_contour" if o.get("embedded") and o["name"]!="MITTELPUNKT" else o["name"]]+=1
                 if o["kind"]==13:
                     ident=o["identifier"]
                     texts["paired" if ident and dims[ident]==1 else "standalone" if not ident else "unresolved_link"]+=1
@@ -101,7 +126,7 @@ def main():
                     matches["relative_unique" if len(exact)==1 else "relative_ambiguous" if exact else "basename_unique" if len(fallback)==1 else "basename_ambiguous" if fallback else "missing"]+=1
         except (OSError,ValueError,struct.error):
             totals["errors"]+=1
-    report=dict(totals,reasons=dict(reasons),types=dict(kinds),text_objects=dict(texts),resource_matches=dict(matches))
+    report=dict(totals,reasons=dict(reasons),types=dict(kinds),text_objects=dict(texts),resource_matches=dict(matches),variants=dict(variants))
     args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(report)
     return int(bool(totals["errors"]))
