@@ -53,7 +53,7 @@ def variable(d,p,limit):
     if kind==2:
         length=d[q]
         name=d[q+1:q+1+length]
-        if options in (0x0040040f,0x0050040f) and name.lower().endswith(b".orn") and not any(c<32 for c in name):
+        if options in (0x0000040f,0x0040040f,0x0050040f) and name.lower().endswith(b".orn") and not any(c<32 for c in name):
             ends=[e for e in (q+832,q+847) if e<=limit and tail_value(d,e) is not None]
             if len(ends)!=1: return None
             end=ends[0]
@@ -77,11 +77,15 @@ def variable(d,p,limit):
             end=tail+544
             if end>limit: return None
             if d[end-28:end-20]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
-            if ext==b"\x04.JPG":
-                if size<4 or d[image:image+3]!=b"\xff\xd8\xff" or d[tail-2:tail]!=b"\xff\xd9": return None
-            elif size<54 or d[image:image+2]!=b"BM" or u32(d,image+2)!=size: return None
+            declared=ext[2:].decode("ascii")
+            if size>=4 and d[image:image+3]==b"\xff\xd8\xff" and d[tail-2:tail]==b"\xff\xd9":
+                actual="JPG"
+            elif size>=54 and d[image:image+2]==b"BM" and u32(d,image+2)==size:
+                actual="BMP"
+            else: return None
             return dict(offset=p,kind=kind,options=options,name=name,contours=n//5,
-                        end=end,image_format=ext[2:].decode("ascii"),image_size=size,image_offset=image)
+                        end=end,image_format=actual,declared_image_format=declared,
+                        image_size=size,image_offset=image)
         end=q+1088
         if end>limit or not d.startswith(marker,q): return None
         if tail_value(d,end) is None: return None
@@ -159,7 +163,10 @@ def main():
                 kinds[o["kind"]]+=1
                 if "name" in o:
                     variants["embedded_contour" if o.get("embedded") and o["name"]!="MITTELPUNKT" else o["name"]]+=1
-                if "image_format" in o: variants[o["name"]+"_"+o["image_format"]]+=1
+                if "image_format" in o:
+                    variants[o["name"]+"_"+o["image_format"]]+=1
+                    if o["image_format"]!=o.get("declared_image_format",o["image_format"]):
+                        variants["image_format_mismatch"]+=1
                 if o["kind"]==13:
                     ident=o["identifier"]
                     texts["paired" if ident and dims[ident]==1 else "standalone" if not ident else "unresolved_link"]+=1
