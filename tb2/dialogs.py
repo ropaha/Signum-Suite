@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 import webbrowser
 from tb2.version import APP_VERSION
-from tb2.build_identity import info_identity
+from tb2.build_identity import info_identity, python_identity
 from tb2.project_info import PROJECT_URL, MIT_LICENSE
 from tb2.window_position import center_window
 from tb2.help_viewer import open_help
@@ -23,7 +23,7 @@ def show_info(parent, app_title, help_content, *, compact=False):
     body.pack(fill="both", expand=True)
     ttk.Label(body, text=_("{app_title} – Version {version}").format(app_title=app_title, version=APP_VERSION),
               font=("TkDefaultFont", 13, "bold")).pack(anchor="w", pady=(0, 12))
-    ttk.Label(body, text=info_identity(), wraplength=580).pack(anchor="w", pady=(0, 8))
+    ttk.Label(body, text=f"{python_identity()}\n{info_identity()}", wraplength=580).pack(anchor="w", pady=(0, 8))
     if compact:
         ttk.Label(body, text=help_content, wraplength=590).pack(anchor="w")
         buttons = ttk.Frame(body)

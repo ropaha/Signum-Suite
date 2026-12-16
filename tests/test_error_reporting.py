@@ -53,6 +53,7 @@ def test_email_url(monkeypatch, version):
     assert fields["subject"] == ["Signum Textfinder 2.3.2-dev – Bug report"]
     body = fields["body"][0]
     assert "Branch: dev | Commit: abc123" in body
+    assert error_reporting.python_identity() in body
     assert "Windows: 10.0.26300" in body
     assert f"Signum: {version}\r\n" in body
     assert "%0D%0A" in url.query
