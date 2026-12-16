@@ -1,8 +1,14 @@
 import unittest
+import struct
 from unittest.mock import patch
-from diagnose_mixed_objects import inspect
+from diagnose_mixed_objects import inspect, empty_candidates
 
 class DiagnosticTests(unittest.TestCase):
+    def test_empty_group(self):
+        d=b"prefix"+struct.pack("<I16d",1,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)+bytes(6)
+        self.assertEqual(empty_candidates(d),[dict(start=10,end=len(d)-5,count=0)])
+        self.assertEqual(empty_candidates(d[:-1]),[])
+
     @patch("diagnose_mixed_objects.inventory",return_value=[(20,909,2)])
     @patch("diagnose_mixed_objects.discover",return_value=[])
     @patch("diagnose_mixed_objects.mixed",return_value=("no_text_groups",[]))
