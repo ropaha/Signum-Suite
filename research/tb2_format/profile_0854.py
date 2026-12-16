@@ -1,4 +1,4 @@
-"""V20: narrow sequential probe for ABCD0854; unknown layouts are reported."""
+"""V21: narrow sequential probe for ABCD0854; unknown layouts are reported."""
 import argparse
 import json
 import re
@@ -7,8 +7,29 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 MAGIC=bytes.fromhex("5408cdab")
-FONT=re.compile(rb"[A-Za-z0-9_ .-]{1,255}")
+FONT=re.compile(rb"[A-Za-z0-9_ .\\\\-]{1,255}")
 TAIL=bytes.fromhex("ffffffff78000000")
+
+def motion_photo(d,j,end):
+    # Locate an EOI immediately followed by an ISO BMFF ftyp box.
+    for m in re.finditer(rb"\xff\xd9.{4}ftyp",d[j:end],re.DOTALL):
+        p=j+m.start()+2
+        seen=set()
+        while p+8<=end:
+            size,kind=struct.unpack_from(">I4s",d,p)
+            header=8
+            if size==1:
+                if p+16>end:
+                    break
+                size=struct.unpack_from(">Q",d,p+8)[0]
+                header=16
+            if kind not in (b"ftyp",b"moov",b"free",b"mdat",b"skip",b"wide") or size<header or p+size>end:
+                break
+            seen.add(kind)
+            p+=size
+        if p==end and {b"ftyp",b"moov",b"mdat"}<=seen:
+            return True
+    return False
 
 def probe(d):
     if len(d)<545:
@@ -29,11 +50,18 @@ def probe(d):
                 return stop("unknown_image")
             size=struct.unpack_from("<I",d,j-260)[0]
             end=j+size+268
-            if size<4 or end>len(d) or d[j+size-2:j+size]!=b"\xff\xd9" or d[end-8:end]!=TAIL:
+            if size<4 or end>len(d) or d[end-8:end]!=TAIL or (d[j+size-2:j+size]!=b"\xff\xd9" and not motion_photo(d,j,j+size)):
                 return stop("image_boundary")
         else:
+            options=struct.unpack_from("<I",d,p+36)[0]
+            n=struct.unpack_from("<I",d,p+69)[0]
             end=p+613
             if d[end-8:end]!=TAIL:
+                if kind==3 and options==0x40f:
+                    end=p+648+n
+                elif kind==2 and options==0x42e:
+                    end=p+613+3*n
+            if end>len(d) or d[end-8:end]!=TAIL:
                 return stop("unknown_object")
         p=end
         row["parsed_objects"]+=1
@@ -48,8 +76,10 @@ def probe(d):
         end=p+287+98*count
         if end>len(d):
             return stop("short_glyphs")
-        if any(d[q+58] not in (0x80,0x81,0x82) or d[q+64:q+67]!=b"\x81\x00\x00" for q in range(p+287,end,98)):
-            return stop("unknown_glyph")
+        for q in range(p+287,end,98):
+            if d[q+58] not in (0x7f,0x80,0x81,0x82,0x83) or d[q+64:q+67] not in (b"\x81\x00\x00",b"\x81\x55\x55",b"\x80\xff\xff"):
+                row.update(glyph_offset=q,glyph_marker=d[q+58],glyph_signature=d[q+64:q+67].hex(),font=d[p+1:p+1+n].decode("latin-1"))
+                return stop("unknown_glyph")
         row["parsed_lines"]+=1
         row["glyphs"]+=count
         p=end
