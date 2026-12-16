@@ -37,6 +37,48 @@ def object_boundary(d):
     groups=discover(d)
     return groups[0]["start"]-4 if groups else preview_boundary(d)
 
+def motion_photo_size(d,start,end):
+    # Require explicit XMP metadata, a JPEG EOI at the declared video boundary,
+    # and a complete sequence of bounded ISO BMFF top-level boxes.
+    head=d[start:min(end,start+262144)]
+    if not re.search(rb'GCamera:MotionPhoto="1"',head): return None
+    lengths=re.findall(rb'<rdf:li\b[^>]*>[\s\S]*?</rdf:li>',head)
+    sizes=[]
+    for item in lengths:
+        if b'Item:Semantic="MotionPhoto"' not in item: continue
+        if b'Item:Mime="video/mp4"' not in item: continue
+        m=re.search(rb'Item:Length="([0-9]{1,12})"',item)
+        if m: sizes.append(int(m.group(1)))
+    if len(sizes)!=1: return None
+    size=sizes[0]
+    p=end-size
+    if size<24 or p<start+4 or d[p-2:p]!=b"\xff\xd9": return None
+    kinds=[]
+    while p<end:
+        if p+8>end: return None
+        n,kind=struct.unpack_from(">I4s",d,p)
+        header=8
+        if n==1:
+            if p+16>end: return None
+            n=struct.unpack_from(">Q",d,p+8)[0]
+            header=16
+        if n<header or n>end-p: return None
+        if not kinds and (kind!=b"ftyp" or n<header+8): return None
+        kinds.append(kind)
+        p+=n
+    return size if b"mdat" in kinds and b"moov" in kinds else None
+
+def legacy_bmp_size(d,p,limit):
+    if p+54>limit or d[p:p+2]!=b"BM": return None
+    size=u32(d,p+2)
+    if size<54 or size>limit-p or u32(d,p+14)!=40: return None
+    if d[p+6:p+10]!=bytes(4) or u32(d,p+10)!=54: return None
+    w,h,planes,bits,compression,raw=struct.unpack_from("<iiHHII",d,p+18)
+    if w<=0 or h==0 or planes!=1 or bits!=24 or compression!=0: return None
+    pixels=((w*3+3)//4)*4*abs(h)
+    if size!=54+pixels or raw not in (0,pixels): return None
+    return size
+
 def jpeg_trailer_size(d,start,end):
     """Recognize ordinary JPEG or the observed Samsung SEF directory."""
     if end-start<4 or d[start:start+3]!=b"\xff\xd8\xff": return None
@@ -44,7 +86,7 @@ def jpeg_trailer_size(d,start,end):
     if d[end-4:end]!=b"SEFT":
         # Observed camera debug trailer: ordered tags after JPEG EOI.
         marker=d.rfind(b"\xff\xd9aecDebug",start,end)
-        if marker<0: return None
+        if marker<0: return motion_photo_size(d,start,end)
         trailer=d[marker+2:end]
         if not 1024<=len(trailer)<=262144: return None
         pos=8
@@ -112,6 +154,16 @@ def variable(d,p,limit):
         name="IMAGESTN" if kind==1 else "IMAGEBMP"
         marker=b"\x08"+name.encode("ascii")
         if not d.startswith(marker,q): return None
+        if d[q+544:q+548]==b"\x03BMP":
+            image=q+800
+            size=legacy_bmp_size(d,image,limit)
+            if size is not None:
+                end=image+size+544
+                if end<=limit and tail_value(d,end) is not None:
+                    return dict(offset=p,kind=kind,options=options,name=name,contours=n//5,
+                                end=end,image_format="BMP",declared_image_format="BMP",
+                                image_size=size,image_offset=image,jpeg_trailer_size=0,
+                                jpeg_trailer_type=None)
         size=u32(d,q+800)
         ext=d[q+804:q+809].upper()
         if size and ext in (b"\x04.JPG",b"\x04.BMP"):
@@ -130,7 +182,7 @@ def variable(d,p,limit):
             return dict(offset=p,kind=kind,options=options,name=name,contours=n//5,
                         end=end,image_format=actual,declared_image_format=declared,
                         image_size=size,image_offset=image,jpeg_trailer_size=trailer or 0,
-                        jpeg_trailer_type=("SEF" if d[tail-4:tail]==b"SEFT" else "DEBUG") if trailer else None)
+                        jpeg_trailer_type=("SEF" if d[tail-4:tail]==b"SEFT" else "MP4" if d[tail-trailer+4:tail-trailer+8]==b"ftyp" else "DEBUG") if trailer else None)
         end=q+1088
         if end>limit or not d.startswith(marker,q): return None
         if tail_value(d,end) is None: return None
