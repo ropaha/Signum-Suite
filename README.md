@@ -170,12 +170,12 @@ Vergleiche den ausgegebenen 64-stelligen Hexadezimalwert mit der auf GitHub ange
 ### EXE lokal aus dem Quellcode erstellen
 
 1. Auf der [Repository-Startseite](https://github.com/ropaha/TB2-Textfinder) **Code → Download ZIP** wählen und das ZIP entpacken (alternativ das Repository klonen).
-2. Python 3.10 oder neuer installieren.
+2. Python 3.12 installieren (nur für den EXE-Build).
 3. Im Projektordner den Unterordner `packaging` öffnen und die Datei `Build_EXE.bat` per Doppelklick starten. Dadurch werden alle drei Anwenderprogramme erstellt.
 4. Beim ersten Lauf wird eine Internetverbindung benötigt, um die Build-Abhängigkeiten zu installieren.
 5. Die fertigen Dateien liegen unter `dist\\TB2_Textfinder.exe`, `dist\\TB2_Textcounter.exe` und `dist\\TB2_Analyzer.exe`.
 
-Die Build-Skripte verwenden eine lokale virtuelle Umgebung unter `.venv`, installieren PyInstaller und erstellen eigenständige EXE-Dateien ohne zusätzliches Konsolenfenster.
+Die Build-Skripte verwenden eine lokale virtuelle Umgebung unter `.venv` mit Python 3.12. Eine vorhandene Umgebung mit einer anderen Python-Version muss vor dem Build umbenannt oder entfernt werden. Die Skripte installieren PyInstaller und erstellen eigenständige EXE-Dateien ohne zusätzliches Konsolenfenster.
 
 **Warum lokal oft keine SmartScreen-Warnung erscheint:** Eine selbst erstellte EXE trägt normalerweise keine Internet-Downloadkennzeichnung. Das bedeutet jedoch **nicht**, dass sie automatisch sicherer ist. Je nach Windows-Konfiguration und Dateibehandlung kann auch bei lokal erstellten Dateien eine Sicherheitswarnung auftreten. Die Build-Skripte führen Python-Code aus und installieren Abhängigkeiten; verwende daher nur eine vertrauenswürdige Quelle.
 
@@ -230,4 +230,4 @@ Dieses Projekt ist ein unabhängiges Community-Projekt zur Untersuchung von TB2-
 
 ## Zentrales Buildsystem
 
-`packaging/build.py` enthält die gemeinsame PyInstaller-Konfiguration für lokale Builds und beide GitHub-Workflows. `packaging/Build_EXE.bat` bleibt als einziger Build-Starter erhalten. Alternativ: `python packaging/build.py all --local`; einzelne Ziele: `textfinder`, `textcounter`, `analyzer`. Mit `--dry-run` werden die Befehle ohne Build angezeigt.
+`packaging/build.py` enthält die gemeinsame PyInstaller-Konfiguration für lokale Builds und beide GitHub-Workflows. `packaging/Build_EXE.bat` bleibt als einziger Build-Starter erhalten. Alternativ: `py -3.12 packaging/build.py all --local`; einzelne Ziele: `textfinder`, `textcounter`, `analyzer`. Mit `--dry-run` werden die Befehle ohne Build angezeigt.
