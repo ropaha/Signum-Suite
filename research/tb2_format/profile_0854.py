@@ -43,7 +43,7 @@ def glyph_geometry(d,q):
     # provisional magnitude guard to flag likely record misalignment.
     return all(1e-8<=abs(real48(d[q+k:q+k+6]))<=1e8 for k in (58,64))
 
-def probe(d, object_delta=None, tail=None, object_reader=None, header_size=545, glyph_size=98, glyph_total_offset=None):
+def probe(d, object_delta=None, tail=None, object_reader=None, header_size=545, glyph_size=98, glyph_total_offset=None, line_size=287):
     if tail is None:
         tail = TAIL[:4] if d[:4] == bytes.fromhex('5008cdab') else TAIL
     tail_delta = len(tail) - len(TAIL)
@@ -114,13 +114,13 @@ def probe(d, object_delta=None, tail=None, object_reader=None, header_size=545, 
         row["parsed_objects"]+=1
     row["text_start"]=p
     for _ in range(lines):
-        if p+287>len(d):
+        if p+line_size>len(d):
             return stop("short_line")
         n=d[p]
-        count=d[p+286]
-        if not n or not FONT.fullmatch(d[p+1:p+1+n].decode("latin-1")) or d[p+285]!=1:
+        count=d[p+line_size-1]
+        if not n or not FONT.fullmatch(d[p+1:p+1+n].decode("latin-1")) or d[p+line_size-2]!=1:
             return stop("unknown_line")
-        end=p+287
+        end=p+line_size
         for _ in range(count):
             q=end
             if q+glyph_size>len(d):
