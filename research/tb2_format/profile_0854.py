@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 MAGIC=bytes.fromhex("5408cdab")
-FONT=re.compile(r"[\w .\\\\-]{1,255}")
+FONT=re.compile(r"[\w ().\\\\-]{1,255}")
 TAIL=bytes.fromhex("ffffffff78000000")
 
 def motion_photo(d,j,end):
