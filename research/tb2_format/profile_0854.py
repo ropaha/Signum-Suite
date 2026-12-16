@@ -1,4 +1,4 @@
-"""V22b: narrow sequential probe for ABCD0854; unknown layouts are reported."""
+"""V22c: narrow sequential probe for ABCD0854; unknown layouts are reported."""
 import argparse
 import json
 import re
@@ -75,6 +75,11 @@ def probe(d):
                     end=p+613+3*n
             if end>len(d) or d[end-8:end]!=TAIL:
                 return stop("unknown_object")
+            # Historical SOCKEL: six dimension bytes follow the ordinary tail.
+            if kind==12 and options==0x0d and d[p+57:p+69]==b"\x0bSOCKEL V1.0":
+                if end+6>len(d):
+                    return stop("short_sockel")
+                end+=6
         p=end
         row["parsed_objects"]+=1
     row["text_start"]=p
