@@ -11,6 +11,15 @@ from parse_lines import MAGIC
 
 ONE = struct.pack("<d", 1.0)
 
+IDENTITY = (1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)
+EMPTY_SUFFIX = struct.pack("<I16d",1,*IDENTITY)+bytes(6)
+
+def empty_group(data):
+    if data.startswith(MAGIC) and data.endswith(EMPTY_SUFFIX):
+        return dict(start=len(data)-len(EMPTY_SUFFIX)+4,end=len(data)-5,
+                    matrix=IDENTITY,count=0,lines=[])
+    return None
+
 def discover(data):
     groups = []
     end = 0
@@ -32,6 +41,10 @@ def discover(data):
         if len(found) == count:
             groups.extend(found)
             end = pos
+    if not groups:
+        empty=empty_group(data)
+        if empty is not None:
+            groups.append(empty)
     return groups
 
 def compare(data):

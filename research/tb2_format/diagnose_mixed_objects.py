@@ -32,7 +32,7 @@ def empty_candidates(d):
 def inspect(d):
     reason,objects=mixed(d)
     groups=discover(d)
-    empty=empty_candidates(d) if not groups else []
+    empty=empty_candidates(d) if not groups or all(g["count"]==0 for g in groups) else []
     limit=(groups or empty)[0]["start"]-4 if groups or empty else len(d)
     start=objects[0]["offset"] if objects else limit
     known={o["offset"] for o in objects}
@@ -72,7 +72,8 @@ def main():
             item=inspect(d)
             reason=item["reason"]
             reasons[reason]+=1
-            if reason=="no_text_groups": empty_counts["strict_candidate" if item["empty_candidates"] else "unresolved"]+=1
+            if item["empty_candidates"]: empty_counts["recognized"]+=1
+            elif reason=="no_text_groups": empty_counts["unresolved"]+=1
             if reason=="header_variant_provisional": header_tails[item["header_tail"]]+=1
             if reason=="zero_provisional": zero_counters[str(item["counter"])]+=1
             extra_types.update(x["kind"] for x in item["extra"])
