@@ -1,4 +1,4 @@
-"""V22c: narrow sequential probe for ABCD0854; unknown layouts are reported."""
+"""V23: narrow sequential probe for ABCD0854; unknown layouts are reported."""
 import argparse
 import json
 import re
@@ -56,20 +56,25 @@ def probe(d):
         if p+613>len(d):
             return stop("short_object")
         kind=struct.unpack_from("<I",d,p+40)[0]
-        if d[p+102:p+111]==b"\x08IMAGESTN":
+        if d[p+102:p+111] in (b"\x08IMAGESTN", b"\x08IMAGEBMP"):
             j=p+1162
-            if j>len(d) or d[j:j+3]!=b"\xff\xd8\xff":
+            if j+14>len(d) or (d[j:j+3]!=b"\xff\xd8\xff" and d[j:j+2]!=b"BM"):
                 return stop("unknown_image")
             size=struct.unpack_from("<I",d,j-260)[0]
             end=j+size+268
-            if size<4 or end>len(d) or d[end-8:end]!=TAIL or (d[j+size-2:j+size]!=b"\xff\xd9" and not motion_photo(d,j,j+size)):
+            if size<4 or end>len(d) or d[end-8:end]!=TAIL:
+                return stop("image_boundary")
+            if d[j:j+2]==b"BM":
+                if size<14 or struct.unpack_from("<I",d,j+2)[0]!=size:
+                    return stop("image_boundary")
+            elif d[j+size-2:j+size]!=b"\xff\xd9" and not motion_photo(d,j,j+size):
                 return stop("image_boundary")
         else:
             options=struct.unpack_from("<I",d,p+36)[0]
             n=struct.unpack_from("<I",d,p+69)[0]
             end=p+613
             if d[end-8:end]!=TAIL:
-                if kind==3 and options==0x40f:
+                if kind in (1,2,3) and options==0x40f:
                     end=p+648+n
                 elif kind==2 and options==0x42e:
                     end=p+613+3*n
