@@ -24,7 +24,7 @@ def variable(d,p,limit):
         if end>limit or d[p+57:p+69]!=b"\x0bSOCKEL V1.0": return None
         return dict(offset=p,kind=kind,options=options,name="SOCKEL V1.0",end=end,
                     dimensions=struct.unpack_from("<3H",d,end-6))
-    if kind not in (2,4,13,14): return None
+    if kind not in (1,2,4,13,14): return None
     n=u32(d,p+69)
     if not n or n%5: return None
     q=p+77+n
@@ -38,8 +38,10 @@ def variable(d,p,limit):
             return None
         return dict(offset=p,kind=kind,options=options,name=name.decode("ascii"),
                     contours=n//5,end=q+832,embedded=True)
-    if kind==4:
-        if not d.startswith(b"\x08IMAGEBMP",q): return None
+    if kind in (1,4):
+        name="IMAGESTN" if kind==1 else "IMAGEBMP"
+        marker=b"\x08"+name.encode("ascii")
+        if not d.startswith(marker,q): return None
         size=u32(d,q+800)
         ext=d[q+804:q+809].upper()
         if size and ext in (b"\x04.JPG",b"\x04.BMP"):
@@ -51,15 +53,15 @@ def variable(d,p,limit):
             if ext==b"\x04.JPG":
                 if size<4 or d[image:image+3]!=b"\xff\xd8\xff" or d[tail-2:tail]!=b"\xff\xd9": return None
             elif size<54 or d[image:image+2]!=b"BM" or u32(d,image+2)!=size: return None
-            return dict(offset=p,kind=kind,options=options,name="IMAGEBMP",contours=n//5,
+            return dict(offset=p,kind=kind,options=options,name=name,contours=n//5,
                         end=end,image_format=ext[2:].decode("ascii"),image_size=size,image_offset=image)
         end=q+1088
-        if end>limit or not d.startswith(b"\x08IMAGEBMP",q): return None
+        if end>limit or not d.startswith(marker,q): return None
         if d[end-32:end]!=b"\x00"*4+b"\xff"*4+b"\x78"+b"\x00"*23: return None
         length=d[q+288]
         path=d[q+289:q+289+length].decode("latin-1")
-        if not path.lower().endswith(".bmp") or any(ord(c)<32 for c in path): return None
-        return dict(offset=p,kind=kind,options=options,name="IMAGEBMP",
+        if not path.lower().endswith((".bmp",".jpg") if kind==1 else (".bmp",)) or any(ord(c)<32 for c in path): return None
+        return dict(offset=p,kind=kind,options=options,name=name,
                     bitmap_path=path,contours=n//5,end=end)
     name=b"\x04TEXT" if kind==13 else b"\x03DIM"
     if not d.startswith(name,q): return None
@@ -86,7 +88,7 @@ def mixed(d):
     if not groups: return "no_text_groups",[]
     end=groups[0]["start"]-4
     candidates={}
-    for m in re.finditer(rb"[\x02\x04\x0c\x0d\x0e]\x00\x00\x00",d[:end]):
+    for m in re.finditer(rb"[\x01\x02\x04\x0c\x0d\x0e]\x00\x00\x00",d[:end]):
         p=m.start()-40
         if p>=end: break
         if p<0: continue
@@ -131,7 +133,7 @@ def main():
                 kinds[o["kind"]]+=1
                 if "name" in o:
                     variants["embedded_contour" if o.get("embedded") and o["name"]!="MITTELPUNKT" else o["name"]]+=1
-                if "image_format" in o: variants["IMAGEBMP_"+o["image_format"]]+=1
+                if "image_format" in o: variants[o["name"]+"_"+o["image_format"]]+=1
                 if o["kind"]==13:
                     ident=o["identifier"]
                     texts["paired" if ident and dims[ident]==1 else "standalone" if not ident else "unresolved_link"]+=1

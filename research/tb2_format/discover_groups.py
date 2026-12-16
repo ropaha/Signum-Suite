@@ -18,6 +18,14 @@ def empty_group(data):
     if data.startswith(MAGIC) and data.endswith(EMPTY_SUFFIX):
         return dict(start=len(data)-len(EMPTY_SUFFIX)+4,end=len(data)-5,
                     matrix=IDENTITY,count=0,lines=[])
+    # Observed preview trailer: five bytes, complete BMP, 196 trailing bytes.
+    prefix=EMPTY_SUFFIX[:-5]+bytes(4)+b"\x01BM"
+    for m in re.finditer(re.escape(prefix),data):
+        bmp=m.end()-2
+        if bmp+54>len(data): continue
+        size=struct.unpack_from("<I",data,bmp+2)[0]
+        if size>=54 and bmp+size+196==len(data):
+            return dict(start=m.start()+4,end=bmp-5,matrix=IDENTITY,count=0,lines=[])
     return None
 
 def discover(data):

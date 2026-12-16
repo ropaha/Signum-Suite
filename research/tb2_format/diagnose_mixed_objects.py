@@ -2,7 +2,7 @@
 import argparse,json,re,struct
 from collections import Counter
 from pathlib import Path
-from discover_groups import discover
+from discover_groups import discover,empty_group
 from parse_mixed_objects import mixed,variable
 from parse_objects import read_object,SIZE
 from parse_lines import MAGIC
@@ -16,18 +16,14 @@ def inventory(d,limit):
         p=m.start()-40
         kind=d[m.start()]
         obj=read_object(d,p) if kind in (1,2) and p+SIZE<=limit else None
-        if obj is None and kind in (2,4,12,13,14): obj=variable(d,p,limit)
+        if obj is None and kind in (1,2,4,12,13,14): obj=variable(d,p,limit)
         if obj:
             found.append((p,obj.get("end",p+SIZE),kind))
     return found
 
 def empty_candidates(d):
-    # Strict observed layout: one identity group, zero lines, five zero trailer bytes.
-    identity=struct.pack("<16d",1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)
-    suffix=struct.pack("<I",1)+identity+bytes(6)
-    if d.endswith(suffix):
-        return [dict(start=len(d)-len(suffix)+4,end=len(d)-5,count=0)]
-    return []
+    group=empty_group(d)
+    return [dict(start=group["start"],end=group["end"],count=0)] if group else []
 
 def inspect(d):
     reason,objects=mixed(d)
