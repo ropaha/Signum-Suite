@@ -1,4 +1,4 @@
-"""V38: probe ABCD0725 with short header and fixed 587-byte glyphs."""
+"""V39: probe ABCD0725 with short header and fixed 587-byte glyphs."""
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -19,6 +19,8 @@ def main():
     totals = Counter(files=len(files), matched=0, errors=0)
     outcomes = Counter()
     samples = defaultdict(list)
+    warnings = Counter()
+    warning_samples = []
     for f in files:
         try:
             with f.open("rb") as stream:
@@ -28,6 +30,13 @@ def main():
                 d = MAGIC + stream.read()
             status, row = probe(d, object_reader=object_0830, header_size=36, glyph_size=587, glyph_total_offset=32)
             outcomes[status] += 1
+            if row.get('glyph_count_warning'):
+                warnings[row['glyph_count_warning']] += 1
+                if len(warning_samples) < 10:
+                    sample = dict(row)
+                    if args.include_paths:
+                        sample['file'] = str(f)
+                    warning_samples.append(sample)
             if len(samples[status]) < 10:
                 if args.include_paths:
                     row["file"] = str(f)
@@ -36,9 +45,9 @@ def main():
             totals["errors"] += 1
             if len(samples["error"]) < 10:
                 samples["error"].append(dict(error=str(exc)))
-    report = dict(version="V38", format="ABCD0725", baseline="ABCD0830 V35", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples))
+    report = dict(version="V39", format="ABCD0725", baseline="ABCD0830 V35", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples), warnings=dict(warnings), warning_samples=warning_samples)
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(report["totals"], report["outcomes"])
+    print(report["totals"], report["outcomes"], report["warnings"])
     return int(bool(totals["errors"]))
 
 if __name__ == "__main__":
