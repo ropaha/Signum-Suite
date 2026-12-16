@@ -3,7 +3,7 @@ import argparse,json,re,struct
 from collections import Counter
 from pathlib import Path
 from discover_groups import discover,empty_group
-from parse_mixed_objects import mixed,variable
+from parse_mixed_objects import mixed,variable,object_boundary,tail_value
 from parse_objects import read_object,SIZE
 from parse_lines import MAGIC
 
@@ -29,7 +29,8 @@ def inspect(d):
     reason,objects=mixed(d)
     groups=discover(d)
     empty=empty_candidates(d) if not groups or all(g["count"]==0 for g in groups) else []
-    limit=(groups or empty)[0]["start"]-4 if groups or empty else len(d)
+    limit=object_boundary(d)
+    if limit is None: limit=len(d)
     start=objects[0]["offset"] if objects else limit
     known={o["offset"] for o in objects}
     dims=Counter(o["identifier"] for o in objects if o["kind"]==14 and o["identifier"])
@@ -44,7 +45,7 @@ def inspect(d):
     if reason in ("counter_mismatch","zero_provisional","no_text_groups","ambiguous") or reason=="header_variant_provisional" or links:
         extra=[dict(offset=p,end=e,kind=k) for p,e,k in inventory(d,limit) if p not in known]
     return dict(reason=reason,parsed=len(objects),boundary=start,counter=d[start-1] if start else None,
-                header_match=start>=32 and d[start-32:start]==HEADER,
+                header_match=tail_value(d,start) is not None,
                 extra=extra,links=links,empty_candidates=empty,
                 header_tail=d[max(0,start-32):start].hex())
 

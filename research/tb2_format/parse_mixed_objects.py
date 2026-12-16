@@ -1,5 +1,5 @@
 """Research-only mixed object reader; never changes source files."""
-import argparse,json,re,struct
+import argparse,json,re,struct,math
 from collections import Counter
 from pathlib import Path,PureWindowsPath
 from discover_groups import discover
@@ -16,6 +16,27 @@ def string(d,p,limit):
     if n>limit-p-4: raise ValueError("string length")
     return d[p+4:p+4+n],p+4+n
 
+def tail_value(d,end):
+    if end<32 or end>len(d): return None
+    t=d[end-32:end]
+    if t[:12]!=bytes(4)+b"\xff"*4+b"\x78"+bytes(3) or t[20:]!=bytes(12): return None
+    value=struct.unpack_from("<d",t,12)[0]
+    return value if math.isfinite(value) else None
+
+def preview_boundary(d):
+    # Zero group count followed by the observed BMP preview and 196-byte trailer.
+    for m in re.finditer(rb"\x00{8}\x01BM",d):
+        p=m.end()-2
+        if p+54>len(d): continue
+        size=u32(d,p+2)
+        if size>=54 and p+size+196==len(d) and u32(d,p+14)==40:
+            return p-9
+    return None
+
+def object_boundary(d):
+    groups=discover(d)
+    return groups[0]["start"]-4 if groups else preview_boundary(d)
+
 def variable(d,p,limit):
     if p<0 or p+77>limit: return None
     options,kind=struct.unpack_from("<II",d,p+36)
@@ -30,9 +51,15 @@ def variable(d,p,limit):
     q=p+77+n
     if q+832>limit: return None
     if kind==2:
-        if d[q+804:q+812]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
         length=d[q]
         name=d[q+1:q+1+length]
+        if options in (0x0040040f,0x0050040f) and name.lower().endswith(b".orn") and not any(c<32 for c in name):
+            ends=[e for e in (q+832,q+847) if e<=limit and tail_value(d,e) is not None]
+            if len(ends)!=1: return None
+            end=ends[0]
+            return dict(offset=p,kind=kind,options=options,name="ORN",source_path=name.decode("latin-1"),
+                        contours=n//5,end=end,embedded=True,tail_double=tail_value(d,end))
+        if d[q+804:q+812]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
         if not ((options==0x0040042e and name==b"MITTELPUNKT" and n==10)
                 or (options==0x0040040d and re.fullmatch(rb"[0-9]+/KASTEN [0-9.]+",name))):
             return None
@@ -57,12 +84,12 @@ def variable(d,p,limit):
                         end=end,image_format=ext[2:].decode("ascii"),image_size=size,image_offset=image)
         end=q+1088
         if end>limit or not d.startswith(marker,q): return None
-        if d[end-32:end]!=b"\x00"*4+b"\xff"*4+b"\x78"+b"\x00"*23: return None
+        if tail_value(d,end) is None: return None
         length=d[q+288]
         path=d[q+289:q+289+length].decode("latin-1")
-        if not path.lower().endswith((".bmp",".jpg") if kind==1 else (".bmp",)) or any(ord(c)<32 for c in path): return None
+        if not path.lower().endswith((".bmp",".jpg")) or any(ord(c)<32 for c in path): return None
         return dict(offset=p,kind=kind,options=options,name=name,
-                    bitmap_path=path,contours=n//5,end=end)
+                    bitmap_path=path,contours=n//5,end=end,tail_double=tail_value(d,end))
     name=b"\x04TEXT" if kind==13 else b"\x03DIM"
     if not d.startswith(name,q): return None
     if d[q+804:q+812]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
@@ -84,9 +111,8 @@ def variable(d,p,limit):
     except (ValueError,struct.error): return None
 
 def mixed(d):
-    groups=discover(d)
-    if not groups: return "no_text_groups",[]
-    end=groups[0]["start"]-4
+    end=object_boundary(d)
+    if end is None: return "no_text_groups",[]
     candidates={}
     for m in re.finditer(rb"[\x01\x02\x04\x0c\x0d\x0e]\x00\x00\x00",d[:end]):
         p=m.start()-40
@@ -107,7 +133,7 @@ def mixed(d):
     objects.reverse()
     if not objects: return "zero_provisional",objects
     if end and d[end-1]==len(objects): return "count_match",objects
-    if end>=32 and d[end-32:end]==b"\x00"*4+b"\xff"*4+b"\x78"+b"\x00"*23:
+    if tail_value(d,end) is not None:
         return "header_variant_provisional",objects
     return "counter_mismatch",objects
 
