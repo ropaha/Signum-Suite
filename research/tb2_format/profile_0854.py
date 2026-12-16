@@ -43,8 +43,9 @@ def glyph_geometry(d,q):
     # provisional magnitude guard to flag likely record misalignment.
     return all(1e-8<=abs(real48(d[q+k:q+k+6]))<=1e8 for k in (58,64))
 
-def probe(d):
-    object_delta = -6 if d[:4] == bytes.fromhex('5108cdab') else 0
+def probe(d, object_delta=None):
+    if object_delta is None:
+        object_delta = -6 if d[:4] == bytes.fromhex('5108cdab') else 0
     if len(d)<545:
         return "short_header",{}
     lines,objects=d[543:545]
