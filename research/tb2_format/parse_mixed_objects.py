@@ -61,10 +61,17 @@ def variable(d,p,limit):
                         contours=n//5,end=end,embedded=True,tail_double=tail_value(d,end))
         if d[q+804:q+812]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
         if not ((options==0x0040042e and name==b"MITTELPUNKT" and n==10)
-                or (options==0x0040040d and re.fullmatch(rb"[0-9]+/KASTEN [0-9.]+",name))):
+                or (options in (0x0000040d,0x0040040d) and re.fullmatch(rb" ?[0-9]+/KASTEN [0-9]+(?:\.[0-9]+)?",name) and tail_value(d,q+832) is not None))):
             return None
         return dict(offset=p,kind=kind,options=options,name=name.decode("ascii"),
                     contours=n//5,end=q+832,embedded=True)
+    if kind==1 and options==0x0000040f:
+        length=d[q]
+        source=d[q+1:q+1+length]
+        end=q+847
+        if source.lower().endswith(b".stn") and not any(c<32 for c in source) and tail_value(d,end) is not None and end<=limit:
+            return dict(offset=p,kind=kind,options=options,name="STN",source_path=source.decode("latin-1"),
+                        contours=n//5,end=end,embedded=True,tail_double=tail_value(d,end))
     if kind in (1,4):
         name="IMAGESTN" if kind==1 else "IMAGEBMP"
         marker=b"\x08"+name.encode("ascii")
