@@ -1,4 +1,4 @@
-"""V21: narrow sequential probe for ABCD0854; unknown layouts are reported."""
+"""V22a: narrow sequential probe for ABCD0854; unknown layouts are reported."""
 import argparse
 import json
 import re
@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 MAGIC=bytes.fromhex("5408cdab")
-FONT=re.compile(rb"[A-Za-z0-9_ .\\\\-]{1,255}")
+FONT=re.compile(r"[\w .\\\\-]{1,255}")
 TAIL=bytes.fromhex("ffffffff78000000")
 
 def motion_photo(d,j,end):
@@ -30,6 +30,18 @@ def motion_photo(d,j,end):
         if p==end and {b"ftyp",b"moov",b"mdat"}<=seen:
             return True
     return False
+
+def real48(raw):
+    exponent=raw[0]
+    if not exponent:
+        return 0.0
+    mantissa=int.from_bytes(raw[1:],"little")
+    return (-1 if mantissa>>39 else 1)*(1+(mantissa&((1<<39)-1))/2**39)*2.0**(exponent-129)
+
+def glyph_geometry(d,q):
+    # These are numeric fields, not magic signatures. Keep a broad
+    # provisional magnitude guard to flag likely record misalignment.
+    return all(1e-8<=abs(real48(d[q+k:q+k+6]))<=1e8 for k in (58,64))
 
 def probe(d):
     if len(d)<545:
@@ -71,13 +83,13 @@ def probe(d):
             return stop("short_line")
         n=d[p]
         count=d[p+286]
-        if not n or not FONT.fullmatch(d[p+1:p+1+n]) or d[p+285]!=1:
+        if not n or not FONT.fullmatch(d[p+1:p+1+n].decode("latin-1")) or d[p+285]!=1:
             return stop("unknown_line")
         end=p+287+98*count
         if end>len(d):
             return stop("short_glyphs")
         for q in range(p+287,end,98):
-            if d[q+58] not in (0x7f,0x80,0x81,0x82,0x83) or d[q+64:q+67] not in (b"\x81\x00\x00",b"\x81\x55\x55",b"\x80\xff\xff"):
+            if not glyph_geometry(d,q):
                 row.update(glyph_offset=q,glyph_marker=d[q+58],glyph_signature=d[q+64:q+67].hex(),font=d[p+1:p+1+n].decode("latin-1"))
                 return stop("unknown_glyph")
         row["parsed_lines"]+=1
