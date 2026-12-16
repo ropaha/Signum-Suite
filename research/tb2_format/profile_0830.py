@@ -32,7 +32,7 @@ def object_0830(d, p):
         if p+598 > len(d):
             return "short_text_object", p
         return "ok", p+598+d[p+597]
-    if kind == 12 and options == 0x0d and (d[p+57:p+69] == b"\x0bSOCKEL V1.0" or (d[:4] == bytes.fromhex("0005cdab") and d[p+57:p+64] == b"\x06SOCKEL")):
+    if kind == 12 and options == 0x0d and (d[p+57:p+69] == b"\x0bSOCKEL V1.0" or (d[:4] in (bytes.fromhex("0005cdab"), bytes.fromhex("5003cdab")) and d[p+57:p+64] == b"\x06SOCKEL")):
         return "ok", p+345
     if kind == 2 and options in (0x42e, 0x42f, 0x142f):
         n = struct.unpack_from("<I", d, p+69)[0]
