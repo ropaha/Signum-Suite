@@ -1,0 +1,91 @@
+"""V20: narrow sequential probe for ABCD0854; unknown layouts are reported."""
+import argparse
+import json
+import re
+import struct
+from collections import Counter, defaultdict
+from pathlib import Path
+
+MAGIC=bytes.fromhex("5408cdab")
+FONT=re.compile(rb"[A-Za-z0-9_ .-]{1,255}")
+TAIL=bytes.fromhex("ffffffff78000000")
+
+def probe(d):
+    if len(d)<545:
+        return "short_header",{}
+    lines,objects=d[543:545]
+    p=545
+    row=dict(lines=lines,objects=objects,parsed_objects=0,parsed_lines=0,glyphs=0)
+    def stop(status):
+        row.update(offset=p,next_bytes=d[p:p+24].hex(),remaining=len(d)-p)
+        return status,row
+    for _ in range(objects):
+        if p+613>len(d):
+            return stop("short_object")
+        kind=struct.unpack_from("<I",d,p+40)[0]
+        if d[p+102:p+111]==b"\x08IMAGESTN":
+            j=p+1162
+            if j>len(d) or d[j:j+3]!=b"\xff\xd8\xff":
+                return stop("unknown_image")
+            size=struct.unpack_from("<I",d,j-260)[0]
+            end=j+size+268
+            if size<4 or end>len(d) or d[j+size-2:j+size]!=b"\xff\xd9" or d[end-8:end]!=TAIL:
+                return stop("image_boundary")
+        else:
+            end=p+613
+            if d[end-8:end]!=TAIL:
+                return stop("unknown_object")
+        p=end
+        row["parsed_objects"]+=1
+    row["text_start"]=p
+    for _ in range(lines):
+        if p+287>len(d):
+            return stop("short_line")
+        n=d[p]
+        count=d[p+286]
+        if not n or not FONT.fullmatch(d[p+1:p+1+n]) or d[p+285]!=1:
+            return stop("unknown_line")
+        end=p+287+98*count
+        if end>len(d):
+            return stop("short_glyphs")
+        if any(d[q+58] not in (0x80,0x81,0x82) or d[q+64:q+67]!=b"\x81\x00\x00" for q in range(p+287,end,98)):
+            return stop("unknown_glyph")
+        row["parsed_lines"]+=1
+        row["glyphs"]+=count
+        p=end
+    return stop("equal_eof" if p==len(d) else "trailing_data")
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("paths",nargs="+",type=Path)
+    ap.add_argument("--output",required=True,type=Path)
+    ap.add_argument("--include-paths",action="store_true")
+    args=ap.parse_args()
+    files=sorted({f for p in args.paths for f in (p.rglob("*") if p.is_dir() else [p]) if f.is_file() and f.suffix.lower() in (".tb2",".tbl")})
+    totals=Counter(files=len(files),matched=0,errors=0)
+    outcomes=Counter()
+    samples=defaultdict(list)
+    for f in files:
+        try:
+            with f.open("rb") as stream:
+                if stream.read(4)!=MAGIC:
+                    continue
+                d=MAGIC+stream.read()
+            totals["matched"]+=1
+            status,row=probe(d)
+            outcomes[status]+=1
+            if len(samples[status])<10:
+                if args.include_paths:
+                    row["file"]=str(f)
+                samples[status].append(row)
+        except (OSError,ValueError,struct.error) as exc:
+            totals["errors"]+=1
+            if len(samples["error"])<10:
+                samples["error"].append(dict(error=str(exc)))
+    report=dict(totals=dict(totals),outcomes=dict(outcomes),samples=dict(samples))
+    args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
+    print(report["totals"],report["outcomes"])
+    return int(bool(totals["errors"]))
+
+if __name__=="__main__":
+    raise SystemExit(main())
