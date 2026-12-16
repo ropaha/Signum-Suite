@@ -1,4 +1,4 @@
-"""V23: narrow sequential probe for ABCD0854; unknown layouts are reported."""
+"""V24: narrow sequential probe for ABCD0854; unknown layouts are reported."""
 import argparse
 import json
 import re
@@ -56,7 +56,12 @@ def probe(d):
         if p+613>len(d):
             return stop("short_object")
         kind=struct.unpack_from("<I",d,p+40)[0]
-        if d[p+102:p+111] in (b"\x08IMAGESTN", b"\x08IMAGEBMP"):
+        if d[p:p+5]==b"\x04SYS1":
+            n=d[p+259]
+            end=p+908+n
+            if not n or end>len(d) or not d[p+260:p+260+n].isdigit() or d[end-43:end-35]!=TAIL:
+                return stop("unknown_sys1")
+        elif d[p+102:p+111] in (b"\x08IMAGESTN", b"\x08IMAGEBMP"):
             j=p+1162
             if j+14>len(d) or (d[j:j+3]!=b"\xff\xd8\xff" and d[j:j+2]!=b"BM"):
                 return stop("unknown_image")
@@ -74,9 +79,9 @@ def probe(d):
             n=struct.unpack_from("<I",d,p+69)[0]
             end=p+613
             if d[end-8:end]!=TAIL:
-                if kind in (1,2,3) and options==0x40f:
+                if kind in (1,2,3) and options in (0x40f,0x4040f,0x40e,0xc0f):
                     end=p+648+n
-                elif kind==2 and options==0x42e:
+                elif kind==2 and options in (0x42e,0x42f,0x142f):
                     end=p+613+3*n
             if end>len(d) or d[end-8:end]!=TAIL:
                 return stop("unknown_object")
