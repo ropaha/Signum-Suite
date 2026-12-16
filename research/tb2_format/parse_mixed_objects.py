@@ -138,7 +138,7 @@ def variable(d,p,limit):
             return dict(offset=p,kind=kind,options=options,name="ORN",source_path=name.decode("latin-1"),
                         contours=n//5,end=end,embedded=True,tail_double=tail_value(d,end))
         if d[q+804:q+812]!=b"\xff"*4+b"\x78\x00\x00\x00": return None
-        if not ((options in (0x0040042e,0x0000042f) and name==b"MITTELPUNKT" and n==10)
+        if not ((options in (0x0040042e,0x0000042f,0x0040042f) and name==b"MITTELPUNKT" and n==10)
                 or (options in (0x0000040d,0x0040040d) and re.fullmatch(rb" ?[0-9]+/KASTEN [0-9]+(?:\.[0-9]+)?",name) and tail_value(d,q+832) is not None)):
             return None
         return dict(offset=p,kind=kind,options=options,name=name.decode("ascii"),
