@@ -43,7 +43,7 @@ def glyph_geometry(d,q):
     # provisional magnitude guard to flag likely record misalignment.
     return all(1e-8<=abs(real48(d[q+k:q+k+6]))<=1e8 for k in (58,64))
 
-def probe(d, object_delta=None, tail=None):
+def probe(d, object_delta=None, tail=None, object_reader=None):
     if tail is None:
         tail = TAIL[:4] if d[:4] == bytes.fromhex('5008cdab') else TAIL
     tail_delta = len(tail) - len(TAIL)
@@ -58,6 +58,15 @@ def probe(d, object_delta=None, tail=None):
         row.update(offset=p,next_bytes=d[p:p+24].hex(),remaining=len(d)-p)
         return status,row
     for _ in range(objects):
+        if object_reader is not None:
+            status, end = object_reader(d, p)
+            if status != 'ok':
+                return stop(status)
+            if not p < end <= len(d):
+                return stop('invalid_object_end')
+            p = end
+            row['parsed_objects'] += 1
+            continue
         if p+613+object_delta+tail_delta>len(d):
             return stop("short_object")
         kind=struct.unpack_from("<I",d,p+40)[0]
