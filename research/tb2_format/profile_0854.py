@@ -43,16 +43,16 @@ def glyph_geometry(d,q):
     # provisional magnitude guard to flag likely record misalignment.
     return all(1e-8<=abs(real48(d[q+k:q+k+6]))<=1e8 for k in (58,64))
 
-def probe(d, object_delta=None, tail=None, object_reader=None):
+def probe(d, object_delta=None, tail=None, object_reader=None, header_size=545, glyph_size=98, glyph_total_offset=None):
     if tail is None:
         tail = TAIL[:4] if d[:4] == bytes.fromhex('5008cdab') else TAIL
     tail_delta = len(tail) - len(TAIL)
     if object_delta is None:
         object_delta = -6 if d[:4] in (bytes.fromhex('5108cdab'), bytes.fromhex('5008cdab')) else 0
-    if len(d)<545:
+    if len(d)<header_size:
         return "short_header",{}
-    lines,objects=d[543:545]
-    p=545
+    lines,objects=d[header_size-2:header_size]
+    p=header_size
     row=dict(lines=lines,objects=objects,parsed_objects=0,parsed_lines=0,glyphs=0,variable_glyphs=0)
     def stop(status):
         row.update(offset=p,next_bytes=d[p:p+24].hex(),remaining=len(d)-p)
@@ -123,9 +123,9 @@ def probe(d, object_delta=None, tail=None, object_reader=None):
         end=p+287
         for _ in range(count):
             q=end
-            if q+98>len(d):
+            if q+glyph_size>len(d):
                 return stop("short_glyphs")
-            if d[q+36:q+38] in (b"\x0f\x04", b"\x0d\x04"):
+            if glyph_size == 98 and d[q+36:q+38] in (b"\x0f\x04", b"\x0d\x04"):
                 nbytes=struct.unpack_from("<I",d,q+69)[0]
                 size=149+nbytes
                 if not nbytes or nbytes%5 or q+size>len(d):
@@ -133,7 +133,7 @@ def probe(d, object_delta=None, tail=None, object_reader=None):
                     return stop("invalid_variable_glyph")
                 row["variable_glyphs"]+=1
             elif glyph_geometry(d,q):
-                size=98
+                size=glyph_size
             else:
                 row.update(glyph_offset=q,glyph_marker=d[q+58],glyph_signature=d[q+64:q+67].hex(),font=d[p+1:p+1+n].decode("latin-1"))
                 return stop("unknown_glyph")
@@ -141,6 +141,10 @@ def probe(d, object_delta=None, tail=None, object_reader=None):
         row["parsed_lines"]+=1
         row["glyphs"]+=count
         p=end
+    if glyph_total_offset is not None:
+        row["expected_glyphs"] = struct.unpack_from("<H", d, glyph_total_offset)[0]
+        if row["glyphs"] != row["expected_glyphs"]:
+            return stop("glyph_count_mismatch")
     return stop("equal_eof" if p==len(d) else "trailing_data")
 
 def main():
