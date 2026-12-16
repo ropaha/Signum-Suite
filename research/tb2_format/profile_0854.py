@@ -1,4 +1,4 @@
-"""V22a: narrow sequential probe for ABCD0854; unknown layouts are reported."""
+"""V22b: narrow sequential probe for ABCD0854; unknown layouts are reported."""
 import argparse
 import json
 import re
@@ -48,7 +48,7 @@ def probe(d):
         return "short_header",{}
     lines,objects=d[543:545]
     p=545
-    row=dict(lines=lines,objects=objects,parsed_objects=0,parsed_lines=0,glyphs=0)
+    row=dict(lines=lines,objects=objects,parsed_objects=0,parsed_lines=0,glyphs=0,variable_glyphs=0)
     def stop(status):
         row.update(offset=p,next_bytes=d[p:p+24].hex(),remaining=len(d)-p)
         return status,row
@@ -85,13 +85,24 @@ def probe(d):
         count=d[p+286]
         if not n or not FONT.fullmatch(d[p+1:p+1+n].decode("latin-1")) or d[p+285]!=1:
             return stop("unknown_line")
-        end=p+287+98*count
-        if end>len(d):
-            return stop("short_glyphs")
-        for q in range(p+287,end,98):
-            if not glyph_geometry(d,q):
+        end=p+287
+        for _ in range(count):
+            q=end
+            if q+98>len(d):
+                return stop("short_glyphs")
+            if d[q+36:q+38]==b"\x0f\x04":
+                nbytes=struct.unpack_from("<I",d,q+69)[0]
+                size=149+nbytes
+                if not nbytes or nbytes%5 or q+size>len(d):
+                    row.update(glyph_offset=q,contour_bytes=nbytes)
+                    return stop("invalid_variable_glyph")
+                row["variable_glyphs"]+=1
+            elif glyph_geometry(d,q):
+                size=98
+            else:
                 row.update(glyph_offset=q,glyph_marker=d[q+58],glyph_signature=d[q+64:q+67].hex(),font=d[p+1:p+1+n].decode("latin-1"))
                 return stop("unknown_glyph")
+            end=q+size
         row["parsed_lines"]+=1
         row["glyphs"]+=count
         p=end
