@@ -1,5 +1,5 @@
 """Research-only resource reader for fixed 889-byte ABCD1114 records."""
-import argparse,json,struct,re
+import argparse,json,struct
 from pathlib import Path,PureWindowsPath
 from collections import Counter
 from discover_groups import discover

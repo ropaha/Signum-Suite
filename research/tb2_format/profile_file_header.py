@@ -2,7 +2,6 @@
 import argparse
 import json
 import struct
-import math
 from pathlib import Path
 from collections import Counter
 from parse_lines import MAGIC, real48
