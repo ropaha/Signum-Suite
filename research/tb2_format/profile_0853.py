@@ -1,4 +1,4 @@
-"""V25: test ABCD0853 against the unchanged V24 ABCD0854 parser."""
+"""V26: test ABCD0853 using the extended shared legacy probe."""
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -35,7 +35,7 @@ def main():
             totals["errors"] += 1
             if len(samples["error"]) < 10:
                 samples["error"].append(dict(error=str(exc)))
-    report = dict(version="V25", format="ABCD0853", baseline="V24", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples))
+    report = dict(version="V26", format="ABCD0853", baseline="V26", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples))
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(report["totals"], report["outcomes"])
     return int(bool(totals["errors"]))
