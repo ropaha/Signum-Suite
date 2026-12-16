@@ -1,4 +1,4 @@
-"""V28: narrow sequential probe for ABCD0854; unknown layouts are reported."""
+"""V30: narrow sequential probe for ABCD0854; unknown layouts are reported."""
 import argparse
 import json
 import re
@@ -43,9 +43,12 @@ def glyph_geometry(d,q):
     # provisional magnitude guard to flag likely record misalignment.
     return all(1e-8<=abs(real48(d[q+k:q+k+6]))<=1e8 for k in (58,64))
 
-def probe(d, object_delta=None):
+def probe(d, object_delta=None, tail=None):
+    if tail is None:
+        tail = TAIL[:4] if d[:4] == bytes.fromhex('5008cdab') else TAIL
+    tail_delta = len(tail) - len(TAIL)
     if object_delta is None:
-        object_delta = -6 if d[:4] == bytes.fromhex('5108cdab') else 0
+        object_delta = -6 if d[:4] in (bytes.fromhex('5108cdab'), bytes.fromhex('5008cdab')) else 0
     if len(d)<545:
         return "short_header",{}
     lines,objects=d[543:545]
@@ -55,7 +58,7 @@ def probe(d, object_delta=None):
         row.update(offset=p,next_bytes=d[p:p+24].hex(),remaining=len(d)-p)
         return status,row
     for _ in range(objects):
-        if p+613+object_delta>len(d):
+        if p+613+object_delta+tail_delta>len(d):
             return stop("short_object")
         kind=struct.unpack_from("<I",d,p+40)[0]
         if d[p:p+5]==b"\x04SYS1":
@@ -64,16 +67,16 @@ def probe(d, object_delta=None):
             if not n or end>len(d) or not d[p+260:p+260+n].isdigit() or d[end-43:end-35]!=TAIL:
                 return stop("unknown_sys1")
         elif d[p+102:p+111] in (b"\x08IMAGESTN", b"\x08IMAGEBMP"):
-            if p+914+object_delta<=len(d) and d[p+902+object_delta:p+906+object_delta]==b"\x00"*4 and d[p+906+object_delta:p+914+object_delta]==TAIL:
-                p+=914+object_delta
+            if p+914+object_delta+tail_delta<=len(d) and d[p+902+object_delta:p+906+object_delta]==b"\x00"*4 and d[p+906+object_delta:p+914+object_delta+tail_delta]==tail:
+                p+=914+object_delta+tail_delta
                 row["parsed_objects"]+=1
                 continue
             j=p+1162+object_delta
             if j+14>len(d) or (d[j:j+3]!=b"\xff\xd8\xff" and d[j:j+2]!=b"BM"):
                 return stop("unknown_image")
             size=struct.unpack_from("<I",d,j-260)[0]
-            end=j+size+268
-            if size<4 or end>len(d) or d[end-8:end]!=TAIL:
+            end=j+size+268+tail_delta
+            if size<4 or end>len(d) or d[end-len(tail):end]!=tail:
                 return stop("image_boundary")
             if d[j:j+2]==b"BM":
                 if size<14 or struct.unpack_from("<I",d,j+2)[0]!=size:
@@ -83,15 +86,15 @@ def probe(d, object_delta=None):
         else:
             options=struct.unpack_from("<I",d,p+36)[0]
             n=struct.unpack_from("<I",d,p+69)[0]
-            end=p+613+object_delta
-            if d[end-8:end]!=TAIL:
+            end=p+613+object_delta+tail_delta
+            if d[end-len(tail):end]!=tail:
                 if kind in (1,2,3) and options in (0x40f,0x4040f,0x40e,0xc0f):
-                    end=p+648+n+object_delta
+                    end=p+648+n+object_delta+tail_delta
                 elif kind==2 and options==0x40d:
-                    end=p+633+n+object_delta
+                    end=p+633+n+object_delta+tail_delta
                 elif kind==2 and options in (0x42e,0x42f,0x142f):
-                    end=p+613+3*n+object_delta
-            if end>len(d) or d[end-8:end]!=TAIL:
+                    end=p+613+3*n+object_delta+tail_delta
+            if end>len(d) or d[end-len(tail):end]!=tail:
                 return stop("unknown_object")
             # Historical SOCKEL: six dimension bytes follow the ordinary tail.
             if kind==12 and options==0x0d and d[p+57:p+69]==b"\x0bSOCKEL V1.0":
@@ -158,7 +161,7 @@ def main():
             totals["errors"]+=1
             if len(samples["error"])<10:
                 samples["error"].append(dict(error=str(exc)))
-    report=dict(version="V28",format="ABCD0854",totals=dict(totals),outcomes=dict(outcomes),samples=dict(samples))
+    report=dict(version="V30",format="ABCD0854",totals=dict(totals),outcomes=dict(outcomes),samples=dict(samples))
     args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(report["totals"],report["outcomes"])
     return int(bool(totals["errors"]))
