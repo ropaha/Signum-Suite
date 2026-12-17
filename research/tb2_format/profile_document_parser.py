@@ -1,4 +1,4 @@
-"""V75: structural document parser corpus validation."""
+"""V76: structural document parser corpus validation."""
 import argparse
 import json
 from collections import Counter
@@ -15,7 +15,7 @@ def main():
     ap.add_argument("--output", required=True, type=Path)
     ap.add_argument("--include-paths", action="store_true")
     ap.add_argument("--fonts", type=Path)
-    ap.add_argument("--format", choices=("ABCD1114", "ABCD0820", "ABCD0830", "ABCD0850", "ABCD0851", "ABCD0853", "ABCD0854"), default="ABCD1114")
+    ap.add_argument("--format", choices=("ABCD1114", "ABCD0350", "ABCD0500", "ABCD0725", "ABCD0820", "ABCD0830", "ABCD0850", "ABCD0851", "ABCD0853", "ABCD0854"), default="ABCD1114")
     args = ap.parse_args()
     if args.fonts is not None and not args.fonts.is_dir():
         ap.error("--fonts must be a directory")
@@ -25,6 +25,7 @@ def main():
     totals = Counter(files=len(files), modern=0, errors=0, groups=0, lines=0, glyphs=0)
     outcomes, kinds, states = Counter(), Counter(), Counter()
     details = []
+    warnings, warning_details = Counter(), []
     validity_outcomes = Counter()
     exceptions = Counter()
     for f in files:
@@ -41,6 +42,10 @@ def main():
                 details.append(dict(status=doc.status.value,
                                     diagnostics=[vars(d) for d in doc.diagnostics], **path))
                 continue
+            for diagnostic in doc.diagnostics:
+                warnings[diagnostic.code] += 1
+                warning_details.append(dict(diagnostic=vars(diagnostic), expected_glyphs=doc.expected_glyphs,
+                                            stored_glyphs=doc.stored_count, **path))
             if resources is not None:
                 doc = classify_document(doc, resources[0], resources[2])
                 local = Counter(g.state.value for g in doc.glyphs)
@@ -55,8 +60,9 @@ def main():
         except Exception as exc:
             totals["errors"] += 1
             details.append(dict(status="error", error=repr(exc), **path))
-    report = dict(version="V75", format=args.format, totals=dict(totals), outcomes=dict(outcomes),
+    report = dict(version="V76", format=args.format, totals=dict(totals), outcomes=dict(outcomes),
                   kinds=dict(kinds), states=dict(states), details=details,
+                  warnings=dict(warnings), warning_details=warning_details,
                   validity_outcomes=dict(validity_outcomes), exceptions=dict(exceptions),
                   font_keys=len(resources[0]) if resources is not None else None,
                   rejected_fonts=resources[1] if resources is not None else [])
