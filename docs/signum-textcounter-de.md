@@ -1,5 +1,7 @@
 # Signum Textcounter
 
+Die Zeichenzählung verwendet die gespeicherten Schriftzeilen der Dateistruktur. Leerzeichen werden nicht gezählt. Unvollständig lesbare Dokumente werden nicht mit Teilzählungen berücksichtigt.
+
 Lokales Anwenderprogramm zur Ermittlung von Zeichen- und Zeilenanzahlen nach Schriftart in TB2-/TBL-Dateien. Start über `TB2_Textcounter.py` oder `TB2_Textcounter.exe`.
 
 ![Programmoberfläche](../images/screenshots/signum-textcounter-de.png)
@@ -30,7 +32,7 @@ Weitere Informationen: [Ressourcenkatalog](../README.md#ressourcenkatalog).
 
 ## Grenzen und Datenschutz
 
-Die Auswertung erfolgt lokal und verändert keine Originaldateien. Unbekannte Dateimuster oder Sonderzeichen können zu unvollständigen oder abweichenden Zählergebnissen führen.
+Die Auswertung erfolgt lokal und verändert keine Originaldateien.
 
 Bei Problemen siehe [Fehler melden](../README.md#fehler-melden).
 
