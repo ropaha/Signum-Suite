@@ -1,4 +1,4 @@
-"""V85: compare production Finder with CP850 structural line search."""
+"""V86: compare production Finder with CP850 structural line search."""
 import argparse
 from collections import Counter
 import json
@@ -36,14 +36,17 @@ def main():
     ap.add_argument("--term", action="append", required=True)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--case-sensitive", action="store_true")
+    ap.add_argument("--both-cases", action="store_true")
     ap.add_argument("--include-paths", action="store_true")
     args = ap.parse_args()
     if not args.root.is_dir() or any(not t.strip() for t in args.term):
         ap.error("Existing root and nonempty terms required")
-    queries = [(term, whole, pattern(term, args.case_sensitive, whole))
-               for term in dict.fromkeys(args.term) for whole in (False, True)]
-    results = [dict(term=term, whole_word=whole, counts=Counter(), differences=[],
-                    production_seconds=0., structure_search_seconds=0.) for term, whole, _ in queries]
+    queries = [(term, case, whole, pattern(term, case, whole))
+               for term in dict.fromkeys(args.term)
+               for case in ((False, True) if args.both_cases else (args.case_sensitive,))
+               for whole in (False, True)]
+    results = [dict(term=term, case_sensitive=case, whole_word=whole, counts=Counter(), differences=[],
+                    production_seconds=0., structure_search_seconds=0.) for term, case, whole, _ in queries]
     files = sorted(f for f in args.root.rglob("*") if f.is_file() and f.suffix.lower() in (".tb2", ".tbl"))
     seconds, statuses = Counter(), Counter()
     errors = []
@@ -62,9 +65,9 @@ def main():
             data = mask_resource_paths(raw)
             spans = jpeg_ranges(data)
             seconds["production_prepare"] += perf_counter()-t
-            for (term, whole, regex), result in zip(queries, results):
+            for (term, case, whole, regex), result in zip(queries, results):
                 t = perf_counter()
-                old = search_data(data, term, args.case_sensitive, whole, spans=spans)
+                old = search_data(data, term, case, whole, spans=spans)
                 result["production_seconds"] += perf_counter()-t
                 t = perf_counter()
                 hits = matches(lines, regex)
@@ -89,11 +92,11 @@ def main():
         finally:
             if i % 100 == 0 or i == len(files):
                 print(f"{i}/{len(files)}", flush=True)
-    report = dict(version="V85", files=len(files), case_sensitive=args.case_sensitive,
+    report = dict(version="V86", files=len(files), case_sensitive=None if args.both_cases else args.case_sensitive,
                   statuses=statuses, seconds=seconds, errors=errors, queries=results)
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     for result in results:
-        print(result["term"], result["whole_word"], dict(result["counts"]))
+        print(result["term"], result["case_sensitive"], result["whole_word"], dict(result["counts"]))
     return int(bool(errors))
 
 
