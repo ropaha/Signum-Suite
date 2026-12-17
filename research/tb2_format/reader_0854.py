@@ -1,7 +1,8 @@
-"""V74: historical ABCD085x structural adapter."""
+"""V75: historical ABCD0820/0830 and ABCD085x structural adapter."""
 import struct
 from document_model import Document, Diagnostic, Glyph, GlyphKind, TextLine, TextGroup, ParseStatus
 from profile_0854 import probe
+from profile_0830 import object_0830
 
 
 def read_glyph(data, q, size):
@@ -19,13 +20,15 @@ def read_glyph(data, q, size):
 
 def read_085x(data: bytes) -> Document:
     fmt = {bytes.fromhex(m): f"ABCD{v}" for m, v in (
+        ("2008cdab", "0820"), ("3008cdab", "0830"),
         ("5008cdab", "0850"), ("5108cdab", "0851"),
         ("5308cdab", "0853"), ("5408cdab", "0854"),
     )}.get(data[:4])
     if fmt is None:
-        raise ValueError("Not an ABCD085x signature")
+        raise ValueError("Not a supported ABCD08xx signature")
     try:
-        status, row = probe(data, collect=True)
+        object_reader = object_0830 if fmt in ("ABCD0820", "ABCD0830") else None
+        status, row = probe(data, object_reader=object_reader, collect=True)
         if status != "equal_eof":
             return Document(fmt, ParseStatus.INCOMPLETE if status.startswith("short_") else ParseStatus.INVALID,
                             diagnostics=(Diagnostic(status, "Historical structure not fully read", row.get("offset")),))
