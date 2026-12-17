@@ -4,7 +4,9 @@ from pathlib import Path
 from threading import Event
 import hashlib
 
-from tb2.counter import counter_lines, count_characters
+from tb2.counter import count_characters
+from tb2.document_parser import parse_document
+from tb2.document_model import ParseStatus
 from tb2.metadata import extract_metadata
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
@@ -56,31 +58,38 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None, 
         try:
             data = path.read_bytes()
             meta = extract_metadata(data)
-            key = meta["file_version"] or "unknown"
+            doc = parse_document(data)
+            key = doc.format_id if doc.format_id != "UNKNOWN" else (meta["file_version"] or "unknown")
             group = formats.setdefault(key, Counter())
             group["files"] += 1
             from tb2.jpeg_fast import jpeg_ranges
-            spans = jpeg_ranges(data)
-            lines, warnings = counter_lines(data, "fast", spans=spans)
+            complete = doc.status == ParseStatus.COMPLETE
+            lines = [(line.font, line.original_codes) for line in doc.lines if line.glyphs] if complete else []
+            if doc.format_id == "FA408904":
+                lines = [(font, codes.replace(b" ", b"\xfa")) for font, codes in lines]
+            codes = tuple(sorted({d.code for d in doc.diagnostics} | ({doc.status.value} if not complete else set())))
+            warnings = codes
+            spans = jpeg_ranges(data) if index_resources is not None else None
             if index_resources is not None:
                 for ref in check_resources(index_resources, inventory, data, [font for font, _ in lines], warnings, spans=spans):
                     resource_counts[ref["status"]] += 1
                     if resource_details is not None and ref["status"] not in ("found", "system_font"):
                         resource_details.append((str(path.absolute()), ref))
             chars = count_characters(lines)
+            group["unreadable"] += not complete
+            totals["unreadable"] += not complete
             group["characters"] += chars
             group["lines"] += len(lines)
             group["with_warnings"] += bool(warnings)
-            group["without_lines"] += not lines
+            group["without_lines"] += complete and not lines
             totals["characters"] += chars
             totals["lines"] += len(lines)
             totals["with_warnings"] += bool(warnings)
-            totals["without_lines"] += not lines
-            codes = tuple(sorted({warning_code(w) for w in warnings}))
+            totals["without_lines"] += complete and not lines
             warning_counts.update(codes)
             if codes:
                 format_warning_counts.setdefault(key, Counter()).update(codes)
-            if details is not None and (warnings or not lines):
+            if details is not None and warnings:
                 details.append((str(path.absolute()), key, chars, len(lines), bool(warnings), codes))
                 if fingerprints is not None:
                     fingerprints[str(path.absolute())] = hashlib.sha256(data).hexdigest()
@@ -93,7 +102,7 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None, 
     return {
         "schema": 2,
         "analyzer_version": APP_VERSION,
-        "mode": "fast",
+        "mode": "structure",
         "complete": not stop.is_set() and not errors and totals["processed"] == len(paths),
         "discovered": len(paths),
         "directories": directories,
