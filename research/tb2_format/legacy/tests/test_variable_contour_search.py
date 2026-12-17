@@ -1,7 +1,7 @@
-from tb2.jpeg_fast import search_data
-from tb2.search_engine import contains_term
-from tb2.whole_words import contains_whole_word
-from tb2.muster import variable_contour_lines
+from research.tb2_format.legacy.jpeg_search import search_data
+from research.tb2_format.legacy.search_engine import contains_term
+from research.tb2_format.legacy.whole_words import contains_whole_word
+from research.tb2_format.legacy.muster import variable_contour_lines
 
 
 def document():

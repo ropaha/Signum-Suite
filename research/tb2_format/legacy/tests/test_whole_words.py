@@ -1,7 +1,7 @@
 """Regressionstests für die Ganzwortsuche."""
 import unittest
-from tb2.whole_words import contains_whole_word
-from tb2.jpeg_fast import search_data
+from research.tb2_format.legacy.whole_words import contains_whole_word
+from research.tb2_format.legacy.jpeg_search import search_data
 
 def glyphs(text, stride=106):
     data = bytearray(stride * len(text) + 12)

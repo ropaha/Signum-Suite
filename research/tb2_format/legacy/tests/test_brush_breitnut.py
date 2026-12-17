@@ -1,5 +1,5 @@
 import unittest
-from tb2.muster import extract_counter_lines, _glyph_counter_profile
+from research.tb2_format.legacy.muster import extract_counter_lines, _glyph_counter_profile
 
 class HistoricalGlyphTests(unittest.TestCase):
     def check_line(self, font, glyphs, stride, marker):

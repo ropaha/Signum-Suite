@@ -1,5 +1,5 @@
 import unittest
-from tb2.muster import extract_counter_lines, _glyph_variable_contour_72
+from research.tb2_format.legacy.muster import extract_counter_lines, _glyph_variable_contour_72
 
 class VariableEvaTests(unittest.TestCase):
     def fixture(self):
@@ -36,7 +36,7 @@ class VariableEvaTests(unittest.TestCase):
 
     def test_jpeg_skip_preserves_version(self):
         from unittest.mock import patch
-        from tb2.counter import counter_lines
+        from research.tb2_format.legacy.counter import counter_lines
         data, _ = self.fixture()
         prefix = bytes.fromhex("5308cdab") + bytes(100)
         document = prefix + bytes(data[4:])

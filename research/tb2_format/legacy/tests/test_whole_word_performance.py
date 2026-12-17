@@ -3,7 +3,7 @@ import statistics
 import time
 import unittest
 
-from tb2.whole_words import contains_whole_word
+from research.tb2_format.legacy.whole_words import contains_whole_word
 
 
 class WholeWordScalingTests(unittest.TestCase):

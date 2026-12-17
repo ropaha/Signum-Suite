@@ -1,7 +1,7 @@
 """Seeded differential tests against the pre-refactoring pattern loops."""
 import random
 
-from tb2.glyphs import (
+from research.tb2_format.legacy.glyphs import (
     find_all,
     glyph_80_marker_80, has_glyph_80_marker_80_pattern,
     glyph_80_marker_81, has_glyph_80_marker_81_pattern,

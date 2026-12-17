@@ -1,7 +1,7 @@
 """Verify fixed profile definitions against the previous search and validator order."""
 import random
 
-from tb2.glyphs import PROFILES, WHOLE_WORD_PROFILES, fixed_glyph_profiles
+from research.tb2_format.legacy.glyphs import PROFILES, WHOLE_WORD_PROFILES, fixed_glyph_profiles
 
 
 LEGACY = (

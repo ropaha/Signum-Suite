@@ -1,5 +1,5 @@
 import unittest
-from tb2.muster import extract_counter_lines
+from research.tb2_format.legacy.muster import extract_counter_lines
 
 class AnalyzerFontProfiles(unittest.TestCase):
     def fixture(self, font, glyphs, marker, header="1411cdab"):

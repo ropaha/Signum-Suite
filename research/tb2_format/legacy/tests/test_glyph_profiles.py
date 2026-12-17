@@ -1,8 +1,8 @@
 """Characterization tests for existing glyph search profiles."""
 import unittest
 
-from tb2.search_engine import contains_term
-from tb2.whole_words import contains_whole_word
+from research.tb2_format.legacy.search_engine import contains_term
+from research.tb2_format.legacy.whole_words import contains_whole_word
 
 
 # Independent fixtures: do not derive expected markers from production profiles.
