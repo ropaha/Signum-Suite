@@ -14,6 +14,7 @@ from tkinter import ttk, filedialog, messagebox
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata, summarize_metadata
 from tb2.counter import structural_counter_lines, add_font_count
+from tb2.document_parser import detect_format
 from tb2.window_position import center_window
 from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -33,7 +34,7 @@ from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_catalog import load_catalog
 from tb2.resource_validation import ResourceIndex
 from tb2.folder_combobox import FolderCombobox
-from tb2.settings import load_last_folder, load_export_folder, remember_export_folder, load_option, bind_option
+from tb2.settings import load_last_folder, load_export_folder, remember_export_folder
 
 REFERENCE_SCHEMA = 2
 REFERENCE_MODE = "structure"
@@ -124,6 +125,7 @@ def scan(root, mode, stop, notify):
             row["sha256"] = hashlib.sha256(data).hexdigest()
             row["size"] = len(data)
             row["metadata"] = extract_metadata(data)
+            row["metadata"]["file_version"] = detect_format(data) or row["metadata"]["file_version"]
             from tb2.jpeg_fast import jpeg_ranges
             spans = jpeg_ranges(data) if catalog.digest else None
             lines, warnings = structural_counter_lines(data)
