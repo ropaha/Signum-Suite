@@ -1,4 +1,4 @@
-"""V55: compare historical header counts with current FN3 resources."""
+"""V56: compare historical header counts with current FN3 resources."""
 import argparse
 import json
 import re
@@ -56,6 +56,7 @@ def main():
     unresolved_fonts = Counter()
     details = []
     by_font_year = Counter()
+    uppercase_fallbacks = Counter()
     for f in files:
         try:
             with f.open("rb") as stream:
@@ -84,10 +85,14 @@ def main():
                     if c == 0xfa:
                         spaces += 1
                         continue
-                    if not variants or len({c in v for v in variants}) != 1:
+                    upper = c - 32 if 0x61 <= c <= 0x7a else c
+                    present = {c in v or upper in v for v in variants}
+                    if not variants or len(present) != 1:
                         unknown[font] += 1
-                    elif c not in variants[0]:
+                    elif not next(iter(present)):
                         missing[f"{font}:{c:02X}"] += 1
+                    elif upper != c and all(c not in v and upper in v for v in variants):
+                        uppercase_fallbacks[f"{font}:{c:02X}"] += 1
                 p = start+count*gs
             delta = row["glyphs"]-row["expected_glyphs"]
             absent = sum(missing.values())
@@ -113,9 +118,9 @@ def main():
         except (OSError, ValueError, struct.error) as exc:
             totals["errors"] += 1
             details.append(dict(error=str(exc), **({"file":str(f)} if args.include_paths else {})))
-    report = dict(version="V55", totals=dict(totals), font_keys=len(fonts),
+    report = dict(version="V56", totals=dict(totals), font_keys=len(fonts),
                   rejected_fonts=rejected, rejection_counts=dict(Counter(x['reason'] for x in rejected)), outcomes=outcomes,
-                  unresolved_fonts=unresolved_fonts,
+                  unresolved_fonts=unresolved_fonts, uppercase_fallbacks=dict(uppercase_fallbacks),
                   discrepancies_by_font_year=[dict(font=k[0], year=k[1], files=v) for k,v in sorted(by_font_year.items())], details=details)
     args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(report["totals"], dict(outcomes))
