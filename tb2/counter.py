@@ -37,3 +37,23 @@ def counter_lines(data, mode, *, spans=None):
     if not lines:
         warnings.append("Kein bekanntes Schriftformat gefunden: nicht als 0 Zeichen interpretieren.")
     return lines, warnings
+
+
+def structural_counter_lines(data):
+    """Return nonempty structural lines and diagnostics; never count partial data."""
+    from tb2.document_parser import parse_document
+    from tb2.document_model import ParseStatus
+
+    doc = parse_document(data)
+    warnings = [f"{d.code}: {d.message}" for d in doc.diagnostics]
+    if doc.status != ParseStatus.COMPLETE:
+        return [], [doc.status.value, *warnings]
+    lines = []
+    for line in doc.lines:
+        if not line.glyphs:
+            continue
+        codes = line.original_codes
+        if doc.format_id == "FA408904":
+            codes = codes.replace(b" ", b"\xfa")
+        lines.append((line.font, codes))
+    return lines, warnings
