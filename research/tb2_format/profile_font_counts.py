@@ -1,6 +1,7 @@
-"""V54: compare historical header counts with current FN3 resources."""
+"""V55: compare historical header counts with current FN3 resources."""
 import argparse
 import json
+import re
 import struct
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -23,7 +24,7 @@ def catalog(root):
             reason = "unsupported_extension"
         elif len(d) < 122:
             reason = "short_header"
-        elif not (d[1:12] == b'SIGNUM FONT' or d.startswith(b'\x07NoCoFNT\x00ONT')):
+        elif not (d[1:12] == b'SIGNUM FONT' or d.startswith(b'\x07NoCoFNT')):
             reason = "unknown_signature"
         elif d[85:89] not in (bytes.fromhex("1602cdab"), bytes(4)):
             reason = "unknown_version"
@@ -54,6 +55,7 @@ def main():
     outcomes = defaultdict(Counter)
     unresolved_fonts = Counter()
     details = []
+    by_font_year = Counter()
     for f in files:
         try:
             with f.open("rb") as stream:
@@ -98,6 +100,10 @@ def main():
             else:
                 result = "warning_unexplained" if delta else "new_discrepancy"
             outcomes[fmt][result] += 1
+            if result == "new_discrepancy":
+                year = next((part for part in reversed(f.parts[:-1]) if re.fullmatch(r"(?:19|20)\d{2}", part)), "unknown")
+                for font in {k.rsplit(":", 1)[0] for k in missing}:
+                    by_font_year[(font, year)] += 1
             if result != "matching":
                 details.append(dict(format=fmt, status=result, stored=row["glyphs"],
                                     expected=row["expected_glyphs"], delta=delta,
@@ -107,9 +113,10 @@ def main():
         except (OSError, ValueError, struct.error) as exc:
             totals["errors"] += 1
             details.append(dict(error=str(exc), **({"file":str(f)} if args.include_paths else {})))
-    report = dict(version="V54", totals=dict(totals), font_keys=len(fonts),
+    report = dict(version="V55", totals=dict(totals), font_keys=len(fonts),
                   rejected_fonts=rejected, rejection_counts=dict(Counter(x['reason'] for x in rejected)), outcomes=outcomes,
-                  unresolved_fonts=unresolved_fonts, details=details)
+                  unresolved_fonts=unresolved_fonts,
+                  discrepancies_by_font_year=[dict(font=k[0], year=k[1], files=v) for k,v in sorted(by_font_year.items())], details=details)
     args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(report["totals"], dict(outcomes))
     return int(bool(totals["errors"]))
