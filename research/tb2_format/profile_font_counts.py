@@ -20,7 +20,7 @@ def catalog(root):
         name = str(f.relative_to(root))
         if (f.suffix.lower() != ".fn3" or len(d) < 122
                 or not d.startswith(b"@SIGNUM FONT")
-                or d[80:84] != bytes.fromhex("1602cdab")
+                or d[85:89] != bytes.fromhex("1602cdab")
                 or not d[121] or 122+d[121] > len(d)
                 or len(set(d[122:122+d[121]])) != d[121]):
             rejected.append(name)
