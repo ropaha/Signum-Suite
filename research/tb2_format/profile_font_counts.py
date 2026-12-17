@@ -1,5 +1,6 @@
-"""V59: compare historical header counts with current FN3 resources."""
+"""V60: compare historical header counts with current FN3 resources."""
 import argparse
+import hashlib
 import json
 import re
 import struct
@@ -21,19 +22,32 @@ GLYPH_FALLBACKS = {
     "signum standard\\grotesk3": {0xe1: 0x42},
 }
 
+# Exact resource identity; Test-03 confirms that '?' and 's' are invalid.
+GROTESK2_SHA256 = "eb3a4900ed574aeb5529aed49a40142db8a264c11d0d00f49fe785acb6b7bdc4"
+GROTESK2_INVALID = frozenset((0x3f, 0x73))
+GROTESK2_FALLBACK = {0x84: 0x41, 0x8e: 0x41, 0x94: 0x4f,
+                     0x99: 0x4f, 0x81: 0x55, 0x9a: 0x55, 0xe1: 0x42}
+
 def key(name):
     return name.replace("/", "\\").casefold().removesuffix(".fn3")
 
 def catalog(root):
     fonts = defaultdict(list)
     rejected = []
+    verified_grotesk2 = set()
     for f in sorted(root.rglob("*")):
         if not f.is_file() or f.suffix.lower() not in (".fn3", ".fn2", ".fnt"):
             continue
         d = f.read_bytes()
         name = str(f.relative_to(root))
         reason = None
-        if f.suffix.lower() != ".fn3":
+        if f.suffix.lower() == ".fn3" and hashlib.sha256(d).hexdigest() == GROTESK2_SHA256:
+            fonts[key(name)].append(frozenset(d[122:165]) - GROTESK2_INVALID)
+            verified_grotesk2.add(key(name))
+            continue
+        if d.startswith(b"\x1fFONT-TABELLE NICHT GELADEN"):
+            reason = "font_not_loaded"
+        elif f.suffix.lower() != ".fn3":
             reason = "unsupported_extension"
         elif len(d) < 122:
             reason = "short_header"
@@ -50,7 +64,7 @@ def catalog(root):
                                  signature=d[:16].hex(), version=d[85:89].hex()))
             continue
         fonts[key(name)].append(frozenset(d[122:122+d[121]]))
-    return fonts, rejected
+    return fonts, rejected, verified_grotesk2
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
@@ -61,7 +75,7 @@ def main():
     args = ap.parse_args()
     if not args.fonts.is_dir():
         ap.error("--fonts must be a directory")
-    fonts, rejected = catalog(args.fonts)
+    fonts, rejected, verified_grotesk2 = catalog(args.fonts)
     files = sorted({f for p in args.paths for f in (p.rglob("*") if p.is_dir() else [p])
                     if f.is_file() and f.suffix.lower() in (".tb2",".tbl")})
     totals = Counter(files=len(files), matched=0, errors=0)
@@ -93,6 +107,7 @@ def main():
                 n, count = d[p], d[p+ls-1]
                 font = d[p+1:p+1+n].decode("latin-1")
                 variants = fonts.get(key(font), [])
+                special = key(font) in verified_grotesk2
                 start = p+ls
                 for q in range(start,start+count*gs,gs):
                     c = d[q+57]
@@ -101,6 +116,10 @@ def main():
                         continue
                     upper = c - 32 if 0x61 <= c <= 0x7a else UMLAUT_UPPER.get(c, c)
                     replacement = GLYPH_FALLBACKS.get(key(font), {}).get(c, c)
+                    if special:
+                        replacement = GROTESK2_FALLBACK.get(c, c)
+                        if c in GROTESK2_INVALID:
+                            upper = replacement = c
                     present = {c in v or upper in v or replacement in v for v in variants}
                     if not variants or len(present) != 1:
                         unknown[font] += 1
@@ -135,8 +154,8 @@ def main():
         except (OSError, ValueError, struct.error) as exc:
             totals["errors"] += 1
             details.append(dict(error=str(exc), **({"file":str(f)} if args.include_paths else {})))
-    report = dict(version="V59", totals=dict(totals), font_keys=len(fonts),
-                  rejected_fonts=rejected, rejection_counts=dict(Counter(x['reason'] for x in rejected)), outcomes=outcomes,
+    report = dict(version="V60", totals=dict(totals), font_keys=len(fonts),
+                  verified_grotesk2=sorted(verified_grotesk2), rejected_fonts=rejected, rejection_counts=dict(Counter(x['reason'] for x in rejected)), outcomes=outcomes,
                   unresolved_fonts=unresolved_fonts, uppercase_fallbacks=dict(uppercase_fallbacks), replacement_fallbacks=dict(replacement_fallbacks),
                   discrepancies_by_font_year=[dict(font=k[0], year=k[1], files=v) for k,v in sorted(by_font_year.items())], details=details)
     args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
