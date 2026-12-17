@@ -23,7 +23,7 @@ class HistoricalGlyphTests(unittest.TestCase):
                                  (code, 6, len(d), GlyphKind.EDITED))
 
     def test_family_dispatch(self):
-        for version in (0x0850, 0x0851, 0x0853, 0x0854):
+        for version in (0x0820, 0x0830, 0x0850, 0x0851, 0x0853, 0x0854):
             with self.subTest(version=version):
                 d = struct.pack("<HH", version, 0xabcd) + bytes(541)
                 doc = parse_document(d)
@@ -32,6 +32,30 @@ class HistoricalGlyphTests(unittest.TestCase):
                 self.assertEqual(doc.text_end, len(d))
                 self.assertEqual(doc.stored_count, 0)
                 self.assertEqual(parse_document(d[:4]).status, ParseStatus.INCOMPLETE)
+
+    def test_early_object_and_line(self):
+        for version in (0x0820, 0x0830):
+            with self.subTest(version=version):
+                header = bytearray(545)
+                struct.pack_into("<HH", header, 0, version, 0xabcd)
+                header[543:545] = bytes((1, 1))
+                obj = bytearray(339)
+                struct.pack_into("<II", obj, 36, 0x0f, 1)
+                obj[57:63] = b"\x05A.ORN"
+                line = bytearray(287)
+                line[:4] = b"\x03EVA"
+                line[285:287] = bytes((1, 1))
+                glyph = bytearray(98)
+                glyph[57] = 65
+                glyph[58] = glyph[64] = 129
+                raw = bytes(header + obj + line + glyph)
+                doc = parse_document(raw)
+                self.assertEqual(doc.status, ParseStatus.COMPLETE)
+                self.assertEqual(doc.text_end, len(raw))
+                self.assertEqual(doc.lines[0].font, "EVA")
+                self.assertEqual(doc.lines[0].original_codes, b"A")
+                self.assertEqual(doc.glyphs[0].offset, 545+339+287)
+                self.assertEqual(parse_document(raw[:-1]).status, ParseStatus.INCOMPLETE)
 
     def test_ordinary(self):
         d = bytearray(98)
