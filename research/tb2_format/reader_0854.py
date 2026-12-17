@@ -1,4 +1,4 @@
-"""V72: historical ABCD0854 structural adapter."""
+"""V73: historical ABCD085x structural adapter."""
 import struct
 from document_model import Document, Diagnostic, Glyph, GlyphKind, TextLine, TextGroup, ParseStatus
 from profile_0854 import probe
@@ -16,8 +16,13 @@ def read_glyph(data, q, size):
     return Glyph(data[q+77+n], q, size, GlyphKind.EDITED, options=options)
 
 
-def read_0854(data: bytes) -> Document:
-    fmt = "ABCD0854"
+def read_085x(data: bytes) -> Document:
+    fmt = {bytes.fromhex(m): f"ABCD{v}" for m, v in (
+        ("5008cdab", "0850"), ("5108cdab", "0851"),
+        ("5308cdab", "0853"), ("5408cdab", "0854"),
+    )}.get(data[:4])
+    if fmt is None:
+        raise ValueError("Not an ABCD085x signature")
     try:
         status, row = probe(data, collect=True)
         if status != "equal_eof":
@@ -39,3 +44,7 @@ def read_0854(data: bytes) -> Document:
         return Document(fmt, ParseStatus.COMPLETE, groups, tuple(diagnostics), text_end=row["offset"])
     except (ValueError, IndexError, struct.error) as exc:
         return Document(fmt, ParseStatus.INVALID, diagnostics=(Diagnostic("malformed_structure", str(exc)),))
+
+
+# Preserve the existing reader entry point.
+read_0854 = read_085x
