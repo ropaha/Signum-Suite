@@ -1,6 +1,6 @@
 import unittest
 
-from tb2.muster import historical_resource_document, extract_counter_lines
+from research.tb2_format.legacy.muster import historical_resource_document, extract_counter_lines
 
 
 class Resource613Tests(unittest.TestCase):

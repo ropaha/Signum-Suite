@@ -1,6 +1,6 @@
 import unittest
 
-import tb2.search_engine as MODULE
+import research.tb2_format.legacy.search_engine as MODULE
 
 
 class GlyphSearchTests(unittest.TestCase):

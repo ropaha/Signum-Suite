@@ -3,11 +3,11 @@ import random
 import re
 
 from tb2.word_boundaries import is_word_char
-from tb2.whole_words import (
+from research.tb2_format.legacy.whole_words import (
     _blocked_single_glyph, _glyph_match, _utf8_continuation,
     contains_whole_word,
 )
-from tb2.jpeg_fast import search_data
+from research.tb2_format.legacy.jpeg_search import search_data
 
 def previous_plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     # Only word-character edges require an adjacent word boundary.

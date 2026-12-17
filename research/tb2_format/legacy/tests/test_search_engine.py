@@ -5,8 +5,8 @@ import subprocess
 import sys
 import unittest
 
-from tb2.search_engine import contains_term
-from tb2.jpeg_fast import contains_term_fast, search_data
+from research.tb2_format.legacy.search_engine import contains_term
+from research.tb2_format.legacy.jpeg_search import contains_term_fast, search_data
 
 
 class SearchEngineTests(unittest.TestCase):
@@ -30,8 +30,8 @@ class SearchEngineTests(unittest.TestCase):
 
     def test_search_modules_do_not_import_the_gui(self):
         for module in (
-            "tb2.search_engine",
-            "tb2.whole_words",
+            "research.tb2_format.legacy.search_engine",
+            "research.tb2_format.legacy.whole_words",
             "tb2.jpeg_fast",
         ):
             with self.subTest(module=module):
