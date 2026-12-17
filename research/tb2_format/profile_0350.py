@@ -1,4 +1,4 @@
-"""V47: probe ABCD0350 with short header and fixed 80-byte glyphs."""
+"""V48: probe ABCD0350 with short header and fixed 80-byte glyphs."""
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -23,7 +23,7 @@ def object_0350(d, p):
         return "ok", p+136+d[p+135]
     if kind == 14 and options == 0x0f and d[p+57:p+61] == b"\x03DIM":
         return "ok", p+149
-    if kind == 2 and options == 0x142f:
+    if kind == 2 and options in (0x142f, 0x142e):
         count = struct.unpack_from("<I", d, p+69)[0]
         return "ok", p+114+3*count
     if kind == 0 and options == 0x0f and 0 < n <= 56:
@@ -38,10 +38,10 @@ def object_0350(d, p):
             return "ok", p+134+count
         return "unknown_object", p
     if kind == 2 and options == 0x80f and n == 0:
-        if d[p+58:p+73].lower() == b"\x00rn\\w_opre04.orn":
+        if d[p+58:p+74].lower() == b"\x00rn\\w_opre04.orn":
             return "ok", p+114
-    if ((kind in (1, 2) and options == 0x0e) or
-            (kind == 1 and options == 0x4080e)) and 0 < n <= 56:
+    if ((kind in (1, 2) and options in (0x0e, 0x80e)) or
+            (kind == 1 and options in (0x4080e, 0x4000e))) and 0 < n <= 56:
         if d[p+58:p+58+n].lower().endswith({1: b".stn", 2: b".orn"}[kind]):
             return "ok", p+114
     if kind in (1, 2, 3) and options in (0x0f, 0x80f, 0x4080f, 0x4000f) and 0 < n <= 56:
@@ -86,7 +86,7 @@ def main():
             totals["errors"] += 1
             if len(samples["error"]) < 10:
                 samples["error"].append(dict(error=str(exc)))
-    report = dict(version="V47", format="ABCD0350", baseline="ABCD0500 V41", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples), warnings=dict(warnings), warning_samples=warning_samples)
+    report = dict(version="V48", format="ABCD0350", baseline="ABCD0500 V41", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples), warnings=dict(warnings), warning_samples=warning_samples)
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(report["totals"], report["outcomes"], report["warnings"])
     return int(bool(totals["errors"]))
