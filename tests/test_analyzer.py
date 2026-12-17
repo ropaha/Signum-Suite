@@ -15,7 +15,7 @@ class AnalyzerTests(unittest.TestCase):
             root = Path(folder)
             (root / "PRIVATE_CUSTOMER.TB2").write_bytes(b"PRIVATE_TEXT")
             line = TextLine("PRIVATE_FONT", 0, tuple(
-                Glyph(code, offset, 1) for offset, code in enumerate(b"ABC\xfa")))
+                Glyph(code, offset, 1) for offset, code in enumerate(b"XYZ\xfa")))
             document = Document("ABCD1114", ParseStatus.COMPLETE,
                                 (TextGroup(None, (line,)),),
                                 (Diagnostic("glyph_count_mismatch", "PRIVATE_WARNING"),))
@@ -24,12 +24,13 @@ class AnalyzerTests(unittest.TestCase):
                 report = analyze(root, details=details)
             self.assertEqual(details, [(str(root / "PRIVATE_CUSTOMER.TB2"), "ABCD1114", 3, 1, True, ("glyph_count_mismatch",))])
             self.assertEqual(report["warning_counts"], {"glyph_count_mismatch": 1})
-            self.assertEqual(report["format_warning_counts"], {"unknown": {"other": 1}})
+            self.assertEqual(report["format_warning_counts"], {"ABCD1114": {"glyph_count_mismatch": 1}})
             self.assertTrue(report["complete"])
             self.assertEqual(report["totals"]["characters"], 3)
             self.assertEqual(report["totals"]["lines"], 1)
             self.assertNotIn("PRIVATE", json.dumps(report))
-            self.assertNotIn(str(root), json.dumps(report))
+            self.assertNotIn(str(root), json.dumps(report, ensure_ascii=False))
+            self.assertNotIn("XYZ", json.dumps(report))
 
     def test_warning_categories(self):
         for message, code in (
