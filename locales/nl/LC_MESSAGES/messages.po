@@ -1948,3 +1948,19 @@ msgstr "overgeslagen mappen/lijsten"
 
 #~ msgid "{prefix} Datei(en) geprüft | {count} erkannt"
 #~ msgstr "{prefix} bestand(en) gecontroleerd | {count} herkend"
+
+msgid "Liste speichern …"
+msgstr "Lijst opslaan …"
+
+msgid "Nicht unterstützte Dateiversionen"
+msgstr "Niet-ondersteunde bestandsversies"
+
+msgid "Dateien mit unbekannter Dateiversion oder unbekanntem Dateikopf konnten nicht verarbeitet werden."
+msgstr "Bestanden met een onbekende bestandsversie of bestandsheader konden niet worden verwerkt."
+
+msgid "Unbekannter Dateikopf"
+msgstr "Onbekende bestandsheader"
+
+#, python-brace-format
+msgid "Betroffene Dateien: {count}"
+msgstr "Betrokken bestanden: {count}"
