@@ -1948,3 +1948,19 @@ msgstr "skipped directories/lists"
 
 #~ msgid "{prefix} Datei(en) geprüft | {count} erkannt"
 #~ msgstr "{prefix} file(s) checked | {count} detected"
+
+msgid "Liste speichern …"
+msgstr "Save list …"
+
+msgid "Nicht unterstützte Dateiversionen"
+msgstr "Unsupported file versions"
+
+msgid "Dateien mit unbekannter Dateiversion oder unbekanntem Dateikopf konnten nicht verarbeitet werden."
+msgstr "Files with an unknown file version or header could not be processed."
+
+msgid "Unbekannter Dateikopf"
+msgstr "Unknown file header"
+
+#, python-brace-format
+msgid "Betroffene Dateien: {count}"
+msgstr "Affected files: {count}"
