@@ -8,6 +8,7 @@ from tkinter import ttk, filedialog, messagebox, font as tkfont
 from threading import Thread, Event
 from queue import Queue, Empty
 from tb2.directory_validation import validate_directory
+from tb2.unsupported_dialog import show_unsupported_files
 from tb2.analyzer import analyze, WARNING_LABELS
 from tb2.analyzer_resources import find_resource_root
 from tb2.analyzer_resource_dialog import show_resources
@@ -379,9 +380,13 @@ class App(tk.Tk):
                 details = []
                 fingerprints = {}
                 resource_details = []
+                unsupported = []
                 report = analyze(root, self.stop, progress, details=details, fingerprints=fingerprints,
-                                 resource_root=resource_root, resource_details=resource_details)
+                                 resource_root=resource_root, resource_details=resource_details,
+                                 unsupported_files=unsupported)
                 self.events.put(("done", (report, details, fingerprints, resource_details)))
+                if unsupported:
+                    self.events.put(("unsupported_files", unsupported))
             except Exception as exc:
                 self.events.put(("error", f"{type(exc).__name__}: {exc}"))
         self.worker = Thread(target=work, daemon=True)
@@ -395,6 +400,8 @@ class App(tk.Tk):
                     i, total = value
                     self.bar.configure(maximum=max(total, 1), value=i)
                     self.status_localized.set(lambda i=i, total=total: tr("Analysiere {current} / {total} Dateien").format(current=format_number(i), total=format_number(total)))
+                elif kind == "unsupported_files":
+                    show_unsupported_files(self, value)
                 else:
                     self.worker = None
                     if self.closing:
