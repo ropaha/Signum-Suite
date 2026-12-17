@@ -28,6 +28,8 @@ from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.folder_combobox import FolderCombobox
 from tb2.settings import load_last_folder, load_option, load_export_folder, remember_export_folder
+from tb2.unsupported_files import unsupported_file
+from tb2.unsupported_dialog import show_unsupported_files
 from tb2.structural_search import compile_query, search_bytes
 from pathlib import Path
 from tb2.window_geometry import remember_window
@@ -315,13 +317,18 @@ class App(tk.Tk):
         regex = compile_query(term, case_sensitive, whole_word)
         found: list[str] = []
         errors = 0
+        unsupported = []
         started = perf_counter()
         processed = 0
         for index, path in enumerate(files, start=1):
             if self.cancel_scan_event.is_set():
                 break
             try:
-                hit = search_bytes(path.read_bytes(), regex)
+                data = path.read_bytes()
+                entry = unsupported_file(path, data)
+                if entry is not None:
+                    unsupported.append(entry)
+                hit = search_bytes(data, regex)
                 if hit is None:
                     errors += 1
                 elif hit:
@@ -333,6 +340,8 @@ class App(tk.Tk):
             self.events.put(("progress", index, len(files), path.name))
         self.events.put(("finished", found, len(files), errors, perf_counter() - started,
                          processed, self.cancel_scan_event.is_set()))
+        if unsupported:
+            self.events.put(("unsupported_files", unsupported))
 
     def _poll_events(self):
         try:
@@ -400,6 +409,8 @@ class App(tk.Tk):
                             text=tr("Zugriffsprobleme ({count})").format(count=format_number(len(self.access_issues))))
                         self._issues_renderer()
                         self.issues_button.pack(side="left", padx=(8, 0), after=self.search_button)
+                elif event[0] == "unsupported_files":
+                    show_unsupported_files(self, event[1])
                 elif event[0] == "worker_error":
                     if self.exit_after_scan:
                         self.destroy()
