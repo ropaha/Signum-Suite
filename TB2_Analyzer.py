@@ -170,7 +170,7 @@ class App(tk.Tk):
                 continue
             checked += 1
             if not self.include_ignored.get():
-                for key, subtract in (("with_warnings", bool(warnings)), ("without_lines", not lines)):
+                for key, subtract in (("with_warnings", bool(warnings)), ("without_lines", not lines and not set(codes).intersection(("incomplete", "invalid", "unsupported")))):
                     groups[version][key] = groups[version].get(key, 0) - subtract
                     totals[key] = totals.get(key, 0) - subtract
         self.review_summary.set(tr("{open} offen | {checked} geprüft").format(open=format_number(len(self.details) - checked), checked=format_number(checked)))
@@ -236,7 +236,7 @@ class App(tk.Tk):
         titles = {col: titles[col] for col in columns}
         warning_labels = {code: tr(label) for code, label in WARNING_LABELS.items()}
         def reason(codes, lines):
-            return "; ".join(([ tr("Keine Zeilen") ] if not lines else []) + [warning_labels[c] for c in codes])
+            return "; ".join(([tr("Keine Zeilen")] if not lines and not set(codes).intersection(("incomplete", "invalid", "unsupported")) else []) + [warning_labels.get(c, c) for c in codes])
         def render(column=None):
             if column is not None:
                 sort[:] = next_sort(column, sort[0], sort[1], column in ("chars", "lines"))
