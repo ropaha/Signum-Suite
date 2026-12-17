@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from tb2.document_parser import detect_format
+from tb2.i18n import _
 
 
 @dataclass(frozen=True)
@@ -26,10 +27,11 @@ def format_report(entries):
     groups = {}
     for entry in entries:
         groups.setdefault((entry.known_family, entry.signature), set()).add(entry.path)
-    lines = ["Signum - unsupported file signatures", ""]
+    lines = [_("Nicht unterstützte Dateiversionen"), ""]
     for (known_family, signature), paths in sorted(groups.items(), reverse=True):
-        lines.append(f"{signature} ({'ABCD' if known_family else 'unknown header'})")
+        label = _("Dateiversion") if known_family else _("Unbekannter Dateikopf")
+        lines.append(f"{label}: {signature}")
         lines.extend(sorted(paths, key=lambda p: (p.casefold(), p)))
         lines.append("")
-    lines.append(f"Files: {sum(map(len, groups.values()))}")
+    lines.append(_("Betroffene Dateien: {count}").format(count=sum(map(len, groups.values()))))
     return "\n".join(lines) + "\n"
