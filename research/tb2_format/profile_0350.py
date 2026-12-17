@@ -1,4 +1,4 @@
-"""V45: probe ABCD0350 with short header and fixed 80-byte glyphs."""
+"""V46: probe ABCD0350 with short header and fixed 80-byte glyphs."""
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -17,6 +17,21 @@ def object_0350(d, p):
         if p + 120 > len(d):
             return "short_object", p
         return "ok", p+120
+    if kind == 13 and options == 0x0d and d[p+57:p+62] == b"\x04TEXT":
+        if p + 136 > len(d):
+            return "short_text_object", p
+        return "ok", p+136+d[p+135]
+    if kind == 14 and options == 0x0f and d[p+57:p+61] == b"\x03DIM":
+        return "ok", p+149
+    if kind == 2 and options == 0x142f:
+        count = struct.unpack_from("<I", d, p+69)[0]
+        return "ok", p+114+3*count
+    if kind == 0 and options == 0x0f and 0 < n <= 56:
+        if d[p+58:p+58+n].lower().endswith((b".orn", b".bau")):
+            return "ok", p+114
+    if kind in (1, 2) and options == 0x0d and 0 < n <= 56:
+        if d[p+58:p+58+n].lower().endswith({1: b".stn", 2: b".orn"}[kind]):
+            return "ok", p+114
     if kind in (1, 2, 3) and options in (0x0f, 0x80f, 0x4080f, 0x4000f) and 0 < n <= 56:
         name = d[p+58:p+58+n].lower()
         if name.endswith({1: b".stn", 2: b".orn", 3: b".bau"}[kind]):
@@ -59,7 +74,7 @@ def main():
             totals["errors"] += 1
             if len(samples["error"]) < 10:
                 samples["error"].append(dict(error=str(exc)))
-    report = dict(version="V45", format="ABCD0350", baseline="ABCD0500 V41", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples), warnings=dict(warnings), warning_samples=warning_samples)
+    report = dict(version="V46", format="ABCD0350", baseline="ABCD0500 V41", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples), warnings=dict(warnings), warning_samples=warning_samples)
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(report["totals"], report["outcomes"], report["warnings"])
     return int(bool(totals["errors"]))
