@@ -384,9 +384,9 @@ class App(tk.Tk):
                 report = analyze(root, self.stop, progress, details=details, fingerprints=fingerprints,
                                  resource_root=resource_root, resource_details=resource_details,
                                  unsupported_files=unsupported)
-                self.events.put(("done", (report, details, fingerprints, resource_details)))
                 if unsupported:
                     self.events.put(("unsupported_files", unsupported))
+                self.events.put(("done", (report, details, fingerprints, resource_details)))
             except Exception as exc:
                 self.events.put(("error", f"{type(exc).__name__}: {exc}"))
         self.worker = Thread(target=work, daemon=True)
@@ -401,7 +401,8 @@ class App(tk.Tk):
                     self.bar.configure(maximum=max(total, 1), value=i)
                     self.status_localized.set(lambda i=i, total=total: tr("Analysiere {current} / {total} Dateien").format(current=format_number(i), total=format_number(total)))
                 elif kind == "unsupported_files":
-                    show_unsupported_files(self, value)
+                    if not self.closing:
+                        self.after_idle(show_unsupported_files, self, value)
                 else:
                     self.worker = None
                     if self.closing:
