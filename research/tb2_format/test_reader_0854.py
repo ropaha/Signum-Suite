@@ -39,14 +39,28 @@ class HistoricalGlyphTests(unittest.TestCase):
         self.assertEqual(read_glyph(d, 0, 98).kind, GlyphKind.ORDINARY)
         self.assertEqual(read_glyph(d, 0, 98).code, 65)
 
+    def test_balken(self):
+        for n, code in ((190, 84), (3275, 75), (1085, 83)):
+            with self.subTest(n=n):
+                d = record(n, code, 0x040d)
+                g = read_glyph(b"prefix"+d, 6, len(d))
+                self.assertEqual((g.code, g.offset, g.size, g.kind, g.options),
+                                 (code, 6, len(d), GlyphKind.BALKEN, 0x040d))
+
     def test_unknown_options(self):
-        d = record(25, 44, 0x040d)
+        d = record(25, 44, 0x040e)
         self.assertIsNone(read_glyph(d, 0, len(d)))
 
     def test_invalid_span(self):
-        d = record(25, 44)
-        with self.assertRaises(ValueError):
-            read_glyph(d[:-1], 0, len(d))
+        for options in (0x040f, 0x040d):
+            with self.subTest(options=options):
+                d = record(25, 44, options)
+                with self.assertRaises(ValueError):
+                    read_glyph(d[:-1], 0, len(d))
+                for n in (0, 26):
+                    d = record(n, 44, options)
+                    with self.assertRaises(ValueError):
+                        read_glyph(d, 0, len(d))
 
 
 if __name__ == "__main__":
