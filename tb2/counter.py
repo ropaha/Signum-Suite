@@ -35,9 +35,3 @@ def structural_counter_lines(data):
             codes = codes.replace(b" ", b"\xfa")
         lines.append((line.font, codes))
     return lines, warnings
-
-
-def counter_lines(*args, **kwargs):
-    """Temporary compatibility wrapper for research callers."""
-    from research.tb2_format.legacy.counter import counter_lines as legacy
-    return legacy(*args, **kwargs)
