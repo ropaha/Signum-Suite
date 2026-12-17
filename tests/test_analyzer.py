@@ -6,6 +6,7 @@ from threading import Event
 from unittest.mock import patch
 
 from tb2.analyzer import analyze, warning_code
+from tb2.document_model import Document, Diagnostic, ParseStatus, Glyph, TextLine, TextGroup
 
 
 class AnalyzerTests(unittest.TestCase):
@@ -13,12 +14,16 @@ class AnalyzerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "PRIVATE_CUSTOMER.TB2").write_bytes(b"PRIVATE_TEXT")
-            with patch("tb2.analyzer.counter_lines", return_value=(
-                    [("PRIVATE_FONT", b"ABC\xfa")], ["PRIVATE_WARNING"])):
+            line = TextLine("PRIVATE_FONT", 0, tuple(
+                Glyph(code, offset, 1) for offset, code in enumerate(b"ABC\xfa")))
+            document = Document("ABCD1114", ParseStatus.COMPLETE,
+                                (TextGroup(None, (line,)),),
+                                (Diagnostic("glyph_count_mismatch", "PRIVATE_WARNING"),))
+            with patch("tb2.analyzer.parse_document", return_value=document):
                 details = []
                 report = analyze(root, details=details)
-            self.assertEqual(details, [(str(root / "PRIVATE_CUSTOMER.TB2"), "unknown", 3, 1, True, ("other",))])
-            self.assertEqual(report["warning_counts"], {"other": 1})
+            self.assertEqual(details, [(str(root / "PRIVATE_CUSTOMER.TB2"), "ABCD1114", 3, 1, True, ("glyph_count_mismatch",))])
+            self.assertEqual(report["warning_counts"], {"glyph_count_mismatch": 1})
             self.assertEqual(report["format_warning_counts"], {"unknown": {"other": 1}})
             self.assertTrue(report["complete"])
             self.assertEqual(report["totals"]["characters"], 3)
@@ -45,7 +50,7 @@ class AnalyzerTests(unittest.TestCase):
     def test_error_does_not_export_exception_message(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "private.TBL").write_bytes(b"abc")
-            with patch("tb2.analyzer.counter_lines", side_effect=ValueError("PRIVATE")):
+            with patch("tb2.analyzer.parse_document", side_effect=ValueError("PRIVATE")):
                 report = analyze(folder)
             self.assertFalse(report["complete"])
             self.assertEqual(report["errors"], {"analysis_error": 1})
