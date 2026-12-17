@@ -1948,3 +1948,19 @@ msgstr "cartelle/elenchi ignorati"
 
 #~ msgid "{prefix} Datei(en) geprüft | {count} erkannt"
 #~ msgstr "{prefix} file verificati | {count} rilevati"
+
+msgid "Liste speichern …"
+msgstr "Salva elenco …"
+
+msgid "Nicht unterstützte Dateiversionen"
+msgstr "Versioni dei file non supportate"
+
+msgid "Dateien mit unbekannter Dateiversion oder unbekanntem Dateikopf konnten nicht verarbeitet werden."
+msgstr "Non è stato possibile elaborare i file con versione o intestazione sconosciuta."
+
+msgid "Unbekannter Dateikopf"
+msgstr "Intestazione del file sconosciuta"
+
+#, python-brace-format
+msgid "Betroffene Dateien: {count}"
+msgstr "File interessati: {count}"
