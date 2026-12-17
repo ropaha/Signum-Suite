@@ -1,5 +1,4 @@
 """JPEG range detection and historical search comparison helpers."""
-from collections.abc import Iterator, Sequence
 
 
 def jpeg_ranges(data: bytes) -> list[tuple[int, int]]:
