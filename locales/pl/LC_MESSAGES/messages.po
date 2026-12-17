@@ -1948,3 +1948,19 @@ msgstr "pominięte foldery/listy"
 
 #~ msgid "{prefix} Datei(en) geprüft | {count} erkannt"
 #~ msgstr "Sprawdzone pliki: {prefix} | rozpoznano: {count}"
+
+msgid "Liste speichern …"
+msgstr "Zapisz listę …"
+
+msgid "Nicht unterstützte Dateiversionen"
+msgstr "Nieobsługiwane wersje plików"
+
+msgid "Dateien mit unbekannter Dateiversion oder unbekanntem Dateikopf konnten nicht verarbeitet werden."
+msgstr "Nie można było przetworzyć plików o nieznanej wersji lub nieznanym nagłówku."
+
+msgid "Unbekannter Dateikopf"
+msgstr "Nieznany nagłówek pliku"
+
+#, python-brace-format
+msgid "Betroffene Dateien: {count}"
+msgstr "Pliki, których dotyczy problem: {count}"
