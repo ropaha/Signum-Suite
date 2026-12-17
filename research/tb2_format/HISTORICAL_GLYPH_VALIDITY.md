@@ -19,7 +19,7 @@ The observed FN3 character table has a one-byte count at offset 121 and entries 
 
 ASCII lowercase may resolve to uppercase; CP850 umlaut lowercase may resolve to uppercase umlauts. Additional font-specific replacements are recorded in GLYPH_FALLBACKS in profile_font_counts.py (BREITNUT, ABLAGE\\GROTESK, ABLAGE\\EHRWAL, GROTESK3). Original stored codes must not be overwritten by display substitutions. FA is treated as a space, separately from glyph validity.
 
-GROTESK2 is accepted only for SHA256 eb3a4900ed574aeb5529aed49a40142db8a264c11d0d00f49fe785acb6b7bdc4. Its declared 43-entry table includes a duplicate T. The current research model excludes 3F and 73 and blocks uppercase fallback for these codes; Test-03 confirmed the missing lowercase s in the current display. The question-mark exclusion should remain subject to explicit control verification. Umlaut and sharp-s replacements are scoped to this resource identity.
+GROTESK2 is accepted only for SHA256 eb3a4900ed574aeb5529aed49a40142db8a264c11d0d00f49fe785acb6b7bdc4. Its declared 43-entry table includes a duplicate T. The current research model excludes 3F and 73 and blocks uppercase fallback for these codes; Test-03 confirmed the missing lowercase s in the current display. Test-04 confirms both lowercase s and question mark are invalid (V=F, zero width, height, PlusY and contour points). Umlaut and sharp-s replacements are scoped to this resource identity.
 
 V62 catalog: 1,802 keys; two rejected files: Demo-Bandzug/KASI.FN3 (unknown signature) and TTF/sw721lc.FN3 (font table not loaded). KASI is not generalized into the accepted signature rules.
 
@@ -45,3 +45,7 @@ PlusY zero is neither necessary nor sufficient for missing glyphs. Resource-deri
 Finder should preserve original stored text independently of font availability. Textcounter and Analyzer should distinguish stored records, spaces, resolved glyphs, missing glyphs and unresolved resources. Do not silently classify unknown resources as invalid or silently fall back to another parser. Structural EOF validation is separate from semantic validity.
 
 Next: validate modern formats against controlled Signum text lists and resource availability before adopting these rules in production.
+
+## V65 control: Test-04
+
+SignumNext 11.48 text list confirms 14 valid and seven invalid glyphs across seven lines. EVA4 comma, EVA2 apostrophe, EVA12 comma, ABLAGE/EVA2P14 acute accent and EVA14 hyphen resolve to a middle-dot placeholder with V=F and zero contour points despite nonzero dimensions. GROTESK2 s and ? have V=F and zero dimensions and contour points. BREITNUT U, Ü and ü all resolve to U with V=T and 129 contour points; add 81 -> 55 to the font-specific fallback. The user verified identical SHA256 hashes for the three EVA2P14 FN3 copies (root, ABLAGE, Signum Standard); no path fallback is needed. V65 reruns both historical and modern profiles; corpus validation pending.
