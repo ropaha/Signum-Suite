@@ -9,7 +9,7 @@ class DispatchTests(unittest.TestCase):
         for signature, name in FORMATS.items():
             with self.subTest(name=name):
                 self.assertEqual(detect_format(signature), name)
-                result = parse_document(signature)
+                result = parse_document(signature, readers={})
                 self.assertEqual(result.format_id, name)
                 self.assertEqual(result.status, ParseStatus.UNSUPPORTED)
                 self.assertEqual(result.diagnostics[0].code, "reader_not_implemented")
@@ -25,6 +25,12 @@ class DispatchTests(unittest.TestCase):
             self.assertEqual(raw, data)
             return expected
         self.assertIs(parse_document(data, readers={"ABCD1114": reader}), expected)
+
+    def test_default_modern_reader(self):
+        result = parse_document(bytes.fromhex('1411cdab'))
+        self.assertEqual(result.format_id, 'ABCD1114')
+        self.assertNotEqual(result.status, ParseStatus.COMPLETE)
+        self.assertNotEqual(result.status, ParseStatus.UNSUPPORTED)
 
     def test_wrong_format(self):
         with self.assertRaises(ValueError):
