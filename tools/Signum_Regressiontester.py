@@ -387,8 +387,8 @@ class App(tk.Tk):
         window = tk.Toplevel(self)
         window.title(tr("Dateiversionen"))
         center_window(window, 760, 420, parent=self)
-        tree = ttk.Treeview(window, columns=("version", "files", "counted", "review", "resources", "rate"), show="headings")
-        for key, label in zip(tree["columns"], (tr("Dateiversion"), tr("Dateien"), tr("Gezählt"), tr("Prüfen"), tr("Ressourcen"), tr("Prüfquote"))):
+        tree = ttk.Treeview(window, columns=("version", "files", "counted", "review", "empty", "rate"), show="headings")
+        for key, label in zip(tree["columns"], (tr("Dateiversion"), tr("Dateien"), tr("Gezählt"), tr("Prüfen"), tr("Leer"), tr("Prüfquote"))):
             tree.heading(key, text=label)
             tree.column(key, width=110, anchor="e" if key != "version" else "w")
         configure_result_rows(tree, total=True)
@@ -397,13 +397,13 @@ class App(tk.Tk):
             review = statuses.get("Prüfen", 0)
             tree.insert("", "end", values=(version, format_number(group["files"]),
                         format_number(statuses.get("Gezählt", 0)), format_number(review),
-                        format_number(statuses.get("Ressourcen", 0)),
+                        format_number(statuses.get("Leer", 0)),
                         format_number(100 * review / group["files"], 2) + " %"), tags=row_tags(i))
         total = sum(group["files"] for group in summary.values())
-        counted, review, resources = (sum(group["statuses"].get(status, 0) for group in summary.values())
-                                      for status in ("Gezählt", "Prüfen", "Ressourcen"))
-        tree.insert("", "end", values=(tr("Gesamt"), format_number(total), format_number(counted),
-                    format_number(review), format_number(resources),
+        counted, review, empty = (sum(group["statuses"].get(status, 0) for group in summary.values())
+                                      for status in ("Gezählt", "Prüfen", "Leer"))
+        tree.insert("", 0, values=(tr("Gesamt"), format_number(total), format_number(counted),
+                    format_number(review), format_number(empty),
                     format_number(100 * review / total if total else 0, 2) + " %"), tags=("row_total",))
         tree.pack(fill="both", expand=True, padx=10, pady=10)
         ttk.Button(window, text=tr("Schließen"), command=window.destroy).pack(pady=(0, 10))
@@ -581,7 +581,7 @@ class App(tk.Tk):
                     current = self.result.get("current",self.result)
                     changes = self.result.get("changes",[])
                     counts = Counter(c["category"] for c in changes)
-                    self.status_localized.set(lambda current=current, counts=counts: tr("{files} Dateien | {seconds} s | {errors} Ordnerfehler | ").format(files=format_number(len(current["files"])), seconds=format_number(current["seconds"], 2), errors=format_number(len(current["walk_errors"]))) + (" | ".join(f"{category_label(k)}: {format_number(v)}" for k, v in counts.items()) if "changes" in self.result else tr("Referenz bereit")))
+                    self.status_localized.set(lambda current=current, counts=counts: tr("{files} Dateien | {seconds} s | {errors} Ordnerfehler | ").format(files=format_number(len(current["files"])), seconds=format_number(current["seconds"], 2), errors=format_number(len(current["walk_errors"]))) + ((" | ".join(f"{category_label(k)}: {format_number(v)}" for k, v in counts.items()) or tr("{count} Abweichungen").format(count=format_number(0))) if "changes" in self.result else tr("Referenz bereit")))
                     self.filter_categories = [None, *sorted(counts)]
                     self.filter.configure(values=(tr("Alle"), *(category_label(c) for c in self.filter_categories[1:])))
                     self.filter.current(0)
