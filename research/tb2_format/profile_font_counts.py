@@ -1,4 +1,4 @@
-"""V60: compare historical header counts with current FN3 resources."""
+"""V61: compare historical header counts with current FN3 resources."""
 import argparse
 import hashlib
 import json
@@ -85,6 +85,9 @@ def main():
     by_font_year = Counter()
     uppercase_fallbacks = Counter()
     replacement_fallbacks = Counter()
+    plusy_matrix = defaultdict(Counter)
+    plusy_header = defaultdict(Counter)
+    plusy_examples = defaultdict(list)
     for f in files:
         try:
             with f.open("rb") as stream:
@@ -103,6 +106,7 @@ def main():
             missing = Counter()
             unknown = Counter()
             spaces = 0
+            zero_nonspace = 0
             for _ in range(row["lines"]):
                 n, count = d[p], d[p+ls-1]
                 font = d[p+1:p+1+n].decode("latin-1")
@@ -111,7 +115,10 @@ def main():
                 start = p+ls
                 for q in range(start,start+count*gs,gs):
                     c = d[q+57]
+                    plusy = struct.unpack_from("<i", d, q+44)[0]
+                    zero = plusy == 0
                     if c == 0xfa:
+                        plusy_matrix[fmt]["space_zero" if zero else "space_nonzero"] += 1
                         spaces += 1
                         continue
                     upper = c - 32 if 0x61 <= c <= 0x7a else UMLAUT_UPPER.get(c, c)
@@ -121,6 +128,15 @@ def main():
                         if c in GROTESK2_INVALID:
                             upper = replacement = c
                     present = {c in v or upper in v or replacement in v for v in variants}
+                    state = "unknown" if not variants or len(present) != 1 else ("valid" if next(iter(present)) else "missing")
+                    bucket = state + ("_zero" if zero else "_nonzero")
+                    plusy_matrix[fmt][bucket] += 1
+                    zero_nonspace += int(zero)
+                    if bucket in ("valid_zero", "missing_nonzero", "unknown_zero", "unknown_nonzero"):
+                        examples = plusy_examples[fmt + ":" + bucket]
+                        if len(examples) < 100:
+                            examples.append(dict(font=font, char=f"{c:02X}", plusy=plusy, offset=q,
+                                                 **({"file": str(f)} if args.include_paths else {})))
                     if not variants or len(present) != 1:
                         unknown[font] += 1
                     elif not next(iter(present)):
@@ -131,6 +147,7 @@ def main():
                         replacement_fallbacks[f"{font}:{c:02X}->{replacement:02X}"] += 1
                 p = start+count*gs
             delta = row["glyphs"]-row["expected_glyphs"]
+            plusy_header[fmt][f"delta={delta},zero={zero_nonspace}"] += 1
             absent = sum(missing.values())
             uncertain = sum(unknown.values())
             unresolved_fonts.update(unknown)
@@ -154,9 +171,10 @@ def main():
         except (OSError, ValueError, struct.error) as exc:
             totals["errors"] += 1
             details.append(dict(error=str(exc), **({"file":str(f)} if args.include_paths else {})))
-    report = dict(version="V60", totals=dict(totals), font_keys=len(fonts),
+    report = dict(version="V61", totals=dict(totals), font_keys=len(fonts),
                   verified_grotesk2=sorted(verified_grotesk2), rejected_fonts=rejected, rejection_counts=dict(Counter(x['reason'] for x in rejected)), outcomes=outcomes,
                   unresolved_fonts=unresolved_fonts, uppercase_fallbacks=dict(uppercase_fallbacks), replacement_fallbacks=dict(replacement_fallbacks),
+                  plusy_matrix=plusy_matrix, plusy_header=plusy_header, plusy_examples=plusy_examples,
                   discrepancies_by_font_year=[dict(font=k[0], year=k[1], files=v) for k,v in sorted(by_font_year.items())], details=details)
     args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(report["totals"], dict(outcomes))
