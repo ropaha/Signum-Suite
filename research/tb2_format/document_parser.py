@@ -33,7 +33,7 @@ def parse_document(data: bytes, *, readers: Mapping[str, Parser] | None = None) 
         from reader_1114 import read_1114
         from reader_0854 import read_085x
         readers = {"ABCD1114": read_1114, **{
-            fmt: read_085x for fmt in ("ABCD0820", "ABCD0830", "ABCD0850", "ABCD0851", "ABCD0853", "ABCD0854")
+            fmt: read_085x for fmt in ("ABCD0350", "ABCD0500", "ABCD0725", "ABCD0820", "ABCD0830", "ABCD0850", "ABCD0851", "ABCD0853", "ABCD0854")
         }}
     reader = readers.get(format_id)
     if reader is None:
