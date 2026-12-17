@@ -3,7 +3,7 @@
 # This file is distributed under the same license as the Signum Textfinder
 # project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
-#msgid ""
+msgid ""
 msgstr ""
 "Project-Id-Version: Signum Textfinder VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"

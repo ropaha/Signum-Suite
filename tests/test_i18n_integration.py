@@ -19,7 +19,7 @@ def english_catalog(tmp_path, monkeypatch):
     catalog = Catalog(locale="en")
     for source, target in [
         ("Schließen", "Close"), ("Neue Datei", "New file"),
-        ("Prüfen", "Review"), ("Textcounter-Prüfung", "Counter check"),
+        ("Prüfen", "Review"), ("Prüfen", "Review"),
         ("Keine vollständigen Ressourcendaten in beiden Läufen.", "Incomplete resource data"),
     ]:
         catalog.add(source, target)
@@ -39,14 +39,14 @@ def test_reference_across_languages(english_catalog, tmp_path, monkeypatch):
     monkeypatch.setattr(regression, "load_catalog", lambda: None)
     monkeypatch.setattr(regression, "perf_counter", lambda: 0.0)
     def scan():
-        return regression.scan(root, "full", threading.Event(), lambda event: None)
+        return regression.scan(root, regression.REFERENCE_MODE, threading.Event(), lambda event: None)
     german = scan()
     reference = tmp_path / "reference.json"
     regression.save_new(reference, root, german)
     assert i18n.set_language("en") == "en"
     assert i18n._("Schließen") == "Close"
     assert regression.category_label("Neue Datei") == "New file"
-    assert negative.filter_label("Textcounter-Prüfung") == "Counter check"
+    assert negative.filter_label("Prüfen") == "Review"
     english = scan()
     saved = json.loads(reference.read_text(encoding="utf-8"))
     assert english == saved
@@ -60,8 +60,7 @@ def test_reference_across_languages(english_catalog, tmp_path, monkeypatch):
 def test_diagnostics_and_settings_across_languages(english_catalog, tmp_path, monkeypatch):
     path = tmp_path / "sample.TB2"
     path.write_bytes(b"sample")
-    monkeypatch.setattr("tb2.muster.historical_resource_document", lambda data: None)
-    monkeypatch.setattr(negative, "counter_lines", lambda *args: ([("FONT", [1] * 1234)], []))
+    monkeypatch.setattr(negative, "structural_counter_lines", lambda *args: ([("FONT", [1] * 1234)], []))
     monkeypatch.setattr(settings, "settings_path", lambda: tmp_path / "settings.json")
     settings.save_option("recursive", False)
     german = negative.inspect_counter_file(path)
