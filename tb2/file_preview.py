@@ -7,7 +7,7 @@ from tkinter import ttk, font as tkfont
 
 from PIL import Image, ImageOps, ImageTk
 
-from tb2.counter import counter_lines
+from tb2.counter import structural_counter_lines
 from tb2.i18n import _ as tr
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.window_geometry import remember_window
@@ -20,7 +20,7 @@ def decode_glyphs(glyphs):
 
 
 def read_preview(path):
-    lines, warnings = counter_lines(Path(path).read_bytes(), "fast")
+    lines, warnings = structural_counter_lines(Path(path).read_bytes())
     return [(font, decode_glyphs(glyphs)) for font, glyphs in lines], warnings
 
 
