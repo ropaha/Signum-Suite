@@ -34,7 +34,8 @@ from tb2 import ignore as tb2_ignore
 from tb2.folder_combobox import FolderCombobox
 from tb2.settings import load_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
 from tb2.glyphs import PROFILES, find_all, has_glyph_80_marker_80_pattern, has_glyph_80_marker_81_pattern, has_glyph_587_variable_pattern, has_glyph_80_marker_82_pattern, has_glyph_98_variable_pattern, has_glyph_106_variable_pattern
-from tb2.counter import counter_lines, SPACE_CODE
+from tb2.counter import structural_counter_lines, SPACE_CODE
+from tb2.document_parser import detect_format
 from tb2.file_preview import FilePreview
 from tb2.window_position import center_window
 from tb2.window_geometry import remember_window
@@ -45,11 +46,8 @@ from tkinter import filedialog, messagebox, ttk, font as tkfont
 
 MIN_CHARACTERS = 3
 def info_text():
-    return tr("Schnell überspringt erkannte JPEG-Daten und kann Textmuster übersehen. Vollständig prüft alle Bytes. "
-             "Erkannt: mindestens 3 zusammenhängende Zeichen im bekannten TB2-Muster. "
-             "Fragment: 2 Zeichen in passender Struktur – könnte Text enthalten, muss analysiert werden. "
-             "Ohne Treffer: enthält vermutlich keinen Text. Dies ist keine sichere Aussage; "
-             "unbekannte Kodierungen können übersehen werden. Leer und Fehler werden separat gemeldet.")
+    return tr("Prüft die Dateistruktur. Vollständig gelesene Dateien ohne Schriftzeilen werden separat angezeigt. Parserdiagnosen und unvollständige Dateien müssen geprüft werden.")
+
 
 _find_all = find_all
 
@@ -123,21 +121,14 @@ def inspect_counter_file(path: Path, search_mode: str = "full") -> tuple[str, st
         return "Fehler", str(exc)
     if not data:
         return "Leer", "Datei enthält 0 Bytes"
-    from tb2.muster import historical_resource_document
-    resources = historical_resource_document(data)
-    if resources is not None:
-        detail = ", ".join(f"{resources.count(kind)} {kind}"
-                           for kind in ("STN", "ORN", "BAU") if kind in resources)
-        return "Kein Text erkannt", f"Historisches Ressourcendokument: {detail}; keine Schriftobjekte."
-    lines, warnings = counter_lines(data, search_mode)
+    lines, warnings = structural_counter_lines(data)
     count = sum(sum(code != SPACE_CODE for code in glyphs) for _, glyphs in lines)
+    detail = f"{format_number(len(lines), language='de')} Zeile(n), {format_number(count, language='de')} Zeichen"
     if warnings:
-        return counter_warning_category(warnings), f"{format_number(len(lines), language='de')} Zeile(n), {format_number(count, language='de')} Zeichen; " + "; ".join(warnings[:3])
+        return "Prüfen", detail + "; " + "; ".join(warnings[:3])
     if lines:
-        return "Erkannt", f"{format_number(len(lines), language='de')} Zeile(n), {format_number(count, language='de')} Zeichen (Vollständigkeit nicht garantiert)"
-    if has_pattern_in_mode(data, search_mode, minimum=2):
-        return "Prüfen", "Bekannte Textmuster, aber keine zählbaren Textzeilen"
-    return "Kein Text erkannt", "Keine bekannten Textmuster; Textfreiheit nicht bewiesen"
+        return "Erkannt", detail
+    return "Kein Text erkannt", "Vollständig gelesene Struktur ohne Schriftzeilen"
 
 
 def has_pattern_in_mode(data, search_mode, minimum=MIN_CHARACTERS):
@@ -206,7 +197,7 @@ def filter_label(value):
     return labels.get(value, value)
 
 
-MODE_KEYS = ("Textfinder-Prüfung", "Textcounter-Prüfung")
+MODE_KEYS = ("Textcounter-Prüfung",)
 RESOURCE_FILTER_KEYS = ("Alle Ressourcen", "Schrift nicht im Katalog", "Schrift mehrdeutig", "Nicht im Katalog", "Mehrdeutig", "Gefunden", "Nicht bestimmbar")
 
 
@@ -237,7 +228,6 @@ class App(tk.Tk):
                 if isinstance(child, tk.Toplevel):
                     child.destroy()
         self.recursive_var.set(load_option("recursive", True))
-        self.search_mode_var.set(load_option("search_mode", "fast"))
         if language_changed:
             self.mode_box.configure(values=tuple(map(filter_label, MODE_KEYS)))
             self.mode_box.current(max(0, mode_index))
@@ -284,6 +274,9 @@ class App(tk.Tk):
         self.scan_totals = None
         self.access_issues = []
         self._build_ui()
+        self.filter_options = {"Alle auffälligen Dateien": None, "Prüfen (Textcounter)": COUNTER_REVIEW, "Kein Text erkannt": {"Kein Text erkannt"}, "Lesefehler / Leere Dateien": {"Fehler", "Leer"}, "Ignoriert": {"Ignoriert"}}
+        self.filter_box.configure(values=tuple(map(filter_label, self.filter_options)))
+        self.filter_box.current(0)
         self.folder_var.trace_add("write", self._update_scan_button)
         self._update_scan_button()
         self.after(100, self._poll_events)
@@ -302,18 +295,10 @@ class App(tk.Tk):
         self.mode_box = ttk.Combobox(frame, textvariable=self.mode_var,
                                      state="readonly", width=27,
                                      values=tuple(map(filter_label, MODE_KEYS)))
+        self.mode_box.current(0)
         self.mode_box.grid(row=1, column=1, sticky="w", padx=10)
         self.recursive_var = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive_var, "recursive")
-        self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
-        bind_option(self.search_mode_var, "search_mode")
-        self._localized(ttk.Label, frame, text=lambda: tr("Suchmodus:")).grid(row=2, column=0, sticky="w")
-        mode_options = ttk.Frame(frame)
-        mode_options.grid(row=2, column=1, columnspan=2, sticky="w", padx=10, pady=(6, 2))
-        self.fast_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Schnell (JPEG überspringen)"), variable=self.search_mode_var, value="fast")
-        self.fast_radio.pack(side="left", padx=(0, 14))
-        self.full_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Vollständig (alle Bytes)"), variable=self.search_mode_var, value="full")
-        self.full_radio.pack(side="left")
         actions = ttk.Frame(frame)
         actions.grid(row=3, column=0, columnspan=3, sticky="w", pady=(12, 10))
         self.scan_button = self._localized(ttk.Button, actions, text=lambda: tr("Ordner prüfen"), command=self.scan_or_cancel, state="disabled")
@@ -506,7 +491,7 @@ class App(tk.Tk):
         self.start_scan()
 
     def _set_inputs_locked(self, locked):
-        for widget in (self.folder_entry, self.folder_button, self.settings_button, self.fast_radio, self.full_radio):
+        for widget in (self.folder_entry, self.folder_button, self.settings_button):
             widget.configure(state="disabled" if locked else "normal")
         self.resource_button.configure(state="disabled" if locked else "normal")
         self.repair_button.configure(state="disabled" if locked else "normal")
@@ -537,7 +522,7 @@ class App(tk.Tk):
         self.ignored_paths = set()
         self.scan_summary = ""
         self.scan_totals = None
-        self.scan_search_mode = self.search_mode_var.get()
+        self.scan_search_mode = "structure"
         self.access_issues = []
         self.issues_button.pack_forget()
         self.clear_button.configure(state="disabled")
@@ -555,7 +540,7 @@ class App(tk.Tk):
         self.progress.start(12)
         self.status_var_localized.set(lambda: tr("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"))
         threading.Thread(target=self._worker, args=(Path(folder_text), self.recursive_var.get(),
-                                                    MODE_KEYS[max(0, self.mode_box.current())], self.search_mode_var.get()),
+                                                    MODE_KEYS[max(0, self.mode_box.current())], "structure"),
                          daemon=True).start()
 
     def _worker(self, root: Path, recursive: bool, mode: str, search_mode: str):
@@ -585,8 +570,7 @@ class App(tk.Tk):
             for index, path in enumerate(files, start=1):
                 if self.cancel_scan_event.is_set():
                     break
-                category, detail = (inspect_counter_file(path, search_mode) if mode == "Textcounter-Prüfung"
-                                    else inspect_file(path, search_mode))
+                category, detail = inspect_counter_file(path, search_mode)
                 processed = index
                 if category not in ("Erkannt", "Fehler"):
                     try:
@@ -600,7 +584,9 @@ class App(tk.Tk):
                     flagged.append((category, str(path.absolute()), detail))
                     try:
                         with path.open("rb") as stream:
-                            metadata[str(path.absolute())] = extract_metadata(stream.read(268))
+                            header = stream.read(268)
+                            metadata[str(path.absolute())] = extract_metadata(header)
+                            metadata[str(path.absolute())]["file_version"] = detect_format(header) or metadata[str(path.absolute())].get("file_version")
                             if catalog.digest and category not in ("Fehler", "Leer"):
                                 stream.seek(0)
                                 resource_results[str(path.absolute())] = catalog.check(stream.read())
@@ -1162,7 +1148,7 @@ class App(tk.Tk):
         lines = [
             f"TB2-Negativtester – vollständiger Prüfbericht ({mode})",
             f"Prüfmodus: {mode}",
-            "Suchmodus: " + ("Schnell (JPEG überspringen)" if self.scan_search_mode == "fast" else "Vollständig (alle Bytes)"),
+            "Erkennungsmethode: Dateistruktur",
             f"Ordner: {self.folder_var.get()}",
             f"Unterordner einbeziehen: {'Ja' if self.recursive_var.get() else 'Nein'}",
             f"Gesamtzahl auffälliger Einträge: {format_number(len(self.rows), language='de')}",
@@ -1171,8 +1157,7 @@ class App(tk.Tk):
             f"GUI-Filter (Ressourcen): {RESOURCE_FILTER_KEYS[max(0, self.resource_filter.current())]}",
             f"Ressourcenkatalog SHA256: {getattr(self, 'resource_digest', None) or 'Nicht geladen'}",
             f"Zusammenfassung: {self.scan_summary or 'Keine Zusammenfassung verfügbar'}",
-            "Hinweis: 'Erkannt' garantiert keine vollständige Texterkennung.",
-            "Ein Nichttreffer beweist nicht, dass die Datei keinen Text enthält.",
+            "Hinweis: Parserdiagnosen und unvollständige Strukturen werden als Prüffälle ausgewiesen.",
             "",
             "Status\tDateipfad\tHinweis\tDateiversion\tProgrammversion\tProgrammname\tRessourcenstatus",
         ]
