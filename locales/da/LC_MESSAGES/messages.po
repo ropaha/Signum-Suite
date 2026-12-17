@@ -1948,3 +1948,19 @@ msgstr "oversprungne mapper/lister"
 
 #~ msgid "{prefix} Datei(en) geprüft | {count} erkannt"
 #~ msgstr "{prefix} fil(er) kontrolleret | {count} genkendt"
+
+msgid "Liste speichern …"
+msgstr "Gem liste …"
+
+msgid "Nicht unterstützte Dateiversionen"
+msgstr "Ikke-understøttede filversioner"
+
+msgid "Dateien mit unbekannter Dateiversion oder unbekanntem Dateikopf konnten nicht verarbeitet werden."
+msgstr "Filer med ukendt filversion eller filheader kunne ikke behandles."
+
+msgid "Unbekannter Dateikopf"
+msgstr "Ukendt filheader"
+
+#, python-brace-format
+msgid "Betroffene Dateien: {count}"
+msgstr "Berørte filer: {count}"
