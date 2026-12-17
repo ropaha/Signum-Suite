@@ -28,3 +28,5 @@ For more information, see [Resource catalog](../README_EN.md#resource-catalog).
 No network transmission, no modifications to original files and no diagnostic ZIP. Recognition is based on empirically examined formats; zero outstanding review items do not guarantee complete text recognition in other collections or files that have already been partially recognized.
 
 For more information about the shared dialog, see [Settings](signum-settings-en.md).
+
+For more information, see [File formats and versions](signum-formats-en.md).
