@@ -1,13 +1,6 @@
-"""JPEG-Skip-Suche fuer TB2-Textfinder.
-
-Originaldateien werden ausschliesslich gelesen. Die Suchroutine nutzt
-dieselbe JPEG-Erkennung wie Benchmark V3.
-"""
+"""JPEG range detection and historical search comparison helpers."""
 from collections.abc import Iterator, Sequence
 
-from tb2.variable_search import matches_variable_contour
-from tb2.search_engine import contains_term
-from tb2.whole_words import contains_whole_word
 
 def jpeg_ranges(data: bytes) -> list[tuple[int, int]]:
     """Find structurally valid baseline/progressive JPEG streams.
@@ -86,6 +79,9 @@ def _plain_segments(data: bytes, spans: Sequence[tuple[int, int]]) -> Iterator[b
 
 def contains_term_fast(data: bytes, term: str, case_sensitive: bool = False,
                        *, spans: Sequence[tuple[int, int]] | None = None) -> bool:
+    from tb2.search_engine import contains_term
+    from tb2.variable_search import matches_variable_contour
+
     if spans is None:
         spans = jpeg_ranges(data)
     return any(contains_term(part, term, case_sensitive)
@@ -107,6 +103,9 @@ def search_data(data: bytes, term: str, case_sensitive: bool = False,
         return False
     if not whole_word:
         return True
+    from tb2.whole_words import contains_whole_word
+    from tb2.variable_search import matches_variable_contour
+
     return any(contains_whole_word(part, term, case_sensitive)
                or matches_variable_contour(part, term, case_sensitive, True, file_header=data[:4])
                for part in _plain_segments(data, spans) if part)
