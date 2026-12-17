@@ -1,4 +1,4 @@
-"""V76: structural document parser corpus validation."""
+"""V77: structural document parser corpus validation."""
 import argparse
 import json
 from collections import Counter
@@ -15,7 +15,7 @@ def main():
     ap.add_argument("--output", required=True, type=Path)
     ap.add_argument("--include-paths", action="store_true")
     ap.add_argument("--fonts", type=Path)
-    ap.add_argument("--format", choices=("ABCD1114", "ABCD0350", "ABCD0500", "ABCD0725", "ABCD0820", "ABCD0830", "ABCD0850", "ABCD0851", "ABCD0853", "ABCD0854"), default="ABCD1114")
+    ap.add_argument("--format", choices=("FA408904", "ABCD1114", "ABCD0350", "ABCD0500", "ABCD0725", "ABCD0820", "ABCD0830", "ABCD0850", "ABCD0851", "ABCD0853", "ABCD0854"), default="ABCD1114")
     args = ap.parse_args()
     if args.fonts is not None and not args.fonts.is_dir():
         ap.error("--fonts must be a directory")
@@ -60,7 +60,7 @@ def main():
         except Exception as exc:
             totals["errors"] += 1
             details.append(dict(status="error", error=repr(exc), **path))
-    report = dict(version="V76", format=args.format, totals=dict(totals), outcomes=dict(outcomes),
+    report = dict(version="V77", format=args.format, totals=dict(totals), outcomes=dict(outcomes),
                   kinds=dict(kinds), states=dict(states), details=details,
                   warnings=dict(warnings), warning_details=warning_details,
                   validity_outcomes=dict(validity_outcomes), exceptions=dict(exceptions),
