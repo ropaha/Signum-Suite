@@ -1,0 +1,108 @@
+"""V53: compare historical header counts with current FN3 resources."""
+import argparse
+import json
+import struct
+from collections import Counter, defaultdict
+from pathlib import Path
+from profile_0854 import probe
+from profile_glyph_counts import FORMATS
+
+def key(name):
+    return name.replace("/", "\\").casefold().removesuffix(".fn3")
+
+def catalog(root):
+    fonts = defaultdict(list)
+    rejected = []
+    for f in sorted(root.rglob("*")):
+        if not f.is_file() or f.suffix.lower() not in (".fn3", ".fn2", ".fnt"):
+            continue
+        d = f.read_bytes()
+        name = str(f.relative_to(root))
+        if (f.suffix.lower() != ".fn3" or len(d) < 122
+                or not d.startswith(b"@SIGNUM FONT")
+                or d[80:84] != bytes.fromhex("1602cdab")
+                or not d[121] or 122+d[121] > len(d)
+                or len(set(d[122:122+d[121]])) != d[121]):
+            rejected.append(name)
+            continue
+        fonts[key(name)].append(frozenset(d[122:122+d[121]]))
+    return fonts, rejected
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("paths", nargs="+", type=Path)
+    ap.add_argument("--fonts", required=True, type=Path)
+    ap.add_argument("--output", required=True, type=Path)
+    ap.add_argument("--include-paths", action="store_true")
+    args = ap.parse_args()
+    if not args.fonts.is_dir():
+        ap.error("--fonts must be a directory")
+    fonts, rejected = catalog(args.fonts)
+    files = sorted({f for p in args.paths for f in (p.rglob("*") if p.is_dir() else [p])
+                    if f.is_file() and f.suffix.lower() in (".tb2",".tbl")})
+    totals = Counter(files=len(files), matched=0, errors=0)
+    outcomes = defaultdict(Counter)
+    unresolved_fonts = Counter()
+    details = []
+    for f in files:
+        try:
+            with f.open("rb") as stream:
+                marker = stream.read(4)
+                if marker not in FORMATS:
+                    continue
+                d = marker+stream.read()
+            fmt, reader, ls, gs = FORMATS[marker]
+            totals["matched"] += 1
+            status, row = probe(d, object_reader=reader, header_size=36,
+                                glyph_size=gs, glyph_total_offset=32, line_size=ls)
+            if status != "equal_eof":
+                outcomes[fmt][status] += 1
+                continue
+            p = row["text_start"]
+            missing = Counter()
+            unknown = Counter()
+            spaces = 0
+            for _ in range(row["lines"]):
+                n, count = d[p], d[p+ls-1]
+                font = d[p+1:p+1+n].decode("latin-1")
+                variants = fonts.get(key(font), [])
+                start = p+ls
+                for q in range(start,start+count*gs,gs):
+                    c = d[q+57]
+                    if c == 0xfa:
+                        spaces += 1
+                        continue
+                    if not variants or len({c in v for v in variants}) != 1:
+                        unknown[font] += 1
+                    elif c not in variants[0]:
+                        missing[f"{font}:{c:02X}"] += 1
+                p = start+count*gs
+            delta = row["glyphs"]-row["expected_glyphs"]
+            absent = sum(missing.values())
+            uncertain = sum(unknown.values())
+            unresolved_fonts.update(unknown)
+            if uncertain:
+                result = "unresolved_font"
+            elif absent == delta:
+                result = "warning_explained" if delta else "matching"
+            else:
+                result = "warning_unexplained" if delta else "new_discrepancy"
+            outcomes[fmt][result] += 1
+            if result != "matching":
+                details.append(dict(format=fmt, status=result, stored=row["glyphs"],
+                                    expected=row["expected_glyphs"], delta=delta,
+                                    missing=dict(missing), unknown=dict(unknown),
+                                    spaces_fa=spaces,
+                                    **({"file":str(f)} if args.include_paths else {})))
+        except (OSError, ValueError, struct.error) as exc:
+            totals["errors"] += 1
+            details.append(dict(error=str(exc), **({"file":str(f)} if args.include_paths else {})))
+    report = dict(version="V53", totals=dict(totals), font_keys=len(fonts),
+                  rejected_fonts=rejected, outcomes=outcomes,
+                  unresolved_fonts=unresolved_fonts, details=details)
+    args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
+    print(report["totals"], dict(outcomes))
+    return int(bool(totals["errors"]))
+
+if __name__ == "__main__":
+    raise SystemExit(main())
