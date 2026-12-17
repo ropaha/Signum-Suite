@@ -37,3 +37,5 @@ Processing runs locally and does not modify original files.
 For problems, see [Report a bug](../README_EN.md#report-a-bug).
 
 For more information about the shared dialog, see [Settings](signum-settings-en.md).
+
+For more information, see [File formats and versions](signum-formats-en.md).
