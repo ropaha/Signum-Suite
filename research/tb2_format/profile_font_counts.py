@@ -1,4 +1,4 @@
-"""V57: compare historical header counts with current FN3 resources."""
+"""V58: compare historical header counts with current FN3 resources."""
 import argparse
 import json
 import re
@@ -9,6 +9,8 @@ from profile_0854 import probe
 from profile_glyph_counts import FORMATS
 
 UMLAUT_UPPER = {0x84: 0x8e, 0x94: 0x99, 0x81: 0x9a}
+
+BREITNUT_FALLBACK = {0x8e: 0x41, 0x99: 0x4f, 0x9a: 0x55, 0xe1: 0x42}
 
 def key(name):
     return name.replace("/", "\\").casefold().removesuffix(".fn3")
@@ -59,6 +61,7 @@ def main():
     details = []
     by_font_year = Counter()
     uppercase_fallbacks = Counter()
+    replacement_fallbacks = Counter()
     for f in files:
         try:
             with f.open("rb") as stream:
@@ -88,13 +91,16 @@ def main():
                         spaces += 1
                         continue
                     upper = c - 32 if 0x61 <= c <= 0x7a else UMLAUT_UPPER.get(c, c)
-                    present = {c in v or upper in v for v in variants}
+                    replacement = BREITNUT_FALLBACK.get(c, c) if key(font) in ("breitnut", "signum standard\\breitnut") else c
+                    present = {c in v or upper in v or replacement in v for v in variants}
                     if not variants or len(present) != 1:
                         unknown[font] += 1
                     elif not next(iter(present)):
                         missing[f"{font}:{c:02X}"] += 1
                     elif upper != c and all(c not in v and upper in v for v in variants):
                         uppercase_fallbacks[f"{font}:{c:02X}"] += 1
+                    elif replacement != c and all(c not in v and upper not in v and replacement in v for v in variants):
+                        replacement_fallbacks[f"{font}:{c:02X}->{replacement:02X}"] += 1
                 p = start+count*gs
             delta = row["glyphs"]-row["expected_glyphs"]
             absent = sum(missing.values())
@@ -120,9 +126,9 @@ def main():
         except (OSError, ValueError, struct.error) as exc:
             totals["errors"] += 1
             details.append(dict(error=str(exc), **({"file":str(f)} if args.include_paths else {})))
-    report = dict(version="V57", totals=dict(totals), font_keys=len(fonts),
+    report = dict(version="V58", totals=dict(totals), font_keys=len(fonts),
                   rejected_fonts=rejected, rejection_counts=dict(Counter(x['reason'] for x in rejected)), outcomes=outcomes,
-                  unresolved_fonts=unresolved_fonts, uppercase_fallbacks=dict(uppercase_fallbacks),
+                  unresolved_fonts=unresolved_fonts, uppercase_fallbacks=dict(uppercase_fallbacks), replacement_fallbacks=dict(replacement_fallbacks),
                   discrepancies_by_font_year=[dict(font=k[0], year=k[1], files=v) for k,v in sorted(by_font_year.items())], details=details)
     args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(report["totals"], dict(outcomes))
