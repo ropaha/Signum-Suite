@@ -93,7 +93,11 @@ def test_frozen_help(bundle, tmp_path, monkeypatch):
     monkeypatch.setattr(help_viewer.sys, "_MEIPASS", str(extracted), raising=False)
     monkeypatch.setattr(help_viewer, "help_directory", lambda: persistent)
     assert help_viewer.prepare_help() == persistent
-    shutil.rmtree(extracted)
+    # Simulate the vanished PyInstaller extraction directory without relying
+    # on Windows allowing immediate deletion of copied screenshot assets.
+    missing = tmp_path / "missing-extraction"
+    assert not missing.exists()
+    monkeypatch.setattr(help_viewer.sys, "_MEIPASS", str(missing))
     assert help_viewer.prepare_help() == persistent
     assert help_viewer.resolve_help(persistent, "analyzer", "en").is_file()
 
