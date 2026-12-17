@@ -9,24 +9,26 @@ from tb2.document_parser import detect_format
 class UnsupportedFile:
     path: str
     signature: str
+    known_family: bool
 
 
 def unsupported_file(path, data):
     """Short headers are incomplete, not unknown versions."""
     if len(data) < 4 or detect_format(data) is not None:
         return None
+    version = int.from_bytes(data[:4], 'little')
     return UnsupportedFile(str(Path(path).absolute()),
-                           f"{int.from_bytes(data[:4], 'little'):08X}")
+                           f"{version:08X}", version >> 16 == 0xABCD)
 
 
 def format_report(entries):
     """Stable, grouped UTF-8-ready report with absolute paths."""
     groups = {}
     for entry in entries:
-        groups.setdefault(entry.signature, set()).add(entry.path)
+        groups.setdefault((entry.known_family, entry.signature), set()).add(entry.path)
     lines = ["Signum - unsupported file signatures", ""]
-    for signature, paths in sorted(groups.items()):
-        lines.append(signature)
+    for (known_family, signature), paths in sorted(groups.items(), reverse=True):
+        lines.append(f"{signature} ({'ABCD' if known_family else 'unknown header'})")
         lines.extend(sorted(paths, key=lambda p: (p.casefold(), p)))
         lines.append("")
     lines.append(f"Files: {sum(map(len, groups.values()))}")
