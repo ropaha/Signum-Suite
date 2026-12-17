@@ -1,4 +1,4 @@
-"""V73: historical ABCD085x structural adapter."""
+"""V74: historical ABCD085x structural adapter."""
 import struct
 from document_model import Document, Diagnostic, Glyph, GlyphKind, TextLine, TextGroup, ParseStatus
 from profile_0854 import probe
@@ -8,12 +8,13 @@ def read_glyph(data, q, size):
     options = struct.unpack_from("<I", data, q+36)[0]
     if size == 98:
         return Glyph(data[q+57], q, size, GlyphKind.ORDINARY, options=options)
-    if options != 0x040f:
+    if options not in (0x040f, 0x040d):
         return None
     n = struct.unpack_from("<I", data, q+69)[0]
     if not n or n % 5 or size != 149+n or q+size > len(data):
         raise ValueError("Invalid variable glyph span")
-    return Glyph(data[q+77+n], q, size, GlyphKind.EDITED, options=options)
+    kind = GlyphKind.BALKEN if options == 0x040d else GlyphKind.EDITED
+    return Glyph(data[q+77+n], q, size, kind, options=options)
 
 
 def read_085x(data: bytes) -> Document:
