@@ -1,4 +1,4 @@
-"""V58: compare historical header counts with current FN3 resources."""
+"""V59: compare historical header counts with current FN3 resources."""
 import argparse
 import json
 import re
@@ -11,6 +11,15 @@ from profile_glyph_counts import FORMATS
 UMLAUT_UPPER = {0x84: 0x8e, 0x94: 0x99, 0x81: 0x9a}
 
 BREITNUT_FALLBACK = {0x8e: 0x41, 0x99: 0x4f, 0x9a: 0x55, 0xe1: 0x42}
+
+GLYPH_FALLBACKS = {
+    "breitnut": BREITNUT_FALLBACK,
+    "signum standard\\breitnut": BREITNUT_FALLBACK,
+    "ablage\\grotesk": {0xe1: 0x42},
+    "ablage\\ehrwal": {0x99: 0x4f, 0x94: 0x6f, 0x9a: 0x55, 0x81: 0x75},
+    "grotesk3": {0xe1: 0x42},
+    "signum standard\\grotesk3": {0xe1: 0x42},
+}
 
 def key(name):
     return name.replace("/", "\\").casefold().removesuffix(".fn3")
@@ -91,7 +100,7 @@ def main():
                         spaces += 1
                         continue
                     upper = c - 32 if 0x61 <= c <= 0x7a else UMLAUT_UPPER.get(c, c)
-                    replacement = BREITNUT_FALLBACK.get(c, c) if key(font) in ("breitnut", "signum standard\\breitnut") else c
+                    replacement = GLYPH_FALLBACKS.get(key(font), {}).get(c, c)
                     present = {c in v or upper in v or replacement in v for v in variants}
                     if not variants or len(present) != 1:
                         unknown[font] += 1
@@ -126,7 +135,7 @@ def main():
         except (OSError, ValueError, struct.error) as exc:
             totals["errors"] += 1
             details.append(dict(error=str(exc), **({"file":str(f)} if args.include_paths else {})))
-    report = dict(version="V58", totals=dict(totals), font_keys=len(fonts),
+    report = dict(version="V59", totals=dict(totals), font_keys=len(fonts),
                   rejected_fonts=rejected, rejection_counts=dict(Counter(x['reason'] for x in rejected)), outcomes=outcomes,
                   unresolved_fonts=unresolved_fonts, uppercase_fallbacks=dict(uppercase_fallbacks), replacement_fallbacks=dict(replacement_fallbacks),
                   discrepancies_by_font_year=[dict(font=k[0], year=k[1], files=v) for k,v in sorted(by_font_year.items())], details=details)
