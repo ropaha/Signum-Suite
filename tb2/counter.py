@@ -1,5 +1,4 @@
 """GUI-independent Signum character counting core."""
-from tb2.muster import extract_counter_lines
 
 SPACE_CODE = 0xFA
 
@@ -19,6 +18,9 @@ def count_characters(lines):
     return sum(count_glyphs(glyphs) for _, glyphs in lines)
 
 def counter_lines(data, mode, *, spans=None):
+    """Legacy comparison only; production uses structural_counter_lines."""
+    from tb2.muster import extract_counter_lines
+
     if mode != "fast":
         return extract_counter_lines(data)
     from tb2.jpeg_fast import jpeg_ranges
