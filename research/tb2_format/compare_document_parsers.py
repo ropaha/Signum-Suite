@@ -7,7 +7,7 @@ import sys
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tb2.muster import extract_counter_lines
+from research.tb2_format.legacy.muster import extract_counter_lines
 from document_parser import detect_format, parse_document
 from document_model import ParseStatus
 

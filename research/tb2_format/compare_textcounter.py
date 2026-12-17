@@ -7,8 +7,9 @@ import sys
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tb2.counter import counter_lines, add_font_count
-from tb2.muster import historical_resource_document
+from research.tb2_format.legacy.counter import counter_lines
+from tb2.counter import add_font_count
+from research.tb2_format.legacy.muster import historical_resource_document
 from document_parser import parse_document
 from document_model import ParseStatus, GlyphState
 from glyph_validity import classify_document

@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tb2.muster import _counter_font_entries, extract_counter_lines
+from research.tb2_format.legacy.muster import _counter_font_entries, extract_counter_lines
 from parse_lines import MAGIC, HEADER, parse_lines
 
 

@@ -7,7 +7,7 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tb2.counter import counter_lines
+from research.tb2_format.legacy.counter import counter_lines
 from parse_lines import MAGIC, parse_lines
 
 CATEGORIES = ("identical", "more", "less", "different", "no_text")

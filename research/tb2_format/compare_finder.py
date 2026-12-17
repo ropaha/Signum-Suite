@@ -8,7 +8,8 @@ import sys
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tb2.jpeg_fast import search_data, jpeg_ranges
+from research.tb2_format.legacy.jpeg_search import search_data
+from tb2.jpeg_fast import jpeg_ranges
 from tb2.resource_paths import mask_resource_paths
 from tb2.word_boundaries import is_word_char
 from document_parser import parse_document

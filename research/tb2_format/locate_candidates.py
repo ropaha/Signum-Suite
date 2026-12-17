@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tb2.jpeg_fast import jpeg_ranges, _plain_segments
 from tb2.metadata import extract_metadata
-from tb2.glyphs import WHOLE_WORD_PROFILES
+from research.tb2_format.legacy.glyphs import WHOLE_WORD_PROFILES
 
 TARGETS = {0x00, 0x7D, 0x7F, 0x84, 0x7E}
 TRAILER = re.compile(b"\\x81\\x00\\x00")
