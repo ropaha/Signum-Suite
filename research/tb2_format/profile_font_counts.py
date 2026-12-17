@@ -1,4 +1,4 @@
-"""V62: compare historical header counts with current FN3 resources."""
+"""V65: compare historical header counts with current FN3 resources."""
 import argparse
 import hashlib
 import json
@@ -11,7 +11,7 @@ from profile_glyph_counts import FORMATS
 
 UMLAUT_UPPER = {0x84: 0x8e, 0x94: 0x99, 0x81: 0x9a}
 
-BREITNUT_FALLBACK = {0x8e: 0x41, 0x99: 0x4f, 0x9a: 0x55, 0xe1: 0x42}
+BREITNUT_FALLBACK = {0x81: 0x55, 0x8e: 0x41, 0x99: 0x4f, 0x9a: 0x55, 0xe1: 0x42}
 
 GLYPH_FALLBACKS = {
     "breitnut": BREITNUT_FALLBACK,
@@ -212,7 +212,7 @@ def main():
         except (OSError, ValueError, struct.error) as exc:
             totals["errors"] += 1
             details.append(dict(error=str(exc), **({"file":str(f)} if args.include_paths else {})))
-    report = dict(version="V62", totals=dict(totals), font_keys=len(fonts),
+    report = dict(version="V65", totals=dict(totals), font_keys=len(fonts),
                   verified_grotesk2=sorted(verified_grotesk2), rejected_fonts=rejected, rejection_counts=dict(Counter(x['reason'] for x in rejected)), outcomes=outcomes,
                   unresolved_fonts=unresolved_fonts, uppercase_fallbacks=dict(uppercase_fallbacks), replacement_fallbacks=dict(replacement_fallbacks),
                   plusy_matrix=plusy_matrix, plusy_header=plusy_header, plusy_examples=plusy_examples,
