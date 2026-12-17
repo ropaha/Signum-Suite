@@ -26,6 +26,8 @@ from tb2.app_identity import configure_app_identity, apply_window_icon
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
+from tb2.unsupported_files import unsupported_file
+from tb2.unsupported_dialog import show_unsupported_files
 from tb2.counter import structural_counter_lines, add_font_count
 
 APP_TITLE = 'Signum Textcounter'
@@ -34,6 +36,7 @@ def info_text():
 
 def scan(root, recursive, stop, events):
     counts = Counter()
+    unsupported = []
     files = lines_total = uncertain = errors = 0
     def walk_error(exc):
         events.put(("error", str(exc)))
@@ -50,6 +53,9 @@ def scan(root, recursive, stop, events):
             try:
                 with path.open("rb") as source:
                     data = source.read()
+                entry = unsupported_file(path, data)
+                if entry is not None:
+                    unsupported.append(entry)
                 lines, warnings = structural_counter_lines(data)
                 lines_total += len(lines)
                 if warnings:
@@ -66,6 +72,8 @@ def scan(root, recursive, stop, events):
         events.put(("error", str(exc)))
     finally:
         events.put(("done", dict(counts), files, lines_total, uncertain, errors, stop.is_set()))
+        if unsupported:
+            events.put(("unsupported_files", unsupported))
 
 class App(tk.Tk):
     def _localized(self, widget_type, parent, *, text, **kwargs):
@@ -319,6 +327,8 @@ class App(tk.Tk):
                             percent=format_number(100 * current / total, 1)))
                 elif event[0] == "error":
                     self.access_issues.append(event[1])
+                elif event[0] == "unsupported_files":
+                    show_unsupported_files(self, event[1])
                 elif event[0] == "done":
                     _, counts, files, lines, uncertain, errors, cancelled = event
                     if self.exit_after_scan:
