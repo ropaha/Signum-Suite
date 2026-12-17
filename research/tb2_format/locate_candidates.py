@@ -7,7 +7,8 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tb2.jpeg_fast import jpeg_ranges, _plain_segments
+from tb2.jpeg_fast import jpeg_ranges
+from research.tb2_format.legacy.jpeg_search import _plain_segments
 from tb2.metadata import extract_metadata
 from research.tb2_format.legacy.glyphs import WHOLE_WORD_PROFILES
 

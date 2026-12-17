@@ -1,6 +1,10 @@
 """Historical JPEG-skipping search comparison."""
 from collections.abc import Iterator, Sequence
-from tb2.jpeg_fast import jpeg_ranges
+from tb2 import jpeg_fast
+
+
+def jpeg_ranges(data):
+    return jpeg_fast.jpeg_ranges(data)
 
 def _plain_segments(data: bytes, spans: Sequence[tuple[int, int]]) -> Iterator[bytes]:
     """Yield unchanged regions outside sorted JPEG ranges."""

@@ -8,7 +8,8 @@ from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tb2.analyzer import warning_code
-from tb2.counter import counter_lines, count_characters
+from research.tb2_format.legacy.counter import counter_lines
+from tb2.counter import count_characters
 from tb2.metadata import extract_metadata
 from tb2.jpeg_fast import jpeg_ranges
 from tb2.analyzer_resources import inventory_resources, check_resources
