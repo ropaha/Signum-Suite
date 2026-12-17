@@ -37,3 +37,5 @@ Die Auswertung erfolgt lokal und verändert keine Originaldateien.
 Bei Problemen siehe [Fehler melden](../README.md#fehler-melden).
 
 Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings-de.md).
+
+Weitere Informationen: [Dateiformate und Dateiversionen](signum-formats-de.md).
