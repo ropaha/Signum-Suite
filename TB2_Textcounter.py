@@ -26,8 +26,7 @@ from tb2.app_identity import configure_app_identity, apply_window_icon
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
-from tb2.muster import historical_resource_document
-from tb2.counter import counter_lines, add_font_count
+from tb2.counter import structural_counter_lines, add_font_count
 
 APP_TITLE = 'Signum Textcounter'
 def info_text():
@@ -51,10 +50,9 @@ def scan(root, recursive, stop, events):
             try:
                 with path.open("rb") as source:
                     data = source.read()
-                resources = historical_resource_document(data)
-                lines, warnings = ([], []) if resources is not None else counter_lines(data, "fast")
+                lines, warnings = structural_counter_lines(data)
                 lines_total += len(lines)
-                if warnings or (not lines and resources is None):
+                if warnings:
                     uncertain += 1
                 for font, glyphs in lines:
                     add_font_count(counts, font, glyphs)
