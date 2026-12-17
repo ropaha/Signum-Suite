@@ -28,8 +28,7 @@ from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.folder_combobox import FolderCombobox
 from tb2.settings import load_last_folder, load_option, load_export_folder, remember_export_folder
-from tb2.resource_paths import mask_resource_paths
-from tb2.jpeg_fast import search_data
+from tb2.structural_search import compile_query, search_bytes
 from pathlib import Path
 from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -313,6 +312,7 @@ class App(tk.Tk):
             self.events.put(("worker_error", str(exc)))
 
     def _scan_worker(self, files: list[Path], term: str, case_sensitive: bool, whole_word: bool):
+        regex = compile_query(term, case_sensitive, whole_word)
         found: list[str] = []
         errors = 0
         started = perf_counter()
@@ -321,9 +321,10 @@ class App(tk.Tk):
             if self.cancel_scan_event.is_set():
                 break
             try:
-                data = mask_resource_paths(path.read_bytes())
-                hit = search_data(data, term, case_sensitive, whole_word)
-                if hit:
+                hit = search_bytes(path.read_bytes(), regex)
+                if hit is None:
+                    errors += 1
+                elif hit:
                     found.append(str(path.resolve()))
             except Exception as exc:
                 errors += 1
