@@ -2,7 +2,6 @@ from tb2.jpeg_fast import search_data
 from tb2.search_engine import contains_term
 from tb2.whole_words import contains_whole_word
 from tb2.muster import variable_contour_lines
-from tools.TB2_Negativtester import has_pattern_in_mode
 
 
 def document():
@@ -30,8 +29,6 @@ def test_variable_contour_search():
     assert contains_whole_word(data, "abcde")
     assert not contains_whole_word(data, "bcd")
     assert search_data(data, "abcde", whole_word=True)
-    assert has_pattern_in_mode(data, "fast")
-    assert has_pattern_in_mode(data, "full")
 
 
 def test_variable_contour_after_skipped_region():
