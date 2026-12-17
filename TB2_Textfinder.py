@@ -338,10 +338,10 @@ class App(tk.Tk):
                 self.events.put(("file_error", f"{path}: {type(exc).__name__}: {exc}"))
             processed = index
             self.events.put(("progress", index, len(files), path.name))
-        self.events.put(("finished", found, len(files), errors, perf_counter() - started,
-                         processed, self.cancel_scan_event.is_set()))
         if unsupported:
             self.events.put(("unsupported_files", unsupported))
+        self.events.put(("finished", found, len(files), errors, perf_counter() - started,
+                         processed, self.cancel_scan_event.is_set()))
 
     def _poll_events(self):
         try:
@@ -410,7 +410,8 @@ class App(tk.Tk):
                         self._issues_renderer()
                         self.issues_button.pack(side="left", padx=(8, 0), after=self.search_button)
                 elif event[0] == "unsupported_files":
-                    show_unsupported_files(self, event[1])
+                    if not self.exit_after_scan:
+                        self.after_idle(show_unsupported_files, self, event[1])
                 elif event[0] == "worker_error":
                     if self.exit_after_scan:
                         self.destroy()
