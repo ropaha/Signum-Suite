@@ -1,4 +1,4 @@
-"""V83: compare Analyzer metrics, review policy and optional resource checks."""
+"""V84: compare Analyzer metrics, review policy and optional resource checks."""
 import argparse
 from collections import Counter, defaultdict
 import json
@@ -63,6 +63,8 @@ def main():
         ap.error("--resource-root must be a directory")
     inventory = inventory_resources(args.resource_root) if args.resource_root is not None else None
     index = ResourceIndex(inventory) if inventory is not None else None
+    if inventory is not None and index.digest is None:
+        raise RuntimeError("Resource inventory rejected by ResourceIndex")
     files = sorted({f for p in args.paths for f in (p.rglob("*") if p.is_dir() else [p])
                     if f.is_file() and f.suffix.lower() in (".tb2", ".tbl")})
     totals = {k: Counter() for k in ("production", "structure")}
@@ -119,10 +121,13 @@ def main():
         finally:
             if i % 100 == 0 or i == len(files):
                 print(f"{i}/{len(files)}", dict(transitions), flush=True)
-    report = dict(version="V83", files=len(files), errors=errors, totals=totals,
+    report = dict(version="V84", files=len(files), errors=errors, totals=totals,
                   by_format=dict(formats), transitions=dict(transitions), warnings=warnings,
                   seconds=dict(seconds), resource_checked=inventory is not None,
                   resource_counts=resource_counts,
+                  inventory_schema=inventory['schema'] if inventory is not None else None,
+                  inventory_counts={k: len(v) for k,v in inventory['resources'].items()} if inventory is not None else {},
+                  indexed_names=len(index.entries) if index is not None else 0,
                   resource_errors=inventory["errors"] if inventory is not None else [],
                   details=details)
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
