@@ -1,5 +1,7 @@
 # Signum Textcounter
 
+Counting uses stored text lines from the document structure. Spaces are excluded. Documents that cannot be read completely do not contribute partial counts.
+
 A local application for counting characters and lines by font in TB2/TBL files. Launch using `TB2_Textcounter.py` or `TB2_Textcounter.exe`.
 
 ![Application interface](../images/screenshots/signum-textcounter-en.png)
@@ -30,7 +32,7 @@ For more information, see [Resource catalog](../README_EN.md#resource-catalog).
 
 ## Limitations and privacy
 
-Processing runs locally and does not modify original files. Unknown file patterns or special characters may cause incomplete or differing counts.
+Processing runs locally and does not modify original files.
 
 For problems, see [Report a bug](../README_EN.md#report-a-bug).
 
