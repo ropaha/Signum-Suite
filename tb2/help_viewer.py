@@ -11,7 +11,7 @@ import webbrowser
 from tb2.i18n import _, get_language
 
 ROOT = Path(__file__).resolve().parent.parent
-TOPICS = ("textfinder", "textcounter", "analyzer", "settings")
+TOPICS = ("textfinder", "textcounter", "analyzer", "settings", "formats")
 SETTINGS_SECTIONS = ("general", "directories", "resources", "search", "analyzer")
 
 
