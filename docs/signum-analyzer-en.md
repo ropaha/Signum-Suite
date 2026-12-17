@@ -1,5 +1,7 @@
 # Signum Analyzer
 
+Fully read documents without text lines are counted separately and are not review items for that reason alone. Incomplete structures and parser diagnostics are reported as warnings.
+
 A local application for quality checks of TB2/TBL collections. Launch using `Start_TB2_Analyzer.bat` or `TB2_Analyzer.exe`.
 
 ![Application interface](../images/screenshots/signum-analyzer-en.png)
