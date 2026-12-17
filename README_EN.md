@@ -20,13 +20,14 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 
 Offline help is available via **Help** or F1. When running from Python source, help additionally requires `python -m pip install Markdown`.
 
-[Textfinder](docs/signum-textfinder-en.md) · [Text counter](docs/signum-textcounter-en.md) · [Analyzer](docs/signum-analyzer-en.md) · [Settings](docs/signum-settings-en.md)
+[Textfinder](docs/signum-textfinder-en.md) · [Text counter](docs/signum-textcounter-en.md) · [Analyzer](docs/signum-analyzer-en.md) · [Settings](docs/signum-settings-en.md) · [File formats and versions](docs/signum-formats-en.md)
 
 ## Features
 
 - Search a selected folder for `.TB2` and `.TBL` files, optionally including subfolders.
-- Search plain text and several empirically observed glyph/record patterns; optional whole-word search with optimized boundary checks.
-- Skip recognized JPEG regions and mask recognizable embedded resource and network paths to reduce false positives.
+- Search stored text lines using a version-specific structure-based parser; optional whole-word search.
+- Image data and resource paths are not searched as text.
+- Report unknown file versions and headers with an exportable list of paths.
 - Case-insensitive search by default, including German umlauts.
 - Display full paths for matching files.
 - Copy or save matching paths as a text file.
@@ -41,7 +42,7 @@ After searching or scanning, select one result and click **Vorschau** (Preview).
 - Column widths adapt to the contents and can be adjusted manually. Long lines can be scrolled horizontally.
 - **Datei öffnen** (Open file) opens the displayed design using the Windows file association.
 - The **Design** tab displays a matching JPG in the same folder, scaled proportionally to fit the window. If no text line contains at least three non-space characters, an available design is preferred; short fragments remain visible in the text tab. Missing, unreadable or potentially outdated JPGs are indicated.
-- The preview reads the file in the background using the existing text counter parser. It does not modify files. Unknown formats and special characters may result in incomplete or differing text.
+- The preview reads the file in the background using the shared structure-based parser. It does not modify files. Unknown formats and special characters may result in incomplete or differing text.
 
 ## Additional tools and settings
 
@@ -158,17 +159,9 @@ The build script creates a local virtual environment in `.venv`, installs PyInst
 
 The manual GitHub Actions test build uploads all three executables in one artifact; official releases publish all three as individual assets. Starting with 2.0.0, both the negative tester and regression tester are internal Python tools. Previous releases remain unchanged. Old executables in `dist` are not automatically deleted.
 
-## Known format observations
+## Supported file formats
 
-The following patterns have been observed in the sample files examined so far:
-
-- 106-byte record spacing (`0x6A`) with marker `81 00 00`.
-- Another observed marker using the 106-byte spacing.
-- Older 80-byte spacing (`0x50`) with marker `81 00 00`.
-- Early 80-byte spacing (`0x50`) with marker `81 7C E9 E4 58 09`.
-- Single-byte character encodings such as CP850, CP437, CP1252 and Latin-1 are considered for glyph profiles.
-
-These observations are **not a complete or official specification** of the TB2 file format. They are empirical findings based on a limited set of sample files. A search miss does not prove that the text is absent from a file.
+See [File formats and versions](docs/signum-formats-en.md) for supported identifiers, recognition limits and exporting unknown versions. Historical pattern analyses remain in the research area.
 
 ## Tests
 
