@@ -57,6 +57,37 @@ class HistoricalGlyphTests(unittest.TestCase):
                 self.assertEqual(doc.glyphs[0].offset, 545+339+287)
                 self.assertEqual(parse_document(raw[:-1]).status, ParseStatus.INCOMPLETE)
 
+    def test_short_header_formats(self):
+        for version, line_size, glyph_size in ((0x0350, 49, 80), (0x0500, 287, 80), (0x0725, 287, 587)):
+            with self.subTest(version=version):
+                header = bytearray(36)
+                struct.pack_into("<HH", header, 0, version, 0xabcd)
+                struct.pack_into("<H", header, 32, 1)
+                header[34] = 1
+                line = bytearray(line_size)
+                line[:4] = bytes((3,)) + b"EVA"
+                line[-2:] = bytes((1, 1))
+                glyph = bytearray(glyph_size)
+                glyph[57] = 0x81
+                glyph[58] = glyph[64] = 129
+                raw = bytes(header + line + glyph)
+                doc = parse_document(raw)
+                self.assertEqual(doc.status, ParseStatus.COMPLETE)
+                self.assertEqual(doc.expected_glyphs, 1)
+                self.assertEqual(doc.stored_count, 1)
+                self.assertEqual(doc.lines[0].original_codes, bytes((0x81,)))
+                self.assertEqual(doc.glyphs[0].size, glyph_size)
+                self.assertEqual(doc.text_end, len(raw))
+                self.assertFalse(doc.diagnostics)
+                header[32] = 2
+                doc = parse_document(bytes(header + line + glyph))
+                self.assertEqual(doc.status, ParseStatus.COMPLETE)
+                self.assertEqual(doc.expected_glyphs, 2)
+                self.assertEqual(doc.diagnostics[0].code, "glyph_count_mismatch")
+                self.assertEqual(parse_document(raw[:-1]).status, ParseStatus.INCOMPLETE)
+                self.assertEqual(parse_document(raw+b"x").status, ParseStatus.INVALID)
+                self.assertEqual(parse_document(raw[:4]).status, ParseStatus.INCOMPLETE)
+
     def test_ordinary(self):
         d = bytearray(98)
         d[57] = 65
