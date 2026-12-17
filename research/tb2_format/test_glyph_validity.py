@@ -31,6 +31,16 @@ class ValidityTests(unittest.TestCase):
         self.assertEqual(result.glyphs[0].code, 0x81)
         self.assertEqual(result.stored_count, doc.stored_count)
 
+    def test_ancient_space(self):
+        for fmt, expected in (("FA408904", S.SPACE), ("ABCD0350", S.UNKNOWN), ("ABCD1114", S.UNKNOWN)):
+            with self.subTest(fmt=fmt):
+                doc = Document(fmt, ParseStatus.COMPLETE, (TextGroup(None, (
+                    TextLine("GROTESK", 0, (Glyph(0x20, 174, 24), Glyph(65, 198, 24))),)),))
+                result = classify_document(doc, {"ablage\\grotesk": [{65}]}, set())
+                self.assertEqual(result.glyphs[0].state, expected)
+                self.assertEqual(result.glyphs[1].state, S.UNKNOWN)
+                self.assertEqual(result.lines[0].original_codes, b" A")
+
     def test_incomplete(self):
         doc = Document("ABCD1114", ParseStatus.INCOMPLETE)
         self.assertIs(classify_document(doc, {}, set()), doc)
