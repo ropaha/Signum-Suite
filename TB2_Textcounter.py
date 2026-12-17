@@ -71,9 +71,9 @@ def scan(root, recursive, stop, events):
         errors += 1
         events.put(("error", str(exc)))
     finally:
-        events.put(("done", dict(counts), files, lines_total, uncertain, errors, stop.is_set()))
         if unsupported:
             events.put(("unsupported_files", unsupported))
+        events.put(("done", dict(counts), files, lines_total, uncertain, errors, stop.is_set()))
 
 class App(tk.Tk):
     def _localized(self, widget_type, parent, *, text, **kwargs):
@@ -328,7 +328,8 @@ class App(tk.Tk):
                 elif event[0] == "error":
                     self.access_issues.append(event[1])
                 elif event[0] == "unsupported_files":
-                    show_unsupported_files(self, event[1])
+                    if not self.exit_after_scan:
+                        self.after_idle(show_unsupported_files, self, event[1])
                 elif event[0] == "done":
                     _, counts, files, lines, uncertain, errors, cancelled = event
                     if self.exit_after_scan:
