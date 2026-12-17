@@ -1,4 +1,4 @@
-"""V77: structural document parser corpus validation."""
+"""V78: structural document parser corpus validation."""
 import argparse
 import json
 from collections import Counter
@@ -60,7 +60,7 @@ def main():
         except Exception as exc:
             totals["errors"] += 1
             details.append(dict(status="error", error=repr(exc), **path))
-    report = dict(version="V77", format=args.format, totals=dict(totals), outcomes=dict(outcomes),
+    report = dict(version="V78", format=args.format, totals=dict(totals), outcomes=dict(outcomes),
                   kinds=dict(kinds), states=dict(states), details=details,
                   warnings=dict(warnings), warning_details=warning_details,
                   validity_outcomes=dict(validity_outcomes), exceptions=dict(exceptions),
