@@ -1,7 +1,8 @@
 import struct
 import unittest
 from reader_0854 import read_glyph
-from document_model import GlyphKind
+from document_model import GlyphKind, ParseStatus
+from document_parser import parse_document
 
 
 def record(n, code, options=0x040f):
@@ -20,6 +21,17 @@ class HistoricalGlyphTests(unittest.TestCase):
                 g = read_glyph(b"prefix"+d, 6, len(d))
                 self.assertEqual((g.code, g.offset, g.size, g.kind),
                                  (code, 6, len(d), GlyphKind.EDITED))
+
+    def test_family_dispatch(self):
+        for version in (0x0850, 0x0851, 0x0853, 0x0854):
+            with self.subTest(version=version):
+                d = struct.pack("<HH", version, 0xabcd) + bytes(541)
+                doc = parse_document(d)
+                self.assertEqual(doc.format_id, f"ABCD{version:04X}")
+                self.assertEqual(doc.status, ParseStatus.COMPLETE)
+                self.assertEqual(doc.text_end, len(d))
+                self.assertEqual(doc.stored_count, 0)
+                self.assertEqual(parse_document(d[:4]).status, ParseStatus.INCOMPLETE)
 
     def test_ordinary(self):
         d = bytearray(98)
