@@ -1,4 +1,4 @@
-"""V48: probe ABCD0350 with short header and fixed 80-byte glyphs."""
+"""V49: probe ABCD0350 with short header and fixed 80-byte glyphs."""
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -13,7 +13,7 @@ def object_0350(d, p):
         return "short_object", p
     options, kind = struct.unpack_from("<II", d, p+36)
     n = d[p+57]
-    if kind == 12 and options == 0x0d and d[p+58:p+58+n].lower() in (b"sockel", b"sockel v1.0"):
+    if kind == 12 and options in (0x0d, 0x0c) and d[p+58:p+58+n].lower() in (b"sockel", b"sockel v1.0"):
         if p + 120 > len(d):
             return "short_object", p
         return "ok", p+120
@@ -29,7 +29,8 @@ def object_0350(d, p):
     if kind == 0 and options == 0x0f and 0 < n <= 56:
         if d[p+58:p+58+n].lower().endswith((b".orn", b".bau")):
             return "ok", p+114
-    if kind in (1, 2) and options == 0x0d and 0 < n <= 56:
+    if ((kind in (1, 2) and options == 0x0d) or
+            (kind == 2 and options == 0x8d)) and 0 < n <= 56:
         if d[p+58:p+58+n].lower().endswith({1: b".stn", 2: b".orn"}[kind]):
             return "ok", p+114
     if kind == 2 and options == 0x40d:
@@ -86,7 +87,7 @@ def main():
             totals["errors"] += 1
             if len(samples["error"]) < 10:
                 samples["error"].append(dict(error=str(exc)))
-    report = dict(version="V48", format="ABCD0350", baseline="ABCD0500 V41", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples), warnings=dict(warnings), warning_samples=warning_samples)
+    report = dict(version="V49", format="ABCD0350", baseline="ABCD0500 V41", totals=dict(totals), outcomes=dict(outcomes), samples=dict(samples), warnings=dict(warnings), warning_samples=warning_samples)
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(report["totals"], report["outcomes"], report["warnings"])
     return int(bool(totals["errors"]))
