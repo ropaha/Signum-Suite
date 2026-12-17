@@ -1,4 +1,4 @@
-"""V64: compare ABCD1114 glyphs with the historical FN3 resource model."""
+"""V65: compare ABCD1114 glyphs with the historical FN3 resource model."""
 import argparse
 import json
 import struct
@@ -102,7 +102,7 @@ def main():
             totals["errors"] += 1
             outcomes["error"] += 1
             details.append(dict(status="error", error=str(exc), **path))
-    report = dict(version="V64", totals=dict(totals), outcomes=dict(outcomes),
+    report = dict(version="V65", totals=dict(totals), outcomes=dict(outcomes),
                   font_keys=len(fonts), rejected_fonts=rejected,
                   by_kind=by_kind, geometry=geometry, exceptions=exceptions, details=details)
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
