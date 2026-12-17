@@ -6,6 +6,11 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Gemeinsamer strukturbasierter Parser für elf Dateikennungen; Textsuche und Zeichenzählung verwenden gespeicherte Schriftzeilen statt globaler Mustererkennung. Historische Implementierungen und Tests bleiben im Forschungsbereich erhalten.
+- Nicht vollständig lesbare Dokumente werden als Fehler oder Warnungen ausgewiesen, ohne unsichere Teilzählungen oder Suchtreffer.
+- Textfinder, Textcounter und Analyzer melden unbekannte Dateiversionen und Dateiköpfe in einem gemeinsamen Dialog mit UTF-8-TXT-Export vollständiger Pfade, auch nach Abbruch.
+- Vollständigkeitsprüfung aller sechs Übersetzungskataloge in der CI; zweisprachige Offline-Hilfe zu Dateiformaten und Dateiversionen.
+
 - Textfinder: 106-Byte-Zeichen mit Marker `0x80` werden auch bei der normalen Suche und Ganzwortsuche erkannt.
 
 - Infofenster: „Was ist neu?“ öffnet das lokale HTML-Changelog im Standardbrowser statt eines separaten Fensters.
