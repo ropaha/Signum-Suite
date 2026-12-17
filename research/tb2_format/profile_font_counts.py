@@ -1,4 +1,4 @@
-"""V53: compare historical header counts with current FN3 resources."""
+"""V54: compare historical header counts with current FN3 resources."""
 import argparse
 import json
 import struct
@@ -18,12 +18,22 @@ def catalog(root):
             continue
         d = f.read_bytes()
         name = str(f.relative_to(root))
-        if (f.suffix.lower() != ".fn3" or len(d) < 122
-                or not d.startswith(b"@SIGNUM FONT")
-                or d[85:89] != bytes.fromhex("1602cdab")
-                or not d[121] or 122+d[121] > len(d)
-                or len(set(d[122:122+d[121]])) != d[121]):
-            rejected.append(name)
+        reason = None
+        if f.suffix.lower() != ".fn3":
+            reason = "unsupported_extension"
+        elif len(d) < 122:
+            reason = "short_header"
+        elif not (d[1:12] == b'SIGNUM FONT' or d.startswith(b'\x07NoCoFNT\x00ONT')):
+            reason = "unknown_signature"
+        elif d[85:89] not in (bytes.fromhex("1602cdab"), bytes(4)):
+            reason = "unknown_version"
+        elif not d[121] or 122+d[121] > len(d):
+            reason = "invalid_table_length"
+        elif len(set(d[122:122+d[121]])) != d[121]:
+            reason = "duplicate_table_entries"
+        if reason:
+            rejected.append(dict(file=name, reason=reason,
+                                 signature=d[:16].hex(), version=d[85:89].hex()))
             continue
         fonts[key(name)].append(frozenset(d[122:122+d[121]]))
     return fonts, rejected
@@ -97,8 +107,8 @@ def main():
         except (OSError, ValueError, struct.error) as exc:
             totals["errors"] += 1
             details.append(dict(error=str(exc), **({"file":str(f)} if args.include_paths else {})))
-    report = dict(version="V53", totals=dict(totals), font_keys=len(fonts),
-                  rejected_fonts=rejected, outcomes=outcomes,
+    report = dict(version="V54", totals=dict(totals), font_keys=len(fonts),
+                  rejected_fonts=rejected, rejection_counts=dict(Counter(x['reason'] for x in rejected)), outcomes=outcomes,
                   unresolved_fonts=unresolved_fonts, details=details)
     args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(report["totals"], dict(outcomes))
