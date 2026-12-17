@@ -17,30 +17,6 @@ def count_characters(lines):
     """Count all non-space glyphs across extracted lines."""
     return sum(count_glyphs(glyphs) for _, glyphs in lines)
 
-def counter_lines(data, mode, *, spans=None):
-    """Legacy comparison only; production uses structural_counter_lines."""
-    from tb2.muster import extract_counter_lines
-
-    if mode != "fast":
-        return extract_counter_lines(data)
-    from tb2.jpeg_fast import jpeg_ranges
-    if spans is None:
-        spans = jpeg_ranges(data)
-    if not spans:
-        return extract_counter_lines(data)
-    lines, warnings = [], []
-    previous = 0
-    for begin, end in spans + [(len(data), len(data))]:
-        if begin > previous:
-            part_lines, part_warnings = extract_counter_lines(data[previous:begin], file_header=data[:4])
-            lines.extend(part_lines)
-            warnings.extend(w for w in part_warnings if not w.startswith("Kein bekanntes Schriftformat gefunden:"))
-        previous = max(previous, end)
-    if not lines:
-        warnings.append("Kein bekanntes Schriftformat gefunden: nicht als 0 Zeichen interpretieren.")
-    return lines, warnings
-
-
 def structural_counter_lines(data):
     """Return nonempty structural lines and diagnostics; never count partial data."""
     from tb2.document_parser import parse_document
@@ -59,3 +35,9 @@ def structural_counter_lines(data):
             codes = codes.replace(b" ", b"\xfa")
         lines.append((line.font, codes))
     return lines, warnings
+
+
+def counter_lines(*args, **kwargs):
+    """Temporary compatibility wrapper for research callers."""
+    from research.tb2_format.legacy.counter import counter_lines as legacy
+    return legacy(*args, **kwargs)
