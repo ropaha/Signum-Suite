@@ -31,7 +31,8 @@ def parse_document(data: bytes, *, readers: Mapping[str, Parser] | None = None) 
                         diagnostics=(Diagnostic("unknown_format", data[:4].hex(), 0),))
     if readers is None:
         from reader_1114 import read_1114
-        readers = {"ABCD1114": read_1114}
+        from reader_0854 import read_0854
+        readers = {"ABCD1114": read_1114, "ABCD0854": read_0854}
     reader = readers.get(format_id)
     if reader is None:
         return Document(format_id, ParseStatus.UNSUPPORTED,
