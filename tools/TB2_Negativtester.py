@@ -103,7 +103,7 @@ def has_known_glyph_pattern(data: bytes, minimum: int = MIN_CHARACTERS, *, file_
             or has_glyph_106_variable_pattern(data, minimum))
 
 
-COUNTER_REVIEW = {"Prüfen", "Unbekanntes Schriftformat", "Unbekannte Struktur"}
+COUNTER_REVIEW = {"Prüfen"}
 
 def counter_warning_category(warnings):
     if any("unbekannte struktur" in w.casefold() for w in warnings):
@@ -179,7 +179,7 @@ def filter_label(value):
         "Enthält vermutlich keinen Text": tr("Enthält vermutlich keinen Text"),
         "Lesefehler / Leere Dateien": tr("Lesefehler / Leere Dateien"),
         "Ignoriert": tr("Ignoriert"),
-        "Prüfen (Textcounter)": tr("Prüfen (Textcounter)"),
+        "Prüfen": tr("Prüfen"),
         "Unbekanntes Schriftformat (Textcounter)": tr("Unbekanntes Schriftformat (Textcounter)"),
         "Unbekannte Struktur (Textcounter)": tr("Unbekannte Struktur (Textcounter)"),
         "Kein Text erkannt": tr("Kein Text erkannt"),
@@ -197,7 +197,6 @@ def filter_label(value):
     return labels.get(value, value)
 
 
-MODE_KEYS = ("Textcounter-Prüfung",)
 RESOURCE_FILTER_KEYS = ("Alle Ressourcen", "Schrift nicht im Katalog", "Schrift mehrdeutig", "Nicht im Katalog", "Mehrdeutig", "Gefunden", "Nicht bestimmbar")
 
 
@@ -217,7 +216,6 @@ class App(tk.Tk):
             self.folder_var.set(load_last_folder())
         self.folder_entry.refresh()
         language_changed = "language" in changes
-        mode_index = self.mode_box.current()
         filter_index = self.filter_box.current()
         resource_index = self.resource_filter.current()
         version_index = self.version_filter.current()
@@ -229,8 +227,6 @@ class App(tk.Tk):
                     child.destroy()
         self.recursive_var.set(load_option("recursive", True))
         if language_changed:
-            self.mode_box.configure(values=tuple(map(filter_label, MODE_KEYS)))
-            self.mode_box.current(max(0, mode_index))
             self.filter_box.configure(values=tuple(map(filter_label, self.filter_options)))
             self.filter_box.current(max(0, filter_index))
             self.resource_filter.configure(values=tuple(map(filter_label, RESOURCE_FILTER_KEYS)))
@@ -274,7 +270,7 @@ class App(tk.Tk):
         self.scan_totals = None
         self.access_issues = []
         self._build_ui()
-        self.filter_options = {"Alle auffälligen Dateien": None, "Prüfen (Textcounter)": COUNTER_REVIEW, "Kein Text erkannt": {"Kein Text erkannt"}, "Lesefehler / Leere Dateien": {"Fehler", "Leer"}, "Ignoriert": {"Ignoriert"}}
+        self.filter_options = {"Alle auffälligen Dateien": None, "Prüfen": COUNTER_REVIEW, "Kein Text erkannt": {"Kein Text erkannt"}, "Lesefehler / Leere Dateien": {"Fehler", "Leer"}, "Ignoriert": {"Ignoriert"}}
         self.filter_box.configure(values=tuple(map(filter_label, self.filter_options)))
         self.filter_box.current(0)
         self.folder_var.trace_add("write", self._update_scan_button)
@@ -290,13 +286,6 @@ class App(tk.Tk):
         self.folder_entry.grid(row=0, column=1, sticky="ew", padx=10)
         self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Signum-TBL-Ordner …"), command=self.choose_folder)
         self.folder_button.grid(row=0, column=2)
-        self.mode_var = tk.StringVar(value=filter_label(MODE_KEYS[0]))
-        self._localized(ttk.Label, frame, text=lambda: tr("Prüfmodus:")).grid(row=1, column=0, sticky="w")
-        self.mode_box = ttk.Combobox(frame, textvariable=self.mode_var,
-                                     state="readonly", width=27,
-                                     values=tuple(map(filter_label, MODE_KEYS)))
-        self.mode_box.current(0)
-        self.mode_box.grid(row=1, column=1, sticky="w", padx=10)
         self.recursive_var = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive_var, "recursive")
         actions = ttk.Frame(frame)
@@ -335,22 +324,21 @@ class App(tk.Tk):
         filters.grid(row=6, column=0, columnspan=3, sticky="ew", pady=(3, 7))
         self._localized(ttk.Label, filters, text=lambda: tr("Trefferliste filtern:")).pack(side="left", padx=(0, 9))
         self.filter_box = ttk.Combobox(filters, textvariable=self.filter_var, state="disabled",
-                                       values=tuple(map(filter_label, self.filter_options)), width=42)
+                                       values=tuple(map(filter_label, self.filter_options)), width=26)
         self.filter_box.pack(side="left")
         self.version_filter = ttk.Combobox(filters, state="disabled", width=16, values=(filter_label("Alle Versionen"),))
         self.version_filter.current(0)
         self.version_filter.pack(side="left", padx=(8, 0))
         self.version_filter.bind("<<ComboboxSelected>>", self.apply_filter)
-        self.resource_filter = ttk.Combobox(filters, state="disabled", width=22, values=tuple(map(filter_label, RESOURCE_FILTER_KEYS)))
+        self.resource_filter = ttk.Combobox(filters, state="disabled", width=19, values=tuple(map(filter_label, RESOURCE_FILTER_KEYS)))
         self.resource_filter.current(0)
         self.resource_filter.pack(side="left", padx=(8, 0))
         self.resource_filter.bind("<<ComboboxSelected>>", self.apply_filter)
-        self.mode_box.bind("<<ComboboxSelected>>", self._on_mode_change)
         self.filter_box.bind("<<ComboboxSelected>>", self.apply_filter)
         self.visible_count_var_localized = LocalizedText(tk.StringVar(), lambda: tr("Noch keine Ergebnisse"))
         self.visible_count_var = self.visible_count_var_localized.variable
         self.language_bindings.bind(self.visible_count_var_localized.refresh)
-        ttk.Label(filters, textvariable=self.visible_count_var).pack(side="left", padx=(14, 0))
+        ttk.Label(filters, textvariable=self.visible_count_var).pack(side="bottom", anchor="e", pady=(4, 0))
         results_frame = ttk.Frame(frame)
         results_frame.grid(row=7, column=0, columnspan=3, sticky="nsew")
         results_frame.columnconfigure(0, weight=1)
@@ -401,37 +389,6 @@ class App(tk.Tk):
         self.selected_repair_button.pack(side="left")
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
-
-    def _on_mode_change(self, *_args):
-        if self.scanning or self.exporting:
-            return
-        counter = MODE_KEYS[max(0, self.mode_box.current())] == "Textcounter-Prüfung"
-        self.filter_options = (
-            {"Alle auffälligen Dateien": None,
-             "Prüfen (Textcounter)": COUNTER_REVIEW,
-             "Unbekanntes Schriftformat (Textcounter)": {"Unbekanntes Schriftformat"},
-             "Unbekannte Struktur (Textcounter)": {"Unbekannte Struktur"},
-             "Kein Text erkannt": {"Kein Text erkannt"},
-             "Lesefehler / Leere Dateien": {"Fehler", "Leer"},
-             "Ignoriert": {"Ignoriert"}}
-            if counter else
-            {"Alle auffälligen Dateien": None,
-             "Könnte Text enthalten, muss analysiert werden": {"Fragment"},
-             "Enthält vermutlich keinen Text": {"Vermutlich kein Text"},
-             "Lesefehler / Leere Dateien": {"Fehler", "Leer"},
-             "Ignoriert": {"Ignoriert"}}
-        )
-        self.filter_box.configure(values=tuple(map(filter_label, self.filter_options)))
-        self.filter_box.current(0)
-        self.rows = []
-        self.metadata = {}
-        self.resource_results = {}
-        self.version_filter.current(0)
-        self.resource_filter.current(0)
-        self.scan_totals = None
-        self.scan_summary = ""
-        self.apply_filter()
-        self.status_var_localized.set(lambda: tr("Prüfmodus gewechselt. Bitte Ordner erneut prüfen."))
 
     def show_info(self):
         dialogs.show_info(self, "TB2-Negativtester", info_text())
@@ -497,7 +454,6 @@ class App(tk.Tk):
         self.repair_button.configure(state="disabled" if locked else "normal")
         if locked:
             self.selected_repair_button.configure(state="disabled")
-        self.mode_box.configure(state="disabled" if locked else "readonly")
         self.filter_box.configure(state="disabled" if locked or not self.rows else "readonly")
 
     def start_scan(self):
@@ -540,7 +496,7 @@ class App(tk.Tk):
         self.progress.start(12)
         self.status_var_localized.set(lambda: tr("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"))
         threading.Thread(target=self._worker, args=(Path(folder_text), self.recursive_var.get(),
-                                                    MODE_KEYS[max(0, self.mode_box.current())], "structure"),
+                                                    "Dateistruktur", "structure"),
                          daemon=True).start()
 
     def _worker(self, root: Path, recursive: bool, mode: str, search_mode: str):
@@ -710,34 +666,14 @@ class App(tk.Tk):
         for category, path, _ in self.rows:
             if category in ignored and self.is_ignored(path):
                 ignored[category] += 1
-        if MODE_KEYS[max(0, self.mode_box.current())] == "Textcounter-Prüfung":
-            review_counts = {category: sum(row[0] == category for row in self.rows)
-                             for category in COUNTER_REVIEW}
-            review_ignored = sum(ignored[category] for category in COUNTER_REVIEW)
-            self.scan_summary = (
-                tr("{prefix} Datei(en) geprüft | {count} gezählt").format(prefix=prefix, count=format_number(recognized)) + duration + "\n" +
-                tr("{fragments} prüfen ({review_ignored} ignoriert) | "
-                   "{no_text} kein Text erkannt ({no_text_ignored} ignoriert) | "
-                   "{empty} leer | {errors} Lesefehler\n").format(
-                       fragments=format_number(fragments), review_ignored=format_number(review_ignored),
-                       no_text=format_number(probably_no_text), no_text_ignored=format_number(ignored["Kein Text erkannt"]),
-                       empty=format_number(empty), errors=format_number(errors)) +
-                " | ".join(tr("{count} {category} ({ignored} ignoriert)").format(
-                               count=format_number(review_counts[category]), category=category_label(category),
-                               ignored=format_number(ignored[category]))
-                           for category in ("Unbekanntes Schriftformat", "Unbekannte Struktur", "Prüfen")))
-            self.status_var_localized.set(lambda: self.scan_summary)
-            return
         self.scan_summary = (
-            tr("{prefix} Datei(en) geprüft | {count} erkannt").format(prefix=prefix, count=format_number(recognized)) + duration + "\n" +
-            tr("{fragments} Fragmente ({fragment_ignored} ignoriert) | "
-               "{no_text} vermutlich ohne Text ({no_text_ignored} ignoriert) | "
-               "{empty} leer ({empty_ignored} ignoriert) | "
-               "{errors} Lesefehler ({error_ignored} ignoriert)").format(
-                   fragments=format_number(fragments), fragment_ignored=format_number(ignored["Fragment"]),
-                   no_text=format_number(probably_no_text), no_text_ignored=format_number(ignored["Vermutlich kein Text"]),
-                   empty=format_number(empty), empty_ignored=format_number(ignored["Leer"]),
-                   errors=format_number(errors), error_ignored=format_number(ignored["Fehler"])))
+            tr("{prefix} Datei(en) geprüft | {count} gezählt").format(prefix=prefix, count=format_number(recognized)) + duration + "\n" +
+            tr("{fragments} prüfen ({review_ignored} ignoriert) | "
+               "{no_text} kein Text erkannt ({no_text_ignored} ignoriert) | "
+               "{empty} leer | {errors} Lesefehler").format(
+                   fragments=format_number(fragments), review_ignored=format_number(ignored["Prüfen"]),
+                   no_text=format_number(probably_no_text), no_text_ignored=format_number(ignored["Kein Text erkannt"]),
+                   empty=format_number(empty), errors=format_number(errors)))
         self.status_var_localized.set(lambda: self.scan_summary)
 
     @staticmethod
@@ -1144,10 +1080,8 @@ class App(tk.Tk):
 
     def _report_text(self):
         """Der vollständige Bericht bleibt unabhängig von Filter und ZIP-Limit."""
-        mode = MODE_KEYS[max(0, self.mode_box.current())]
         lines = [
-            f"TB2-Negativtester – vollständiger Prüfbericht ({mode})",
-            f"Prüfmodus: {mode}",
+            "TB2-Negativtester – vollständiger Prüfbericht",
             "Erkennungsmethode: Dateistruktur",
             f"Ordner: {self.folder_var.get()}",
             f"Unterordner einbeziehen: {'Ja' if self.recursive_var.get() else 'Nein'}",
