@@ -14,7 +14,7 @@ Textfinder, Textcounter und Analyzer verwenden einen gemeinsamen Einstellungsdia
 ![Programmoberfläche](../images/screenshots/signum-settings-directories-de.png)
 
 - **Signum-Ordner:** Stammordner der Signum-Installation. Er muss die Unterordner `TBL`, `FNT`, `STN`, `ORN` und `BAU` enthalten. Der TBL-Ordner wird automatisch abgeleitet.
-- **Exportordner:** Gemeinsames Verzeichnis für Exporte.
+- **Exportordner:** Gemeinsames Verzeichnis für Exporte, einschließlich der Liste nicht unterstützter Dateiversionen.
 - **Ordner wählen …:** Öffnet die Ordnerauswahl. Die eingegebenen Verzeichnisse werden beim Speichern geprüft.
 
 Die Ordnerauswahl im Hauptfenster bietet den TBL-Ordner und bis zu zehn zuletzt verwendete Unterordner. Die Historie wird je Stammordner gespeichert. Beim Wechsel des Signum-Ordners wird der Ressourcenkatalog vor dem Speichern neu aufgebaut.
@@ -62,3 +62,5 @@ Die gemeinsamen Einstellungen liegen unter `%LOCALAPPDATA%\Signum Textfinder\set
 - [Signum Textfinder](signum-textfinder-de.md)
 - [Signum Textcounter](signum-textcounter-de.md)
 - [Signum Analyzer](signum-analyzer-de.md)
+
+Weitere Informationen: [Dateiformate und Dateiversionen](signum-formats-de.md).
