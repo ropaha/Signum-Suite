@@ -1,4 +1,4 @@
-"""V70: resource-based glyph classification, independent of structural parsing."""
+"""V78: resource-based glyph classification, independent of structural parsing."""
 from dataclasses import replace
 from document_model import GlyphState, ParseStatus
 from profile_font_counts import (key, UMLAUT_UPPER, GLYPH_FALLBACKS,
@@ -36,7 +36,10 @@ def classify_document(doc, fonts, verified):
         for line in group.lines:
             glyphs = []
             for glyph in line.glyphs:
-                state, resolved = classify_code(line.font, glyph.code, fonts, verified)
+                if doc.format_id == "FA408904" and glyph.code == 0x20:
+                    state, resolved = GlyphState.SPACE, None
+                else:
+                    state, resolved = classify_code(line.font, glyph.code, fonts, verified)
                 glyphs.append(replace(glyph, state=state, resolved_code=resolved))
             lines.append(replace(line, glyphs=tuple(glyphs)))
         groups.append(replace(group, lines=tuple(lines)))
