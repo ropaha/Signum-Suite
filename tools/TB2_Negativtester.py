@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""TB2-Negativtester: prüft Dateien auf bislang bekannte TB2-Textmuster."""
+"""TB2-Negativtester: prüft die Struktur von Signum-Dateien."""
 from __future__ import annotations
 
 import os
@@ -33,7 +33,7 @@ from tb2.result_rows import configure_result_rows, row_tags
 from tb2 import ignore as tb2_ignore
 from tb2.folder_combobox import FolderCombobox
 from tb2.settings import load_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
-from tb2.glyphs import PROFILES, find_all, has_glyph_80_marker_80_pattern, has_glyph_80_marker_81_pattern, has_glyph_587_variable_pattern, has_glyph_80_marker_82_pattern, has_glyph_98_variable_pattern, has_glyph_106_variable_pattern
+
 from tb2.counter import structural_counter_lines, SPACE_CODE
 from tb2.document_parser import detect_format
 from tb2.file_preview import FilePreview
@@ -44,76 +44,13 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk, font as tkfont
 
 
-MIN_CHARACTERS = 3
 def info_text():
     return tr("Prüft die Dateistruktur. Vollständig gelesene Dateien ohne Schriftzeilen werden separat angezeigt. Parserdiagnosen und unvollständige Dateien müssen geprüft werden.")
 
 
-_find_all = find_all
-
-
-def _printable_codes() -> set[int]:
-    result: set[int] = set()
-    for encoding in ("cp850", "cp437", "cp1252", "latin-1"):
-        for value in range(256):
-            try:
-                char = bytes([value]).decode(encoding)
-            except UnicodeDecodeError:
-                continue
-            if char.isprintable() or char.isspace():
-                result.add(value)
-    return result
-
-
-PRINTABLE_CODES = _printable_codes()
-
-
-def has_known_glyph_pattern(data: bytes, minimum: int = MIN_CHARACTERS, *, file_header=None) -> bool:
-    """Mindestens N Zeichen müssen im bekannten Markerabstand aufeinanderfolgen."""
-    if not data or minimum < 1:
-        return False
-    from tb2.muster import variable_contour_lines
-    if any(len(line) >= minimum for line in variable_contour_lines(data, file_header)):
-        return True
-    for _name, marker, strides in PROFILES:
-        marker_length = len(marker)
-        for stride in strides:
-            offsets = (1, 7) if stride == 0x50 and marker == b"\x81\x00\x00" else ((7,) if stride == 0x62 else (1,))
-            for marker_offset in offsets:
-                for marker_pos in _find_all(data, marker):
-                    first_char_pos = marker_pos - marker_offset
-                    if first_char_pos < 0 or data[first_char_pos] not in PRINTABLE_CODES:
-                        continue
-                    matched = True
-                    for index in range(1, minimum):
-                        char_pos = first_char_pos + index * stride
-                        next_marker_pos = char_pos + marker_offset
-                        if (char_pos >= len(data)
-                                or data[char_pos] not in PRINTABLE_CODES
-                                or data[next_marker_pos:next_marker_pos + marker_length] != marker):
-                            matched = False
-                            break
-                    if matched:
-                        return True
-    return (has_glyph_80_marker_81_pattern(data, minimum)
-            or has_glyph_587_variable_pattern(data, minimum)
-            or has_glyph_80_marker_80_pattern(data, minimum)
-            or has_glyph_80_marker_82_pattern(data, minimum)
-            or has_glyph_98_variable_pattern(data, minimum)
-            or has_glyph_106_variable_pattern(data, minimum))
-
-
 COUNTER_REVIEW = {"Prüfen"}
 
-def counter_warning_category(warnings):
-    if any("unbekannte struktur" in w.casefold() for w in warnings):
-        return "Unbekannte Struktur"
-    if any(w.startswith("Kein bekanntes Schriftformat gefunden:") for w in warnings):
-        return "Unbekanntes Schriftformat"
-    return "Prüfen"
-
-
-def inspect_counter_file(path: Path, search_mode: str = "full") -> tuple[str, str]:
+def inspect_counter_file(path: Path) -> tuple[str, str]:
     """Separate Counter-Diagnose; keine Aussage über garantierte Vollständigkeit."""
     try:
         data = path.read_bytes()
@@ -129,32 +66,6 @@ def inspect_counter_file(path: Path, search_mode: str = "full") -> tuple[str, st
     if lines:
         return "Erkannt", detail
     return "Kein Text erkannt", "Vollständig gelesene Struktur ohne Schriftzeilen"
-
-
-def has_pattern_in_mode(data, search_mode, minimum=MIN_CHARACTERS):
-    if search_mode != "fast":
-        return has_known_glyph_pattern(data, minimum)
-    from tb2.jpeg_fast import jpeg_ranges
-    previous = 0
-    for start, end in jpeg_ranges(data):
-        if start > previous and has_known_glyph_pattern(data[previous:start], minimum, file_header=data[:4]):
-            return True
-        previous = end
-    return previous < len(data) and has_known_glyph_pattern(data[previous:], minimum, file_header=data[:4])
-
-
-def inspect_file(path: Path, search_mode: str = "full") -> tuple[str, str]:
-    try:
-        data = path.read_bytes()
-    except OSError as exc:
-        return "Fehler", str(exc)
-    if not data:
-        return "Leer", "Datei enthält 0 Bytes"
-    if has_pattern_in_mode(data, search_mode):
-        return "Erkannt", "Bekanntes Muster (mindestens 3 Zeichen)"
-    if has_pattern_in_mode(data, search_mode, minimum=2):
-        return "Fragment", "Könnte Text enthalten, muss analysiert werden"
-    return "Vermutlich kein Text", "Enthält vermutlich keinen Text"
 
 
 def category_label(value):
@@ -478,7 +389,6 @@ class App(tk.Tk):
         self.ignored_paths = set()
         self.scan_summary = ""
         self.scan_totals = None
-        self.scan_search_mode = "structure"
         self.access_issues = []
         self.issues_button.pack_forget()
         self.clear_button.configure(state="disabled")
@@ -495,11 +405,10 @@ class App(tk.Tk):
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
         self.status_var_localized.set(lambda: tr("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"))
-        threading.Thread(target=self._worker, args=(Path(folder_text), self.recursive_var.get(),
-                                                    "Dateistruktur", "structure"),
+        threading.Thread(target=self._worker, args=(Path(folder_text), self.recursive_var.get()),
                          daemon=True).start()
 
-    def _worker(self, root: Path, recursive: bool, mode: str, search_mode: str):
+    def _worker(self, root: Path, recursive: bool):
         """Dateisuche, Ignorierlisten und Prüfung vollständig außerhalb der GUI."""
         ignored = set()
         skipped = []
@@ -526,7 +435,7 @@ class App(tk.Tk):
             for index, path in enumerate(files, start=1):
                 if self.cancel_scan_event.is_set():
                     break
-                category, detail = inspect_counter_file(path, search_mode)
+                category, detail = inspect_counter_file(path)
                 processed = index
                 if category not in ("Erkannt", "Fehler"):
                     try:
@@ -552,9 +461,9 @@ class App(tk.Tk):
                         errors += 1
                     elif category == "Leer":
                         empty += 1
-                    elif category == "Fragment" or category in COUNTER_REVIEW:
+                    elif category in COUNTER_REVIEW:
                         fragments += 1
-                    elif category in ("Vermutlich kein Text", "Kein Text erkannt"):
+                    elif category == "Kein Text erkannt":
                         probably_no_text += 1
                 self.events.put(("progress", index, len(files), path.name))
             self.events.put(("finished", flagged, processed, len(files), recognized,
