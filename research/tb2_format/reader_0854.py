@@ -1,7 +1,19 @@
-"""V71: historical ABCD0854 structural adapter."""
+"""V72: historical ABCD0854 structural adapter."""
 import struct
 from document_model import Document, Diagnostic, Glyph, GlyphKind, TextLine, TextGroup, ParseStatus
 from profile_0854 import probe
+
+
+def read_glyph(data, q, size):
+    options = struct.unpack_from("<I", data, q+36)[0]
+    if size == 98:
+        return Glyph(data[q+57], q, size, GlyphKind.ORDINARY, options=options)
+    if options != 0x040f:
+        return None
+    n = struct.unpack_from("<I", data, q+69)[0]
+    if not n or n % 5 or size != 149+n or q+size > len(data):
+        raise ValueError("Invalid variable glyph span")
+    return Glyph(data[q+77+n], q, size, GlyphKind.EDITED, options=options)
 
 
 def read_0854(data: bytes) -> Document:
@@ -16,13 +28,12 @@ def read_0854(data: bytes) -> Document:
         for offset, font, spans in row["line_records"]:
             glyphs = []
             for q, size in spans:
-                if size != 98:
-                    # Variable record character location is not yet verified.
+                glyph = read_glyph(data, q, size)
+                if glyph is None:
                     return Document(fmt, ParseStatus.UNSUPPORTED,
-                                    diagnostics=(Diagnostic("variable_character_unverified",
-                                                            "Variable glyph needs character offset validation", q),))
-                glyphs.append(Glyph(data[q+57], q, size, GlyphKind.ORDINARY,
-                                    options=struct.unpack_from("<I", data, q+36)[0]))
+                                    diagnostics=(Diagnostic("variable_options_unverified",
+                                                            "Unverified variable glyph options", q),))
+                glyphs.append(glyph)
             lines.append(TextLine(font, offset, tuple(glyphs)))
         groups = (TextGroup(None, tuple(lines)),) if lines else ()
         return Document(fmt, ParseStatus.COMPLETE, groups, tuple(diagnostics), text_end=row["offset"])
