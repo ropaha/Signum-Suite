@@ -3,7 +3,6 @@ from unittest.mock import patch
 from research.tb2_format.legacy.counter import counter_lines
 from tb2.jpeg_fast import jpeg_ranges
 from tb2.resource_validation import ResourceIndex, resource_references, font_references
-from tb2.analyzer import analyze
 
 
 def sample():
@@ -24,7 +23,7 @@ def test_reused_ranges_preserve_results():
                       resource_references(data, spans=spans),
                       font_references(data, spans=spans),
                       index.check(data, fallback=True, spans=spans))
-        assertect.call_count == 1
+        assert actual == expected
 
 
 def test_full_mode_does_not_detect_ranges():
