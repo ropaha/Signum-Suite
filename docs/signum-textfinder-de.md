@@ -15,7 +15,7 @@ Lokales Anwenderprogramm zur Textsuche in TB2-/TBL-Dateien. Start über `Start_T
 
 ## Suchoptionen
 
-Standardmäßig wird ohne Beachtung der Groß-/Kleinschreibung gesucht, auch bei deutschen Umlauten. Die Ganzwortsuche berücksichtigt Wortgrenzen. Erkennbare eingebettete Ressourcen- und Netzwerkpfade werden zur Verringerung von Fehlalarmen gefiltert.
+Standardmäßig wird ohne Beachtung der Groß-/Kleinschreibung gesucht, auch bei deutschen Umlauten. Die Ganzwortsuche berücksichtigt Wortgrenzen.
 
 ## Dateivorschau
 
@@ -46,3 +46,5 @@ Die Suche erfolgt lokal und verändert keine Originaldateien. Die Erkennung basi
 Bei Problemen siehe [Fehler melden](../README.md#fehler-melden).
 
 Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings-de.md).
+
+Weitere Informationen: [Dateiformate und Dateiversionen](signum-formats-de.md).
