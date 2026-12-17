@@ -7,6 +7,7 @@ import hashlib
 from tb2.counter import count_characters
 from tb2.document_parser import parse_document
 from tb2.document_model import ParseStatus
+from tb2.unsupported_files import unsupported_file
 from tb2.metadata import extract_metadata
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
@@ -36,7 +37,7 @@ def warning_code(message):
     return "other"
 
 
-def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None, resource_root=None, resource_details=None):
+def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None, resource_root=None, resource_details=None, unsupported_files=None):
     root = Path(root)
     if not root.is_dir():
         raise NotADirectoryError(root)
@@ -57,6 +58,10 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None, 
         totals["processed"] += 1
         try:
             data = path.read_bytes()
+            if unsupported_files is not None:
+                entry = unsupported_file(path, data)
+                if entry is not None:
+                    unsupported_files.append(entry)
             meta = extract_metadata(data)
             doc = parse_document(data)
             key = doc.format_id if doc.format_id != "UNKNOWN" else (meta["file_version"] or "unknown")
