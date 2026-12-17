@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from time import perf_counter
 
 from tb2.resource_paths import _RESOURCE_PATH, _LEGACY_SERVER_PATH, mask_resource_paths
-from tb2.jpeg_fast import contains_term_fast
+from research.tb2_format.legacy.jpeg_search import contains_term_fast
 
 
 def _mask(data: bytes, matches) -> bytes:

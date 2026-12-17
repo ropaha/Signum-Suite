@@ -14,8 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tb2.jpeg_fast import search_data  # noqa: E402
-from tb2.whole_words import contains_whole_word  # noqa: E402
+from research.tb2_format.legacy.jpeg_search import search_data  # noqa: E402
+from research.tb2_format.legacy.whole_words import contains_whole_word  # noqa: E402
 
 
 def cases(scale):
