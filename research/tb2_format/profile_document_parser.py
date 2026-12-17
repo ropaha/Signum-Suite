@@ -1,4 +1,4 @@
-"""V70: structural document parser corpus validation."""
+"""V71: structural document parser corpus validation."""
 import argparse
 import json
 from collections import Counter
@@ -15,6 +15,7 @@ def main():
     ap.add_argument("--output", required=True, type=Path)
     ap.add_argument("--include-paths", action="store_true")
     ap.add_argument("--fonts", type=Path)
+    ap.add_argument("--format", choices=("ABCD1114", "ABCD0854"), default="ABCD1114")
     args = ap.parse_args()
     if args.fonts is not None and not args.fonts.is_dir():
         ap.error("--fonts must be a directory")
@@ -31,9 +32,9 @@ def main():
         try:
             with f.open("rb") as stream:
                 marker = stream.read(4)
-                if detect_format(marker) != "ABCD1114":
+                if detect_format(marker) != args.format:
                     continue
-                totals["modern"] += 1
+                totals["modern" if args.format == "ABCD1114" else "matched"] += 1
                 doc = parse_document(marker + stream.read())
             outcomes[doc.status.value] += 1
             if doc.status != ParseStatus.COMPLETE:
@@ -54,7 +55,7 @@ def main():
         except Exception as exc:
             totals["errors"] += 1
             details.append(dict(status="error", error=repr(exc), **path))
-    report = dict(version="V70", totals=dict(totals), outcomes=dict(outcomes),
+    report = dict(version="V71", format=args.format, totals=dict(totals), outcomes=dict(outcomes),
                   kinds=dict(kinds), states=dict(states), details=details,
                   validity_outcomes=dict(validity_outcomes), exceptions=dict(exceptions),
                   font_keys=len(resources[0]) if resources is not None else None,
