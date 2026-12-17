@@ -1,4 +1,4 @@
-"""V61: compare historical header counts with current FN3 resources."""
+"""V62: compare historical header counts with current FN3 resources."""
 import argparse
 import hashlib
 import json
@@ -66,6 +66,39 @@ def catalog(root):
         fonts[key(name)].append(frozenset(d[122:122+d[121]]))
     return fonts, rejected, verified_grotesk2
 
+def record_bytes(profiles, fmt, state, raw):
+    groups = profiles.setdefault(fmt, {})
+    if state not in groups:
+        groups[state] = [Counter() for _ in raw]
+    for histogram, value in zip(groups[state], raw):
+        histogram[value] += 1
+
+def summarize_bytes(profiles):
+    report = {}
+    for fmt, groups in profiles.items():
+        if "valid" not in groups or "missing" not in groups:
+            report[fmt] = dict(histograms=groups, best_candidates=[], perfect_candidates=[])
+            continue
+        valid, missing = groups["valid"], groups["missing"]
+        candidates = []
+        for offset, (v, m) in enumerate(zip(valid, missing)):
+            # Exclude original character code from candidate rules.
+            if offset == 57:
+                continue
+            for value in m:
+                candidates.append(dict(offset=offset, mask=255, value=value,
+                                       missing_hits=m[value], valid_hits=v[value]))
+            for bit in range(8):
+                mask = 1 << bit
+                for value in (0, mask):
+                    candidates.append(dict(offset=offset, mask=mask, value=value,
+                        missing_hits=sum(n for b,n in m.items() if b & mask == value),
+                        valid_hits=sum(n for b,n in v.items() if b & mask == value)))
+        candidates.sort(key=lambda x: (x["valid_hits"] != 0, -x["missing_hits"], x["valid_hits"]))
+        report[fmt] = dict(histograms=groups, best_candidates=candidates[:100],
+                           perfect_candidates=[x for x in candidates if x["valid_hits"] == 0 and x["missing_hits"] == sum(missing[0].values())])
+    return report
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("paths", nargs="+", type=Path)
@@ -88,6 +121,8 @@ def main():
     plusy_matrix = defaultdict(Counter)
     plusy_header = defaultdict(Counter)
     plusy_examples = defaultdict(list)
+    byte_profiles = {}
+    exceptional_records = defaultdict(list)
     for f in files:
         try:
             with f.open("rb") as stream:
@@ -119,6 +154,7 @@ def main():
                     zero = plusy == 0
                     if c == 0xfa:
                         plusy_matrix[fmt]["space_zero" if zero else "space_nonzero"] += 1
+                        record_bytes(byte_profiles, fmt, "space", d[q:q+gs])
                         spaces += 1
                         continue
                     upper = c - 32 if 0x61 <= c <= 0x7a else UMLAUT_UPPER.get(c, c)
@@ -129,6 +165,11 @@ def main():
                             upper = replacement = c
                     present = {c in v or upper in v or replacement in v for v in variants}
                     state = "unknown" if not variants or len(present) != 1 else ("valid" if next(iter(present)) else "missing")
+                    record_bytes(byte_profiles, fmt, state, d[q:q+gs])
+                    if state != "valid" or zero:
+                        exceptional_records[fmt].append(dict(state=state, font=font, char=f"{c:02X}",
+                            offset=q, raw=d[q:q+gs].hex(),
+                            **({"file": str(f)} if args.include_paths else {})))
                     bucket = state + ("_zero" if zero else "_nonzero")
                     plusy_matrix[fmt][bucket] += 1
                     zero_nonspace += int(zero)
@@ -171,10 +212,11 @@ def main():
         except (OSError, ValueError, struct.error) as exc:
             totals["errors"] += 1
             details.append(dict(error=str(exc), **({"file":str(f)} if args.include_paths else {})))
-    report = dict(version="V61", totals=dict(totals), font_keys=len(fonts),
+    report = dict(version="V62", totals=dict(totals), font_keys=len(fonts),
                   verified_grotesk2=sorted(verified_grotesk2), rejected_fonts=rejected, rejection_counts=dict(Counter(x['reason'] for x in rejected)), outcomes=outcomes,
                   unresolved_fonts=unresolved_fonts, uppercase_fallbacks=dict(uppercase_fallbacks), replacement_fallbacks=dict(replacement_fallbacks),
                   plusy_matrix=plusy_matrix, plusy_header=plusy_header, plusy_examples=plusy_examples,
+                  byte_profiles=summarize_bytes(byte_profiles), exceptional_records=exceptional_records,
                   discrepancies_by_font_year=[dict(font=k[0], year=k[1], files=v) for k,v in sorted(by_font_year.items())], details=details)
     args.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(report["totals"], dict(outcomes))
