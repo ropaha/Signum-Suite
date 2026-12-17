@@ -1948,3 +1948,19 @@ msgstr "dossiers/listes ignorés"
 
 #~ msgid "{prefix} Datei(en) geprüft | {count} erkannt"
 #~ msgstr "{prefix} fichier(s) vérifiés | {count} détectés"
+
+msgid "Liste speichern …"
+msgstr "Enregistrer la liste …"
+
+msgid "Nicht unterstützte Dateiversionen"
+msgstr "Versions de fichiers non prises en charge"
+
+msgid "Dateien mit unbekannter Dateiversion oder unbekanntem Dateikopf konnten nicht verarbeitet werden."
+msgstr "Les fichiers dont la version ou l’en-tête est inconnu n’ont pas pu être traités."
+
+msgid "Unbekannter Dateikopf"
+msgstr "En-tête de fichier inconnu"
+
+#, python-brace-format
+msgid "Betroffene Dateien: {count}"
+msgstr "Fichiers concernés : {count}"
