@@ -16,7 +16,7 @@ Um die Vorlage wiederzufinden, musste ich zahlreiche Dateien einzeln in Signum �
 
 Das Programm ist deshalb in erster Linie ein Werkzeug für meinen eigenen Arbeitsalltag. Vielleicht kennt aber auch der eine oder andere Kollege die Situation: Alte digitale Vorlagen sind noch da, doch die Suche nach der richtigen Datei dauert länger als die eigentliche Arbeit.
 
-Die bisher untersuchten Dateien lassen sich in meinem Bestand inzwischen praktisch vollständig bearbeiten beziehungsweise nach manueller Prüfung gezielt ausnehmen. Andere Bestände können bislang unbekannte Dateimuster enthalten; eine vollständige Erkennung aller Signum-Varianten ist nicht garantiert.
+Die bisher untersuchten Dateien lassen sich in meinem Bestand inzwischen praktisch vollständig bearbeiten beziehungsweise nach manueller Prüfung gezielt ausnehmen. Andere Bestände können bislang unbekannte Dateiformate oder Strukturen enthalten; eine vollständige Erkennung aller Signum-Varianten ist nicht garantiert.
 
 ## Entwicklung und KI-Unterstützung
 
@@ -32,14 +32,14 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 
 Die Offline-Hilfe ist über **Hilfe** oder F1 erreichbar. Beim Start aus dem Python-Quellcode wird für die Hilfe zusätzlich `python -m pip install Markdown` benötigt.
 
-[Textfinder](docs/signum-textfinder-de.md) · [Textcounter](docs/signum-textcounter-de.md) · [Analyzer](docs/signum-analyzer-de.md) · [Einstellungen](docs/signum-settings-de.md)
+[Textfinder](docs/signum-textfinder-de.md) · [Textcounter](docs/signum-textcounter-de.md) · [Analyzer](docs/signum-analyzer-de.md) · [Einstellungen](docs/signum-settings-de.md) · [Dateiformate und Dateiversionen](docs/signum-formats-de.md)
 
 ## Funktionen
 
 - Durchsucht einen gewählten Ordner nach `.TB2`- und `.TBL`-Dateien, auf Wunsch einschließlich Unterordnern.
-- Sucht Klartext und mehrere bislang empirisch beobachtete Glyphen-/Datensatzmuster; optional Ganzwortsuche mit optimierter Grenzprüfung.
-- Erkannte JPEG-Bereiche werden übersprungen, damit Bildmetadaten keine Texttreffer erzeugen.
-- Filtert erkennbare eingebettete Ressourcen- und Netzwerkdateipfade, um Fehlalarme zu reduzieren.
+- Durchsucht gespeicherte Schriftzeilen mit einem versionsabhängigen strukturbasierten Parser; optional Ganzwortsuche.
+- Bilddaten und Ressourcenpfade werden nicht als Schrifttext durchsucht.
+- Meldet unbekannte Dateiversionen und Dateiköpfe mit exportierbarer Pfadliste.
 - Zeigt nach der Suche die benötigte Laufzeit an.
 - **Info**-Fenster mit Hinweisen und vollständiger MIT-Lizenz.
 - Ignoriert standardmäßig die Groß-/Kleinschreibung, auch bei deutschen Umlauten.
@@ -56,7 +56,7 @@ Nach einer Suche oder Prüfung einen Eintrag markieren und auf **Vorschau** klic
 - Die Spaltenbreiten passen sich dem Inhalt an und lassen sich manuell ändern. Lange Zeilen können horizontal gescrollt werden.
 - **Datei öffnen** öffnet den angezeigten Entwurf über die Windows-Dateizuordnung.
 - Der Reiter **Entwurf** zeigt eine gleichnamige JPG-Datei im selben Ordner proportional und an die Fenstergröße angepasst. Bei weniger als drei Zeichen pro Textzeile wird ein vorhandener Entwurf bevorzugt; kurze Textfragmente bleiben sichtbar. Fehlende, nicht lesbare oder möglicherweise veraltete JPG-Dateien werden durch einen Hinweis gekennzeichnet.
-- Die Vorschau liest die Datei im Hintergrund mit dem vorhandenen Textcounter-Parser. Sie verändert keine Dateien. Unbekannte Formate und Sonderzeichen können zu unvollständiger oder abweichender Darstellung führen.
+- Die Vorschau liest die Datei im Hintergrund mit dem gemeinsamen strukturbasierten Parser. Sie verändert keine Dateien. Unbekannte Formate und Sonderzeichen können zu unvollständiger oder abweichender Darstellung führen.
 
 ## Weitere Werkzeuge
 
@@ -181,17 +181,9 @@ Die Build-Skripte verwenden eine lokale virtuelle Umgebung unter `.venv`, instal
 
 Der manuelle GitHub-Actions-Test-Build stellt alle drei EXE-Dateien als gemeinsames Artefakt bereit. Der offizielle Release-Workflow veröffentlicht alle drei als einzelne Release-Assets. Negativtester und Regressionstester werden ab 2.0.0 nur als Python-Entwicklungswerkzeuge bereitgestellt. Frühere Releases bleiben unverändert. Alte EXEs in `dist` werden nicht automatisch gelöscht.
 
-## Bisher untersuchte TB2-Muster
+## Unterstützte Dateiformate
 
-Die folgenden Muster wurden anhand der bislang vorliegenden Beispieldateien empirisch beobachtet:
-
-- Datensatzabstand `0x6A` (106 Bytes) mit Marker `81 00 00`.
-- Ein weiteres beobachtetes Markermuster mit 106-Byte-Abstand.
-- Älteres Muster mit Abstand `0x50` (80 Bytes) und Marker `81 00 00`.
-- Frühes Muster mit Abstand `0x50` (80 Bytes) und Marker `81 7C E9 E4 58 09`.
-- Ein-Byte-Zeichenkodierungen wie CP850, CP437, CP1252 und Latin-1 werden bei den Glyphenprofilen berücksichtigt.
-
-Dies ist **keine vollständige oder offizielle Spezifikation** des TB2-Dateiformats. Die Beobachtungen beruhen auf einer begrenzten Zahl von Beispieldateien. Ein Nichttreffer beweist daher nicht, dass der gesuchte Text in einer Datei fehlt.
+Siehe [Dateiformate und Dateiversionen](docs/signum-formats-de.md) für die unterstützten Kennungen, die Grenzen der Erkennung und den Export unbekannter Versionen. Historische Musteranalysen bleiben im Forschungsbereich erhalten.
 
 ## Tests
 
