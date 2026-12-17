@@ -15,7 +15,7 @@ A local application for searching text in TB2/TBL files. Launch using `Start_TB2
 
 ## Search options
 
-By default, searches are case-insensitive, including German umlauts. Whole-word search respects word boundaries. Recognizable embedded resource and network paths are filtered to reduce false positives.
+By default, searches are case-insensitive, including German umlauts. Whole-word search respects word boundaries.
 
 ## File preview
 
@@ -46,3 +46,5 @@ Searches run locally and do not modify original files. Recognition is based on e
 For problems, see [Report a bug](../README_EN.md#report-a-bug).
 
 For more information about the shared dialog, see [Settings](signum-settings-en.md).
+
+For more information, see [File formats and versions](signum-formats-en.md).
