@@ -13,9 +13,9 @@ def test_counter_reports_unknown(tmp_path):
     events = Queue()
     scan(tmp_path, True, Event(), events)
     items = list(events.queue)
-    assert items[-2][0] == "done"
-    assert items[-1][0] == "unsupported_files"
-    assert items[-1][1][0].path == str(path)
+    assert items[-1][0] == "done"
+    assert items[-2][0] == "unsupported_files"
+    assert items[-2][1][0].path == str(path)
 
 
 def test_analyzer_reports_unknown(tmp_path):
@@ -33,6 +33,6 @@ def test_finder_reports_unknown(tmp_path):
     app = SimpleNamespace(events=Queue(), cancel_scan_event=Event())
     Finder._scan_worker(app, [path], "Test", False, False)
     items = list(app.events.queue)
-    assert items[-2][0] == "finished"
-    assert items[-1][0] == "unsupported_files"
-    assert items[-1][1][0].path == str(path)
+    assert items[-1][0] == "finished"
+    assert items[-2][0] == "unsupported_files"
+    assert items[-2][1][0].path == str(path)
