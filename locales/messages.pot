@@ -377,7 +377,7 @@ msgstr ""
 msgid "Dateien im Diagnose-ZIP"
 msgstr ""
 
-#: tb2/unsupported_dialog.py:42
+#: tb2/unsupported_dialog.py:44
 msgid ""
 "Dateien mit unbekannter Dateiversion oder unbekanntem Dateikopf konnten "
 "nicht verarbeitet werden."
@@ -891,7 +891,7 @@ msgid "Letzte Fenstergröße merken"
 msgstr ""
 
 #: tb2/unsupported_dialog.py:14 tb2/unsupported_dialog.py:25
-#: tb2/unsupported_dialog.py:59
+#: tb2/unsupported_dialog.py:61
 msgid "Liste speichern …"
 msgstr ""
 
@@ -1233,7 +1233,7 @@ msgstr ""
 #: TB2_Analyzer.py:284 tb2/analyzer_resource_dialog.py:64 tb2/dialogs.py:33
 #: tb2/dialogs.py:58 tb2/dialogs.py:78 tb2/dialogs.py:101
 #: tb2/error_reporting.py:51 tb2/file_preview.py:96
-#: tb2/resource_catalog_dialog.py:151 tb2/unsupported_dialog.py:61
+#: tb2/resource_catalog_dialog.py:151 tb2/unsupported_dialog.py:63
 #: tools/Signum_Regressiontester.py:376 tools/Signum_Regressiontester.py:409
 #: tools/TB2_Negativtester.py:812
 msgid "Schließen"
