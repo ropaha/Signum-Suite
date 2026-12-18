@@ -12,8 +12,8 @@ body:
     attributes:
       label: Programm / Application
       options:
-        - Textfinder
-        - Textcounter
+        - Signum Textfinder
+        - Signum Textcounter
         - Signum Analyzer
         - Other / Sonstiges
     validations:
