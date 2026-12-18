@@ -1,0 +1,25 @@
+from research.tb2_format.check_font_warnings import classify, index_fonts, investigate
+from tb2.document_model import Document, Glyph, ParseStatus, TextGroup, TextLine
+
+
+def test_font_warning_candidate():
+    index = index_fonts([dict(path="FNT/TEXTUR.FN3", character_codes=[65], sha256="a")])
+    line = TextLine("TEXTUR", 0, (Glyph(65, 0, 80), Glyph(44, 80, 80),
+                                  Glyph(250, 160, 80)))
+    doc = Document("ABCD0350", ParseStatus.COMPLETE, (TextGroup(0, (line,)),),
+                   expected_glyphs=2)
+    result = investigate(doc, bytes(240), index)
+    assert result["outcome"] == "candidate_explained"
+    assert result["counts"] == {"present": 1, "absent": 1, "space": 1}
+
+
+def test_ambiguous_font():
+    index = index_fonts([dict(path="FNT/A.FN3", character_codes=[65], sha256="a"),
+                         dict(path="FNT/A.FN2", character_codes=[44], sha256="b")])
+    assert classify("A", 44, index)[0] == "ambiguous"
+    assert classify("missing", 44, index)[0] == "unresolved"
+
+
+def test_uppercase_not_proven_missing():
+    index = index_fonts([dict(path="FNT/A.FN3", character_codes=[65])])
+    assert classify("A", 97, index)[0] == "possible_uppercase"
