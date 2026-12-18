@@ -39,10 +39,12 @@ def show_unsupported_files(parent, entries):
     dialog.minsize(480, 300)
     body = ttk.Frame(dialog, padding=14)
     body.pack(fill="both", expand=True)
+    body.columnconfigure(0, weight=1)
+    body.rowconfigure(1, weight=1)
     ttk.Label(body, text=_("Dateien mit unbekannter Dateiversion oder unbekanntem Dateikopf konnten nicht verarbeitet werden."),
-              wraplength=440).pack(anchor="w", pady=(0, 10))
+              wraplength=440).grid(row=0, column=0, sticky="ew", pady=(0, 10))
     frame = ttk.Frame(body)
-    frame.pack(fill="both", expand=True)
+    frame.grid(row=1, column=0, sticky="nsew")
     frame.columnconfigure(0, weight=1)
     frame.rowconfigure(0, weight=1)
     details = tk.Text(frame, wrap="none", padx=8, pady=8)
@@ -55,7 +57,7 @@ def show_unsupported_files(parent, entries):
     details.insert("1.0", report)
     details.configure(state="disabled")
     footer = ttk.Frame(body)
-    footer.pack(fill="x", pady=(10, 0))
+    footer.grid(row=2, column=0, sticky="ew", pady=(10, 0))
     ttk.Button(footer, text=_("Liste speichern …"),
                command=lambda: save_report(dialog, report)).pack(side="left")
     ttk.Button(footer, text=_("Schließen"), command=dialog.destroy).pack(side="right")
