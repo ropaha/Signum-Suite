@@ -1,0 +1,122 @@
+"""V97: read-only investigation of historical glyph count warnings."""
+import argparse
+import json
+import ntpath
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from tb2.document_model import GlyphKind, ParseStatus
+from tb2.document_parser import parse_document
+from tb2.resource_catalog import catalog_path
+
+FORMATS = {"ABCD0350", "ABCD0725"}
+EXTENSIONS = {".fnt", ".fn2", ".fn3"}
+
+
+def key(value):
+    value = value.replace("/", "\\").casefold()
+    if value.startswith("fnt\\"):
+        value = value[4:]
+    stem, ext = ntpath.splitext(value)
+    return stem if ext in EXTENSIONS else value
+
+
+def index_fonts(entries):
+    index = defaultdict(list)
+    for entry in entries:
+        if isinstance(entry.get("path"), str):
+            index[key(entry["path"])].append(entry)
+    return index
+
+
+def classify(font, code, index):
+    candidates = index.get(key(font), [])
+    if not candidates:
+        return "unresolved", []
+    hashes = {e.get("sha256") for e in candidates}
+    paths = [e["path"] for e in candidates]
+    if len(candidates) > 1 and (len(hashes) != 1 or None in hashes):
+        return "ambiguous", paths
+    tables = [e.get("character_codes") for e in candidates]
+    if any(not isinstance(t, list) or not t for t in tables):
+        return "unresolved", paths
+    if any(set(t) != set(tables[0]) for t in tables):
+        return "ambiguous", paths
+    codes = set(tables[0])
+    upper = {0x84: 0x8e, 0x94: 0x99, 0x81: 0x9a}.get(
+        code, code - 32 if 0x61 <= code <= 0x7a else code)
+    if code in codes:
+        return "present", paths
+    if upper in codes:
+        return "possible_uppercase", paths
+    return "absent", paths
+
+
+def investigate(doc, data, index):
+    counts = Counter()
+    details = []
+    for line in doc.lines:
+        for glyph in line.glyphs:
+            if glyph.code == 0xfa:
+                counts["space"] += 1
+                continue
+            if glyph.kind != GlyphKind.ORDINARY:
+                state, paths = "edited", []
+            else:
+                state, paths = classify(line.font, glyph.code, index)
+            counts[state] += 1
+            if state != "present":
+                details.append(dict(font=line.font, code=f"{glyph.code:02X}",
+                                    offset=glyph.offset, state=state, candidates=paths,
+                                    plus_y_raw=data[glyph.offset+44:glyph.offset+48].hex()))
+    delta = doc.stored_count - doc.expected_glyphs
+    uncertain = sum(counts[k] for k in ("unresolved", "ambiguous", "edited", "possible_uppercase"))
+    outcome = ("uncertain" if uncertain else
+               "candidate_explained" if delta > 0 and counts["absent"] == delta
+               else "unexplained")
+    return dict(format=doc.format_id, expected=doc.expected_glyphs,
+                stored=doc.stored_count, delta=delta, counts=dict(counts),
+                outcome=outcome, details=details)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--fonts", type=Path, default=catalog_path().with_name("FNT.json"))
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if not args.folder.is_dir():
+        parser.error("folder must be a directory")
+    catalog = json.loads(args.fonts.read_text(encoding="utf-8"))
+    index = index_fonts(catalog["fonts"])
+    totals = Counter()
+    rows = []
+    errors = []
+    for path in sorted(args.folder.rglob("*")):
+        if not path.is_file() or path.suffix.casefold() not in {".tb2", ".tbl"}:
+            continue
+        totals["files"] += 1
+        try:
+            data = path.read_bytes()
+            doc = parse_document(data)
+            if (doc.format_id not in FORMATS or doc.status != ParseStatus.COMPLETE
+                    or doc.expected_glyphs is None
+                    or not any(d.code == "glyph_count_mismatch" for d in doc.diagnostics)):
+                continue
+            row = investigate(doc, data, index)
+            row["file"] = str(path.absolute())
+            rows.append(row)
+            totals[row["outcome"]] += 1
+        except (OSError, ValueError) as exc:
+            errors.append(dict(file=str(path), error=str(exc)))
+    report = dict(font_catalog=str(args.fonts), catalog_root=catalog.get("resource_root"),
+                  catalog_errors=catalog.get("errors"), totals=dict(totals),
+                  warnings=len(rows), files=rows, errors=errors)
+    with args.output.open("x", encoding="utf-8") as stream:
+        json.dump(report, stream, ensure_ascii=False, indent=2)
+    print(f"Warnings: {len(rows)}; {dict(totals)}; errors: {len(errors)}")
+    return int(bool(errors))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
