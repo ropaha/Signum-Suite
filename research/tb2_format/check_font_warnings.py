@@ -12,6 +12,17 @@ from tb2.resource_catalog import catalog_path
 FORMATS = {"ABCD0350", "ABCD0725"}
 EXTENSIONS = {".fnt", ".fn2", ".fn3"}
 
+# Font-specific replacements established in V65.
+BREITNUT_FALLBACK = {0x81: 0x55, 0x8e: 0x41, 0x99: 0x4f, 0x9a: 0x55, 0xe1: 0x42}
+GLYPH_FALLBACKS = {
+    "breitnut": BREITNUT_FALLBACK,
+    "signum standard\\breitnut": BREITNUT_FALLBACK,
+    "ablage\\grotesk": {0xe1: 0x42},
+    "ablage\\ehrwal": {0x99: 0x4f, 0x94: 0x6f, 0x9a: 0x55, 0x81: 0x75},
+    "grotesk3": {0xe1: 0x42},
+    "signum standard\\grotesk3": {0xe1: 0x42},
+}
+
 
 def key(value):
     value = value.replace("/", "\\").casefold()
@@ -47,6 +58,9 @@ def classify(font, code, index):
         code, code - 32 if 0x61 <= code <= 0x7a else code)
     if code in codes:
         return "present", paths
+    replacement = GLYPH_FALLBACKS.get(key(font), {}).get(code)
+    if replacement in codes:
+        return "replacement", paths
     if upper in codes:
         return "possible_uppercase", paths
     return "absent", paths
