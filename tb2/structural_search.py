@@ -26,4 +26,15 @@ def search_document(doc, regex):
 
 
 def search_bytes(data, regex):
-    return search_document(parse_document(data), regex)
+    return search_bytes_with_document(data, regex)[0]
+
+
+def search_bytes_with_document(data, regex):
+    """Return the search result and parsed document without parsing twice."""
+    doc = parse_document(data)
+    return search_document(doc, regex), doc
+
+
+def format_search_issue(path, doc):
+    codes = ", ".join(dict.fromkeys(d.code for d in doc.diagnostics))
+    return f"{path}: {doc.status.value}" + (f": {codes}" if codes else "")

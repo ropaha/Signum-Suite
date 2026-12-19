@@ -15,8 +15,8 @@ def test_finder_continues_after_parser_error(tmp_path):
     for path in paths:
         path.write_bytes(b"test")
     worker = SimpleNamespace(events=Queue(), cancel_scan_event=Event())
-    with patch("Signum_Textfinder.search_bytes",
-               side_effect=[True, IndexError("bad record"), True]):
+    with patch("Signum_Textfinder.search_bytes_with_document",
+               side_effect=[(True, None), IndexError("bad record"), (True, None)]):
         App._scan_worker(worker, paths, "test", False, False)
     events = list(worker.events.queue)
     assert ("file_error", f"{paths[1]}: IndexError: bad record") in events
@@ -59,3 +59,14 @@ def test_analyzer_continues_after_parser_error(tmp_path):
     assert report["totals"]["characters"] == 2
     assert report["errors"] == {"analysis_error": 1}
     assert not report["complete"]
+
+
+def test_finder_reports_unreadable_document(tmp_path):
+    path = tmp_path / "short.TB2"
+    path.write_bytes(b"\x00")
+    worker = SimpleNamespace(events=Queue(), cancel_scan_event=Event())
+    App._scan_worker(worker, [path], "test", False, False)
+    events = list(worker.events.queue)
+    assert ("file_error", f"{path}: incomplete: short_header") in events
+    assert events[-1][1] == []
+    assert events[-1][2:4] == (1, 1)
