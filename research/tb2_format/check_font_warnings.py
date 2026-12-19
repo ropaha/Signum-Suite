@@ -1,84 +1,15 @@
 """V97: read-only investigation of historical glyph count warnings."""
 import argparse
 import json
-import ntpath
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from tb2.document_model import GlyphKind, ParseStatus
 from tb2.document_parser import parse_document
 from tb2.resource_catalog import catalog_path, load_catalog
-from tb2.fonts import FONT_EXTENSIONS
+from tb2.glyph_validation import catalog_fonts, classify, index_fonts, VALIDATED_FORMATS
 
-FORMATS = {"ABCD0350", "ABCD0725"}
-EXTENSIONS = {".fnt", ".fn2", ".fn3"}
-
-# Font-specific replacements established in V65.
-BREITNUT_FALLBACK = {0x81: 0x55, 0x8e: 0x41, 0x99: 0x4f, 0x9a: 0x55, 0xe1: 0x42}
-GLYPH_FALLBACKS = {
-    "breitnut": BREITNUT_FALLBACK,
-    "signum standard\\breitnut": BREITNUT_FALLBACK,
-    "ablage\\grotesk": {0xe1: 0x42},
-    "ablage\\ehrwal": {0x99: 0x4f, 0x94: 0x6f, 0x9a: 0x55, 0x81: 0x75},
-    "grotesk3": {0xe1: 0x42},
-    "signum standard\\grotesk3": {0xe1: 0x42},
-}
-
-# V65 verified this exceptional table by exact resource identity.
-GROTESK2_SHA256 = "eb3a4900ed574aeb5529aed49a40142db8a264c11d0d00f49fe785acb6b7bdc4"
-GROTESK2_INVALID = {0x3f, 0x73}
-GROTESK2_FALLBACK = {0x84: 0x41, 0x8e: 0x41, 0x94: 0x4f,
-                     0x99: 0x4f, 0x81: 0x55, 0x9a: 0x55, 0xe1: 0x42}
-
-
-def catalog_fonts(catalog):
-    return [entry for ext in FONT_EXTENSIONS
-            for entry in catalog["resources"][ext]]
-
-
-def key(value):
-    value = value.replace("/", "\\").casefold()
-    if value.startswith("fnt\\"):
-        value = value[4:]
-    stem, ext = ntpath.splitext(value)
-    return stem if ext in EXTENSIONS else value
-
-
-def index_fonts(entries):
-    index = defaultdict(list)
-    for entry in entries:
-        if isinstance(entry.get("path"), str):
-            index[key(entry["path"])].append(entry)
-    return index
-
-
-def classify(font, code, index):
-    candidates = index.get(key(font), [])
-    if not candidates:
-        return "unresolved", []
-    hashes = {e.get("sha256") for e in candidates}
-    paths = [e["path"] for e in candidates]
-    if len(candidates) > 1 and (len(hashes) != 1 or None in hashes):
-        return "ambiguous", paths
-    tables = [e.get("character_codes") for e in candidates]
-    if any(not isinstance(t, list) or not t for t in tables):
-        return "unresolved", paths
-    if any(set(t) != set(tables[0]) for t in tables):
-        return "ambiguous", paths
-    codes = set(tables[0])
-    upper = {0x84: 0x8e, 0x94: 0x99, 0x81: 0x9a}.get(
-        code, code - 32 if 0x61 <= code <= 0x7a else code)
-    special = hashes == {GROTESK2_SHA256}
-    if special and code in GROTESK2_INVALID:
-        return "absent", paths
-    if code in codes:
-        return "present", paths
-    replacement = (GROTESK2_FALLBACK if special else GLYPH_FALLBACKS.get(key(font), {})).get(code)
-    if replacement in codes:
-        return "replacement", paths
-    if upper in codes:
-        return "uppercase", paths
-    return "absent", paths
+FORMATS = VALIDATED_FORMATS
 
 
 def investigate(doc, data, index):
