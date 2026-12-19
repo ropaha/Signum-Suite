@@ -278,10 +278,14 @@ class App(tk.Tk):
         self.open_button.pack(side="left", padx=(0,8))
         self.preview_button = self._localized(ttk.Button, bar, text=lambda: tr("Vorschau"), command=self.show_preview, state="disabled")
         self.preview_button.pack(side="left", padx=(0,8))
-        self.save = self._localized(ttk.Button, bar, text=lambda: self.save_label(), command=self.export, state="disabled")
+        exports = ttk.Frame(frame)
+        exports.pack(fill="x", pady=(0, 10))
+        self.save = self._localized(ttk.Button, exports, text=lambda: self.save_label(), command=self.export, state="disabled")
         self.save.pack(side="left")
-        self.compact = self._localized(ttk.Button, bar, text=lambda: tr("Kompaktbericht speichern"), command=lambda: self.export(True), state="disabled")
+        self.compact = self._localized(ttk.Button, exports, text=lambda: tr("Kompaktbericht speichern"), command=lambda: self.export(True), state="disabled")
         self.compact.pack(side="left", padx=(8,0))
+        self.promote = self._localized(ttk.Button, exports, text=lambda: tr("Vergleichslauf als neue Referenz speichern"), command=lambda: self.export(as_reference=True), state="disabled")
+        self.promote.pack(side="left", padx=(8,0))
         ttk.Label(frame, textvariable=self.operation, font=("TkDefaultFont", 10, "bold"),
                   wraplength=680).pack(fill="x", pady=(0, 5))
         self.progress = ttk.Progressbar(frame, mode="determinate")
@@ -543,6 +547,7 @@ class App(tk.Tk):
         set_widget_state(self.result_controls, "disabled")
         self.save.configure(state="disabled")
         self.compact.configure(state="disabled")
+        self.promote.configure(state="disabled")
         set_widget_state(self.controls, "disabled")
         self.active_button = self.compare_button if comparison else self.reference_button
         self.active_button.configure(state="normal", text=tr("Abbrechen"), command=self.cancel_scan)
@@ -584,6 +589,7 @@ class App(tk.Tk):
                     set_widget_state(self.result_controls, "normal")
                     self.save.configure(state="normal", text=self.save_label())
                     self.compact.configure(state="normal" if "changes" in self.result else "disabled")
+                    self.promote.configure(state="normal" if "changes" in self.result else "disabled")
                     current = self.result.get("current",self.result)
                     changes = self.result.get("changes",[])
                     counts = Counter(c["category"] for c in changes)
@@ -600,18 +606,28 @@ class App(tk.Tk):
             return tr("Vergleichsbericht speichern")
         return tr("Referenz speichern")
 
-    def export(self, compact=False):
-        if compact:
+    def export(self, compact=False, *, as_reference=False):
+        if self.running or self.result is None:
+            return
+        if as_reference:
+            if "changes" not in self.result:
+                return
+            payload = self.result["current"]
+            prefix = tr("Referenz")
+        elif compact:
+            payload = compact_report(self.result)
             prefix = tr("Kompaktbericht")
         elif "changes" in self.result:
+            payload = self.result
             prefix = tr("Vergleichsbericht")
         else:
+            payload = self.result
             prefix = tr("Referenz")
         filename = f"{prefix}-{datetime.now():%Y-%m-%d-%H-%M}.json"
         p = filedialog.asksaveasfilename(defaultextension=".json",filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None, initialfile=filename)
         if p:
             try:
-                save_new(p,self.source,compact_report(self.result) if compact else self.result)
+                save_new(p,self.source,payload)
                 remember_export_folder(Path(p).resolve().parent)
                 self.status_localized.set(lambda p=p: tr("Gespeichert: {path}").format(path=p))
             except Exception as e:
