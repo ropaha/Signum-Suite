@@ -1,9 +1,10 @@
+import json
 import tempfile
 import threading
 import unittest
 from pathlib import Path
-from unittest.mock import patch
-from tools.Signum_Regressiontester import scan, compare, validate_reference
+from unittest.mock import Mock, patch
+from tools.Signum_Regressiontester import App, scan, compare, validate_reference
 
 
 class StructuralRegressionTests(unittest.TestCase):
@@ -62,3 +63,41 @@ class StructuralRegressionTests(unittest.TestCase):
             self.assertEqual(old["files"]["test.TB2"]["fonts"], {"A": 2})
             self.assertEqual(compare(old, new)[0]["category"], "Neu erkannt")
             self.assertIn("tb2/glyph_validation.py", new["parser_hashes"])
+
+
+    def test_reference_validation_distinguishes_reports(self):
+        valid = dict(schema=2, mode="structure", root="test", version="2.5.1-dev", files={})
+        validate_reference(valid)
+        with patch("tools.Signum_Regressiontester.tr", side_effect=lambda text: text):
+            for payload, message in (
+                (dict(current=valid, changes=[]), "Vergleichsbericht"),
+                (dict(report_type="compact_comparison", current={}, changes=[]), "Kompaktbericht"),
+                (dict(schema=1, mode="fast"), "Erkennungsmethode"),
+                ([], "keine gültige Referenz"),
+                (dict(valid, files=[]), "keine gültige Referenz"),
+            ):
+                with self.subTest(payload=payload), self.assertRaisesRegex(ValueError, message):
+                    validate_reference(payload)
+
+    def test_export_comparison_as_reference(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "source"
+            root.mkdir()
+            target = Path(folder) / "reference.json"
+            current = dict(schema=2, mode="structure", root=str(root),
+                           version="2.5.1-dev", files={}, parser_hashes={"parser": "hash"},
+                           glyph_validation={"enabled": True}, resource_check={"complete": True})
+            report = dict(reference_version="old", current=current, changes=[])
+            app = Mock()
+            app.running = False
+            app.result = report
+            app.source = root
+            with patch("tools.Signum_Regressiontester.filedialog.asksaveasfilename", return_value=str(target)) as dialog, \
+                 patch("tools.Signum_Regressiontester.remember_export_folder"), \
+                 patch("tools.Signum_Regressiontester.tr", side_effect=lambda text: text):
+                App.export(app, as_reference=True)
+            saved = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(saved, current)
+            validate_reference(saved)
+            self.assertEqual(app.result, report)
+            self.assertRegex(dialog.call_args.kwargs["initialfile"], r"^Referenz-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}\.json$")

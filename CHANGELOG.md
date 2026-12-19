@@ -6,6 +6,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Regressionstester: getrennte Speicherfunktionen für Referenz, Vergleichsbericht und Kompaktbericht mit datierten Dateinamensvorschlägen; aktueller Vergleichslauf kann ohne erneuten Scan als neue Referenz gespeichert werden. Präzise Hinweise beim Laden ungeeigneter JSON-Dateien; bestehende Referenzen werden nicht überschrieben.
+
 - Gemeinsamer strukturbasierter Parser für elf Dateikennungen; Textsuche und Zeichenzählung verwenden gespeicherte Schriftzeilen statt globaler Mustererkennung. Historische Implementierungen und Tests bleiben im Forschungsbereich erhalten.
 - Nicht vollständig lesbare Dokumente werden als Fehler oder Warnungen ausgewiesen, ohne unsichere Teilzählungen oder Suchtreffer.
 - Textfinder, Textcounter und Analyzer melden unbekannte Dateiversionen und Dateiköpfe in einem gemeinsamen Dialog mit UTF-8-TXT-Export vollständiger Pfade, auch nach Abbruch.
