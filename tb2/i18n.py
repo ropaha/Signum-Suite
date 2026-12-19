@@ -7,6 +7,8 @@ import sys
 
 
 DEFAULT_LANGUAGE = "de"
+SUPPORTED_LANGUAGES = {"de", "en"}
+RETIRED_LANGUAGES = {"da", "fr", "it", "nl", "pl"}
 DOMAIN = "messages"
 LOCALE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent)) / "locales"
 
@@ -21,6 +23,11 @@ def set_language(language=DEFAULT_LANGUAGE):
         language = DEFAULT_LANGUAGE
     parts = language.strip().replace("-", "_").split("_")
     language = parts[0].lower() + ("_" + parts[1].upper() if len(parts) == 2 else "")
+    base = language.split("_", 1)[0]
+    if base in RETIRED_LANGUAGES:
+        language = "en"
+    elif base not in SUPPORTED_LANGUAGES:
+        language = DEFAULT_LANGUAGE
     if language.split("_", 1)[0].lower() == DEFAULT_LANGUAGE:
         translation = gettext.NullTranslations()
         language = DEFAULT_LANGUAGE
@@ -66,6 +73,8 @@ def compile_source_catalogs():
     except ImportError:
         return
     for source in LOCALE_DIR.glob("*/LC_MESSAGES/messages.po"):
+        if source.parent.parent.name not in SUPPORTED_LANGUAGES:
+            continue
         target = source.with_suffix(".mo")
         try:
             if target.is_file() and target.stat().st_mtime_ns >= source.stat().st_mtime_ns:
@@ -93,7 +102,7 @@ def available_languages():
     languages = {DEFAULT_LANGUAGE}
     for catalog in LOCALE_DIR.glob("*/LC_MESSAGES/messages.mo"):
         code = catalog.parent.parent.name
-        if catalog.is_file() and re.fullmatch(r"[a-z]{2,3}(?:_[A-Z]{2})?", code):
+        if code in SUPPORTED_LANGUAGES and catalog.is_file() and re.fullmatch(r"[a-z]{2,3}(?:_[A-Z]{2})?", code):
             languages.add(code.replace("_", "-"))
     return sorted(languages)
 
