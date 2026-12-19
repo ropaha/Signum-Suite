@@ -1,12 +1,12 @@
-# TB2-Textfinder
+# Signum Textfinder
 
-<p align="center"><img src="images/logo.svg" alt="TB2-Textfinder Bandzugfeder-Logo" width="150"></p>
+<p align="center"><img src="images/logo.svg" alt="Signum Textfinder Bandzugfeder-Logo" width="150"></p>
 
 Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
 
 **Aktueller Entwicklungsstand:** 2.5.1-dev (letztes Release: 2.5.0). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
-![TB2-Textfinder Projektbanner](images/banner.svg)
+![Signum Textfinder Projektbanner](images/banner.svg)
 
 ## Wie dieses Projekt entstanden ist
 

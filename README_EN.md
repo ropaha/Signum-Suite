@@ -1,10 +1,10 @@
-# TB2-Textfinder
+# Signum Textfinder
 
 A small Windows utility for searching text in `.TB2` files from different Signum / SignumNext file-format generations.
 
 **Current development version:** 2.5.1-dev (latest release: 2.5.0)
 
-![TB2-Textfinder project banner](images/banner.svg)
+![Signum Textfinder project banner](images/banner.svg)
 
 ## Development and AI Assistance
 
