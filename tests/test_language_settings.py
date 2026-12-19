@@ -59,8 +59,12 @@ def test_retired_language_uses_english(monkeypatch, tmp_path):
         write_mo(stream, catalog)
     settings.save_option("language", "fr-FR")
     assert i18n.available_languages() == ["de"]
-    load = Mock(return_value=i18n.gettext.NullTranslations())
-    monkeypatch.setattr(i18n.gettext, "translation", load)
+    english = tmp_path / "en/LC_MESSAGES/messages.mo"
+    english.parent.mkdir(parents=True)
+    catalog = Catalog(locale="en")
+    catalog.add("Suchen", "Search")
+    with english.open("wb") as stream:
+        write_mo(stream, catalog)
+    assert i18n.available_languages() == ["de", "en"]
     assert i18n.initialize_language() == "en"
-    load.assert_called_once_with("messages", localedir=tmp_path, languages=["en"])
-    assert i18n._("Suchen") == "Rechercher"
+    assert i18n._("Suchen") == "Search"
