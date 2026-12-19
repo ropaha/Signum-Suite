@@ -40,3 +40,16 @@ def test_control_matching_and_uncertain():
                    expected_glyphs=1)
     assert investigate(doc, bytes(80), index)["outcome"] == "control_matching"
     assert investigate(doc, bytes(80), {})["outcome"] == "control_uncertain"
+
+
+def test_graphical_replacements():
+    index = index_fonts([
+        dict(path="FNT/BREITNUT.FN3", character_codes=[0x55, 0x42]),
+        dict(path="FNT/ABLAGE/EHRWAL.FN3", character_codes=[0x75]),
+        dict(path="FNT/OTHER.FN3", character_codes=[0x42]),
+    ])
+    assert classify("BREITNUT", 0x9a, index)[0] == "replacement"
+    assert classify("BREITNUT", 0xe1, index)[0] == "replacement"
+    assert classify("ABLAGE\\EHRWAL", 0x81, index)[0] == "replacement"
+    assert classify("BREITNUT", 0x99, index)[0] == "absent"
+    assert classify("OTHER", 0xe1, index)[0] == "absent"
