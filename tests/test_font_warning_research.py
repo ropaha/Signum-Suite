@@ -56,7 +56,7 @@ def test_graphical_replacements():
 
 
 def test_verified_grotesk2():
-    from research.tb2_format.check_font_warnings import GROTESK2_SHA256
+    from tb2.fonts import GROTESK2_SHA256
 
     index = index_fonts([
         dict(path="FNT/GROTESK2.FN3", sha256=GROTESK2_SHA256,
