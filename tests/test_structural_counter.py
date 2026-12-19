@@ -34,3 +34,26 @@ class StructuralCounterTests(unittest.TestCase):
                                      (Diagnostic("glyph_count_mismatch", "test"),))
         self.assertEqual(count_characters(lines), 1)
         self.assertTrue(warnings)
+
+
+    def test_font_validated_counts(self):
+        from tb2.glyph_validation import index_fonts
+
+        index = index_fonts([dict(path="FNT/EVA4.FN3", character_codes=[65])])
+        line = TextLine("EVA4", 0, tuple(Glyph(c, i, 1)
+                                        for i, c in enumerate(b"Aa,\xfa")))
+        doc = Document("ABCD0350", ParseStatus.COMPLETE,
+                       (TextGroup(None, (line,)),))
+        with patch("tb2.document_parser.parse_document", return_value=doc):
+            lines, warnings = structural_counter_lines(b"", font_index=index)
+            self.assertEqual(lines, [("EVA4", b"Aa\xfa")])
+            self.assertEqual(count_characters(lines), 2)
+            self.assertFalse(warnings)
+            lines, warnings = structural_counter_lines(b"", font_index={})
+            self.assertEqual(count_characters(lines), 3)
+            self.assertIn("glyph_validation_unknown", warnings)
+            self.assertEqual(count_characters(structural_counter_lines(b"")[0]), 3)
+        modern = Document("ABCD1114", ParseStatus.COMPLETE, doc.groups)
+        with patch("tb2.document_parser.parse_document", return_value=modern):
+            self.assertEqual(count_characters(
+                structural_counter_lines(b"", font_index=index)[0]), 3)
