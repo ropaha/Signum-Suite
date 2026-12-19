@@ -43,8 +43,16 @@ REFERENCE_MODE = "structure"
 
 
 def validate_reference(reference):
+    if not isinstance(reference, dict):
+        raise ValueError(tr("Die JSON-Datei enthält keine gültige Referenz."))
+    if reference.get("report_type") == "compact_comparison":
+        raise ValueError(tr("Diese Datei ist ein Kompaktbericht und enthält keine vollständigen Referenzdaten. Bitte eine Referenz laden."))
+    if "current" in reference and "changes" in reference:
+        raise ValueError(tr("Diese Datei ist ein Vergleichsbericht, keine Referenz. Bitte eine Referenz laden oder den Vergleichslauf als neue Referenz speichern."))
     if reference.get("schema") != REFERENCE_SCHEMA or reference.get("mode") != REFERENCE_MODE:
         raise ValueError(tr("Referenz verwendet eine andere Erkennungsmethode. Bitte neue Referenz erstellen."))
+    if not isinstance(reference.get("files"), dict) or not isinstance(reference.get("root"), str) or not isinstance(reference.get("version"), str):
+        raise ValueError(tr("Die JSON-Datei enthält keine gültige Referenz."))
 
 
 def parser_hashes():
