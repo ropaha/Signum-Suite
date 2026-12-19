@@ -6,7 +6,7 @@ Textfinder, Textcounter and Analyzer use a shared settings dialog. Settings are 
 
 ![Application interface](../images/screenshots/signum-settings-general-en.png)
 
-- **Language:** Select German, English, Danish, French, Italian, Dutch or Polish. The interface language can be changed without restarting.
+- **Language:** Select German or English. The interface language can be changed without restarting. Previously selected retired languages fall back to English if available, otherwise German.
 - **Remember last window size:** Saves the size of individual windows (enabled by default). Window positions are not saved. When disabled, windows open at their minimum size. Previously saved sizes are retained.
 
 ## Directories {#settings-directories}
