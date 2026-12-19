@@ -6,7 +6,7 @@ Textfinder, Textcounter und Analyzer verwenden einen gemeinsamen Einstellungsdia
 
 ![Programmoberfläche](../images/screenshots/signum-settings-general-de.png)
 
-- **Sprache:** Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch oder Polnisch auswählen. Die Oberfläche lässt sich ohne Neustart umstellen.
+- **Sprache:** Deutsch oder Englisch auswählen. Die Oberfläche lässt sich ohne Neustart umstellen. Frühere Sprachpräferenzen für entfernte Sprachen fallen auf Englisch zurück, sofern verfügbar, sonst auf Deutsch.
 - **Letzte Fenstergröße merken:** Speichert die Größe der einzelnen Fenster (standardmäßig aktiv). Fensterpositionen werden nicht gespeichert. Bei deaktivierter Option öffnen sich Fenster mit ihrer Mindestgröße. Bereits gespeicherte Größen bleiben erhalten.
 
 ## Verzeichnisse {#settings-directories}
