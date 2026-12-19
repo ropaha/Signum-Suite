@@ -4,7 +4,7 @@ from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 
 from tb2.directory_validation import validate_directory
-from tb2.i18n import _, available_languages
+from tb2.i18n import _, available_languages, RETIRED_LANGUAGES
 from tb2.settings import dialog_settings, save_options
 from tb2.window_geometry import remember_window
 from tb2.app_identity import apply_window_icon
@@ -12,8 +12,7 @@ from tb2.help_viewer import open_help, SETTINGS_SECTIONS
 from tb2.resource_startup import run_resource_refresh, switch_resource_root
 
 LANGUAGE_NAMES = {
-    "de": "Deutsch", "en": "English", "da": "Dansk",
-    "fr": "Français", "it": "Italiano", "nl": "Nederlands", "pl": "Polski",
+    "de": "Deutsch", "en": "English",
 }
 
 
@@ -78,6 +77,8 @@ def show_settings(parent):
     choices = language_choices(original["language"], available_languages())
     active = original["language"].replace("_", "-")
     active = active if active in choices.values() else active.split("-")[0]
+    if active in RETIRED_LANGUAGES and "en" in choices.values():
+        active = "en"
     selected = next((label for label, code in choices.items() if code == active), "Deutsch")
     language = tk.StringVar(dialog, value=selected)
     ttk.Combobox(general, textvariable=language, values=list(choices),
@@ -120,7 +121,7 @@ def show_settings(parent):
 
     def current_changes():
         values = {key: var.get() for key, var in variables.items()}
-        values["language"] = (original["language"] if language.get() == selected
+        values["language"] = (original["language"] if language.get() == selected and original["language"].replace("_", "-").split("-")[0] not in RETIRED_LANGUAGES
                               else choices[language.get()])
         return changed_options(original, values)
 
