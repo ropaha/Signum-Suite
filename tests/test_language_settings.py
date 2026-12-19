@@ -45,7 +45,7 @@ def test_missing_english_catalog(monkeypatch, tmp_path):
     assert settings.load_settings()["language"] == "en-US"
 
 
-def test_discover_and_load_new_language(monkeypatch, tmp_path):
+def test_retired_language_uses_english(monkeypatch, tmp_path):
     from babel.messages.catalog import Catalog
     from babel.messages.mofile import write_mo
 
@@ -58,6 +58,9 @@ def test_discover_and_load_new_language(monkeypatch, tmp_path):
     with path.open("wb") as stream:
         write_mo(stream, catalog)
     settings.save_option("language", "fr-FR")
-    assert i18n.available_languages() == ["de", "fr"]
-    assert i18n.initialize_language() == "fr_FR"
+    assert i18n.available_languages() == ["de"]
+    load = Mock(return_value=i18n.gettext.NullTranslations())
+    monkeypatch.setattr(i18n.gettext, "translation", load)
+    assert i18n.initialize_language() == "en"
+    load.assert_called_once_with("messages", localedir=tmp_path, languages=["en"])
     assert i18n._("Suchen") == "Rechercher"
