@@ -23,6 +23,10 @@ Automatic updates of the shared resource catalog at program startup are independ
 
 For more information, see [Resource catalog](../README_EN.md#resource-catalog).
 
+## Glyph validation
+
+For ABCD0350 and ABCD0725, characters confirmed to be non-renderable are excluded from counts when a suitable resource catalog is available. Unresolved characters are retained. Validation is independent of the Analyzer's optional resource checks. Without a suitable catalog, structure-based counting continues. See [File formats and versions](signum-formats-en.md).
+
 ## Limitations and privacy
 
 No network transmission, no modifications to original files and no diagnostic ZIP. Recognition is based on empirically examined formats; zero outstanding review items do not guarantee complete text recognition in other collections or files that have already been partially recognized.
