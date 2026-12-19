@@ -29,18 +29,18 @@ from tkinter import filedialog, ttk, messagebox
 from tb2.unsupported_files import unsupported_file
 from tb2.unsupported_dialog import show_unsupported_files
 from tb2.counter import structural_counter_lines, add_font_count
-
+from tb2.glyph_validation import load_font_index
 APP_TITLE = 'Signum Textcounter'
 def info_text():
     return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
 
 def scan(root, recursive, stop, events):
-    counts = Counter()
-    unsupported = []
+    counts, unsupported = Counter(), []
     files = lines_total = uncertain = errors = 0
     def walk_error(exc):
         events.put(("error", str(exc)))
     try:
+        font_index = load_font_index(load_option("signum_root", ""))
         paths, _ = discover_files(root, recursive, stop, walk_error)
         if stop.is_set():
             return
@@ -56,7 +56,7 @@ def scan(root, recursive, stop, events):
                 entry = unsupported_file(path, data)
                 if entry is not None:
                     unsupported.append(entry)
-                lines, warnings = structural_counter_lines(data)
+                lines, warnings = structural_counter_lines(data, font_index=font_index)
                 lines_total += len(lines)
                 if warnings:
                     uncertain += 1
