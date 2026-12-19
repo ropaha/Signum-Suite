@@ -30,6 +30,10 @@ Der Signum-Stammordner wird unter **Einstellungen → Verzeichnisse** festgelegt
 
 Weitere Informationen: [Ressourcenkatalog](../README.md#ressourcenkatalog).
 
+## Glyphenvalidierung
+
+Bei ABCD0350 und ABCD0725 werden mit einem passenden Ressourcenkatalog nachweislich nicht darstellbare Zeichen von der Zählung ausgeschlossen. Ungeklärte Zeichen bleiben erhalten. Die Validierung ist unabhängig von der optionalen Ressourcenprüfung des Analyzers. Ohne geeigneten Katalog wird weiterhin strukturbasiert gezählt. Siehe [Dateiformate und Dateiversionen](signum-formats-de.md).
+
 ## Grenzen und Datenschutz
 
 Die Auswertung erfolgt lokal und verändert keine Originaldateien.
