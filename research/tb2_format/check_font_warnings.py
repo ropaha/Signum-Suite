@@ -71,9 +71,13 @@ def investigate(doc, data, index):
                                     plus_y_raw=data[glyph.offset+44:glyph.offset+48].hex()))
     delta = doc.stored_count - doc.expected_glyphs
     uncertain = sum(counts[k] for k in ("unresolved", "ambiguous", "edited", "possible_uppercase"))
-    outcome = ("uncertain" if uncertain else
-               "candidate_explained" if delta > 0 and counts["absent"] == delta
-               else "unexplained")
+    if delta == 0:
+        outcome = ("control_absent" if counts["absent"] else
+                   "control_uncertain" if uncertain else "control_matching")
+    else:
+        outcome = ("uncertain" if uncertain else
+                   "candidate_explained" if delta > 0 and counts["absent"] == delta
+                   else "unexplained")
     return dict(format=doc.format_id, expected=doc.expected_glyphs,
                 stored=doc.stored_count, delta=delta, counts=dict(counts),
                 outcome=outcome, details=details)
@@ -84,6 +88,7 @@ def main():
     parser.add_argument("folder", type=Path)
     parser.add_argument("--fonts", type=Path, default=catalog_path().with_name("FNT.json"))
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--controls", action="store_true")
     args = parser.parse_args()
     if not args.folder.is_dir():
         parser.error("folder must be a directory")
@@ -92,6 +97,9 @@ def main():
     totals = Counter()
     rows = []
     errors = []
+    warnings = 0
+    controls = 0
+    by_format = defaultdict(Counter)
     for path in sorted(args.folder.rglob("*")):
         if not path.is_file() or path.suffix.casefold() not in {".tb2", ".tbl"}:
             continue
@@ -100,21 +108,27 @@ def main():
             data = path.read_bytes()
             doc = parse_document(data)
             if (doc.format_id not in FORMATS or doc.status != ParseStatus.COMPLETE
-                    or doc.expected_glyphs is None
-                    or not any(d.code == "glyph_count_mismatch" for d in doc.diagnostics)):
+                    or doc.expected_glyphs is None):
                 continue
+            warning = any(d.code == "glyph_count_mismatch" for d in doc.diagnostics)
+            if not warning and not args.controls:
+                continue
+            warnings += int(warning)
+            controls += int(not warning)
             row = investigate(doc, data, index)
             row["file"] = str(path.absolute())
-            rows.append(row)
+            if warning or row["outcome"] != "control_matching":
+                rows.append(row)
             totals[row["outcome"]] += 1
+            by_format[doc.format_id][row["outcome"]] += 1
         except (OSError, ValueError) as exc:
             errors.append(dict(file=str(path), error=str(exc)))
     report = dict(font_catalog=str(args.fonts), catalog_root=catalog.get("resource_root"),
                   catalog_errors=catalog.get("errors"), totals=dict(totals),
-                  warnings=len(rows), files=rows, errors=errors)
+                  warnings=warnings, controls=controls, by_format=by_format, files=rows, errors=errors)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(report, stream, ensure_ascii=False, indent=2)
-    print(f"Warnings: {len(rows)}; {dict(totals)}; errors: {len(errors)}")
+    print(f"Warnings: {warnings}; controls: {controls}; {dict(totals)}; errors: {len(errors)}")
     return int(bool(errors))
 
 
