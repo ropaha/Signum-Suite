@@ -30,6 +30,10 @@ Set the Signum root folder under **Settings → Directories**. Under **Settings 
 
 For more information, see [Resource catalog](../README_EN.md#resource-catalog).
 
+## Glyph validation
+
+For ABCD0350 and ABCD0725, characters confirmed to be non-renderable are excluded from counts when a suitable resource catalog is available. Unresolved characters are retained. Validation is independent of the Analyzer's optional resource checks. Without a suitable catalog, structure-based counting continues. See [File formats and versions](signum-formats-en.md).
+
 ## Limitations and privacy
 
 Processing runs locally and does not modify original files.
