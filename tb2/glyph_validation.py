@@ -113,12 +113,16 @@ def validate_document(document, index):
 
 def load_font_index(root):
     """Use only a valid catalog belonging to the configured installation."""
-    from pathlib import Path
     from .resource_catalog import load_catalog
+
+    return font_index_for_catalog(root, load_catalog()) if root else None
+
+
+def font_index_for_catalog(root, catalog):
+    from pathlib import Path
 
     if not root:
         return None
-    catalog = load_catalog()
     if not catalog or catalog["errors"]:
         return None
     try:
