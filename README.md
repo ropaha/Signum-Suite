@@ -94,7 +94,13 @@ Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Text
 - **Ressourcenkatalog neu erstellen** berechnet alle Prüfsummen erneut, unabhängig von der automatischen Prüfung. Änderungen am Stammordner müssen vorher gespeichert werden.
 - Bei längeren automatischen Prüfungen erscheint nach 1,5 Sekunden eine Fortschrittsanzeige. Bei Lesefehlern bleibt der bisherige Katalog erhalten.
 
+Der Katalog enthält zusätzlich erkannte Zeichentabellen der Signum-Schriften (Schema 4).
+
 Die Ressourcen selbst werden bei der Katalogerstellung nicht verändert. Die internen Entwicklungswerkzeuge behalten ihren eigenen Ressourcendialog für Diagnosezwecke.
+
+## Schriftbasierte Glyphenvalidierung
+
+Für die historischen Dateiversionen `ABCD0350` und `ABCD0725` prüft die Glyphenvalidierung gespeicherte Zeichen anhand der Zeichentabellen eindeutig zugeordneter Signum-Schriften im passenden Ressourcenkatalog. Bekannte Zeichenersetzungen werden berücksichtigt. Nachweislich nicht darstellbare Zeichen werden bei der Zählung ausgeschlossen; ungeklärte Zeichen bleiben erhalten und können Warnungen auslösen. Ohne geeigneten Katalog bleibt die strukturbasierte Zählung unverändert. Die Textsuche verwendet weiterhin die ursprünglichen gespeicherten Zeichen. Dateien werden nicht verändert.
 
 ## Textcounter: identische Schriften
 
@@ -108,7 +114,7 @@ Der Textcounter fasst eindeutig zugeordnete Signum-Schriften mit identischen SHA
 
 ## Sprachen und Übersetzungen
 
-Die Programmoberfläche steht in Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch und Polnisch zur Verfügung. Die Sprache lässt sich im gemeinsamen Einstellungsdialog ohne Neustart wechseln.
+Die Programmoberfläche steht in Deutsch und Englisch zur Verfügung. Die Sprache lässt sich im gemeinsamen Einstellungsdialog ohne Neustart wechseln.
 
 **Hinweis:** Die Übersetzungen aus dem Deutschen wurden mithilfe künstlicher Intelligenz (KI) erstellt und können sprachliche oder fachliche Fehler enthalten. Korrekturvorschläge sind willkommen und können über [GitHub Issues](https://github.com/ropaha/TB2-Textfinder/issues) gemeldet werden.
 
