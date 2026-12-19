@@ -1,5 +1,6 @@
 """V97: read-only investigation of historical glyph count warnings."""
 import argparse
+import hashlib
 import json
 import ntpath
 from collections import Counter, defaultdict
@@ -22,6 +23,24 @@ GLYPH_FALLBACKS = {
     "grotesk3": {0xe1: 0x42},
     "signum standard\\grotesk3": {0xe1: 0x42},
 }
+
+# V65 verified this exceptional table by exact resource identity.
+GROTESK2_SHA256 = "eb3a4900ed574aeb5529aed49a40142db8a264c11d0d00f49fe785acb6b7bdc4"
+GROTESK2_INVALID = {0x3f, 0x73}
+GROTESK2_FALLBACK = {0x84: 0x41, 0x8e: 0x41, 0x94: 0x4f,
+                     0x99: 0x4f, 0x81: 0x55, 0x9a: 0x55, 0xe1: 0x42}
+
+
+def recover_verified_tables(entries, root):
+    for entry in entries:
+        if entry.get("sha256") != GROTESK2_SHA256:
+            continue
+        try:
+            data = (Path(root) / entry["path"]).read_bytes()
+        except (OSError, KeyError, TypeError):
+            continue
+        if hashlib.sha256(data).hexdigest() == GROTESK2_SHA256:
+            entry["character_codes"] = sorted(set(data[122:165]) - GROTESK2_INVALID)
 
 
 def key(value):
@@ -56,13 +75,16 @@ def classify(font, code, index):
     codes = set(tables[0])
     upper = {0x84: 0x8e, 0x94: 0x99, 0x81: 0x9a}.get(
         code, code - 32 if 0x61 <= code <= 0x7a else code)
+    special = hashes == {GROTESK2_SHA256}
+    if special and code in GROTESK2_INVALID:
+        return "absent", paths
     if code in codes:
         return "present", paths
-    replacement = GLYPH_FALLBACKS.get(key(font), {}).get(code)
+    replacement = (GROTESK2_FALLBACK if special else GLYPH_FALLBACKS.get(key(font), {})).get(code)
     if replacement in codes:
         return "replacement", paths
     if upper in codes:
-        return "possible_uppercase", paths
+        return "uppercase", paths
     return "absent", paths
 
 
@@ -84,7 +106,7 @@ def investigate(doc, data, index):
                                     offset=glyph.offset, state=state, candidates=paths,
                                     plus_y_raw=data[glyph.offset+44:glyph.offset+48].hex()))
     delta = doc.stored_count - doc.expected_glyphs
-    uncertain = sum(counts[k] for k in ("unresolved", "ambiguous", "edited", "possible_uppercase"))
+    uncertain = sum(counts[k] for k in ("unresolved", "ambiguous", "edited"))
     if delta == 0:
         outcome = ("control_absent" if counts["absent"] else
                    "control_uncertain" if uncertain else "control_matching")
@@ -107,6 +129,8 @@ def main():
     if not args.folder.is_dir():
         parser.error("folder must be a directory")
     catalog = json.loads(args.fonts.read_text(encoding="utf-8"))
+    if catalog.get("resource_root"):
+        recover_verified_tables(catalog["fonts"], catalog["resource_root"])
     index = index_fonts(catalog["fonts"])
     totals = Counter()
     rows = []
