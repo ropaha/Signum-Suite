@@ -22,6 +22,10 @@ Die Liste gruppiert Dateien nach Kennung und enthält vollständige Pfade. Über
 
 Nicht vollständig lesbare Dokumente liefern keine Suchtreffer oder Teilzählungen. Der Analyzer weist sie als Warnungen aus. Ein fehlender Treffer oder eine niedrige Zeichenzahl beweist daher nicht, dass die Datei keinen entsprechenden Text enthält.
 
+## Schriftbasierte Glyphenvalidierung
+
+Für die historischen Dateiversionen `ABCD0350` und `ABCD0725` prüft die Glyphenvalidierung gespeicherte Zeichen anhand der Zeichentabellen eindeutig zugeordneter Signum-Schriften im passenden Ressourcenkatalog. Bekannte Zeichenersetzungen werden berücksichtigt. Nachweislich nicht darstellbare Zeichen werden bei der Zählung ausgeschlossen; ungeklärte Zeichen bleiben erhalten und können Warnungen auslösen. Ohne geeigneten Katalog bleibt die strukturbasierte Zählung unverändert. Die Textsuche verwendet weiterhin die ursprünglichen gespeicherten Zeichen. Dateien werden nicht verändert.
+
 ## Unbekannte Formate melden
 
 Siehe [Fehler melden](../README.md#fehler-melden). Die Versionsliste kann bei der Eingrenzung helfen. Prüfe vor dem Weitergeben auch die darin enthaltenen Pfade auf vertrauliche Angaben. Beispieldateien bitte nur privat und mit entsprechender Berechtigung übermitteln.
