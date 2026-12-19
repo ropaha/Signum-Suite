@@ -7,6 +7,7 @@ import queue
 import threading
 from pathlib import Path
 from collections import Counter
+from datetime import datetime
 from time import perf_counter
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
@@ -600,7 +601,14 @@ class App(tk.Tk):
         return tr("Referenz speichern")
 
     def export(self, compact=False):
-        p = filedialog.asksaveasfilename(defaultextension=".json",filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None)
+        if compact:
+            prefix = tr("Kompaktbericht")
+        elif "changes" in self.result:
+            prefix = tr("Vergleichsbericht")
+        else:
+            prefix = tr("Referenz")
+        filename = f"{prefix}-{datetime.now():%Y-%m-%d-%H-%M}.json"
+        p = filedialog.asksaveasfilename(defaultextension=".json",filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None, initialfile=filename)
         if p:
             try:
                 save_new(p,self.source,compact_report(self.result) if compact else self.result)
