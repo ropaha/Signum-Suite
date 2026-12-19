@@ -14,7 +14,7 @@ from tkinter import ttk, filedialog, messagebox
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata, summarize_metadata
 from tb2.counter import structural_counter_lines, add_font_count
-from tb2.glyph_validation import load_font_index
+from tb2.glyph_validation import font_index_for_catalog
 from tb2.document_parser import detect_format
 from tb2.window_position import center_window
 from tb2.window_geometry import remember_window
@@ -108,8 +108,9 @@ def scan(root, mode, stop, notify):
     errors = []
     started = perf_counter()
     hashes = parser_hashes()
-    catalog = ResourceIndex(load_catalog())
-    font_index = load_font_index(load_option("signum_root", ""))
+    catalog_data = load_catalog()
+    catalog = ResourceIndex(catalog_data)
+    font_index = font_index_for_catalog(load_option("signum_root", ""), catalog_data)
     resource_counts = Counter()
     resource_errors = []
     checked = 0
