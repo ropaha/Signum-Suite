@@ -6,7 +6,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from .settings import settings_path
-from .fonts import FONT_EXTENSIONS, PREFIX_SIZE, inspect_font, inspect_character_table
+from .fonts import FONT_EXTENSIONS, PREFIX_SIZE, inspect_character_table
 from .resource_inventory import iter_resource_files
 
 from .resource_paths import CATALOG_EXTENSIONS
@@ -26,13 +26,13 @@ def check_cancelled(stop):
 def catalog_path():
     return settings_path().with_name("resources.json")
 
-def scan_resources(root, progress=None, *, font_entries=None, previous=None, stop=None):
+def scan_resources(root, progress=None, *, previous=None, stop=None):
     check_cancelled(stop)
     root = Path(root).resolve(strict=True)
     if not root.is_dir():
         raise NotADirectoryError(root)
     cached = {}
-    if font_entries is None and catalog_is_current(previous) and previous["resource_root"] == str(root) and not previous["errors"]:
+    if catalog_is_current(previous) and previous["resource_root"] == str(root) and not previous["errors"]:
         cached = {entry["path"]: entry for group in previous["resources"].values() for entry in group}
     resources = {ext: [] for ext in EXTENSIONS}
     errors = []
@@ -74,13 +74,8 @@ def scan_resources(root, progress=None, *, font_entries=None, previous=None, sto
             if prefix is not None:
                 entry.update(inspect_character_table(bytes(prefix), after.st_size, entry["sha256"]))
             resources[ext].append(entry)
-            if prefix is not None and font_entries is not None:
-                font_entries.append(dict(entry, format=ext, **inspect_font(bytes(prefix), after.st_size)))
         except OSError as exc:
             errors.append(f"{path}: {exc}")
-            if font_entries is not None and ext in FONT_EXTENSIONS:
-                font_entries.append(dict(path=path.relative_to(root).as_posix(), format=ext,
-                                         status="read_error", error=str(exc)))
         if progress:
             progress(index, total)
     check_cancelled(stop)
@@ -168,9 +163,3 @@ def refresh_catalog(root, progress=None, *, path=None, force=False, stop=None):
     save_catalog(data, path)
     return data
 
-
-def save_font_catalog(catalog, fonts, path=None):
-    path = Path(path) if path is not None else catalog_path().with_name("FNT.json")
-    save_catalog(dict(schema=1, experimental=True, resource_root=catalog["resource_root"],
-                      created_at=catalog["created_at"], fonts=fonts,
-                      errors=catalog["errors"]), path)
