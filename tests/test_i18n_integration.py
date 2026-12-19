@@ -60,7 +60,7 @@ def test_reference_across_languages(english_catalog, tmp_path, monkeypatch):
 def test_diagnostics_and_settings_across_languages(english_catalog, tmp_path, monkeypatch):
     path = tmp_path / "sample.TB2"
     path.write_bytes(b"sample")
-    monkeypatch.setattr(negative, "structural_counter_lines", lambda *args: ([("FONT", [1] * 1234)], []))
+    monkeypatch.setattr(negative, "structural_counter_lines", lambda *args, **kwargs: ([("FONT", [1] * 1234)], []))
     monkeypatch.setattr(settings, "settings_path", lambda: tmp_path / "settings.json")
     settings.save_option("recursive", False)
     german = negative.inspect_counter_file(path)
