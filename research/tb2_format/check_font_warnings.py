@@ -1,6 +1,5 @@
 """V97: read-only investigation of historical glyph count warnings."""
 import argparse
-import hashlib
 import json
 import ntpath
 from collections import Counter, defaultdict
@@ -8,7 +7,8 @@ from pathlib import Path
 
 from tb2.document_model import GlyphKind, ParseStatus
 from tb2.document_parser import parse_document
-from tb2.resource_catalog import catalog_path
+from tb2.resource_catalog import catalog_path, load_catalog
+from tb2.fonts import FONT_EXTENSIONS
 
 FORMATS = {"ABCD0350", "ABCD0725"}
 EXTENSIONS = {".fnt", ".fn2", ".fn3"}
@@ -31,16 +31,9 @@ GROTESK2_FALLBACK = {0x84: 0x41, 0x8e: 0x41, 0x94: 0x4f,
                      0x99: 0x4f, 0x81: 0x55, 0x9a: 0x55, 0xe1: 0x42}
 
 
-def recover_verified_tables(entries, root):
-    for entry in entries:
-        if entry.get("sha256") != GROTESK2_SHA256:
-            continue
-        try:
-            data = (Path(root) / entry["path"]).read_bytes()
-        except (OSError, KeyError, TypeError):
-            continue
-        if hashlib.sha256(data).hexdigest() == GROTESK2_SHA256:
-            entry["character_codes"] = sorted(set(data[122:165]) - GROTESK2_INVALID)
+def catalog_fonts(catalog):
+    return [entry for ext in FONT_EXTENSIONS
+            for entry in catalog["resources"][ext]]
 
 
 def key(value):
@@ -122,16 +115,18 @@ def investigate(doc, data, index):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--fonts", type=Path, default=catalog_path().with_name("FNT.json"))
+    parser.add_argument("--fonts", type=Path, default=catalog_path())
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--controls", action="store_true")
     args = parser.parse_args()
     if not args.folder.is_dir():
         parser.error("folder must be a directory")
-    catalog = json.loads(args.fonts.read_text(encoding="utf-8"))
-    if catalog.get("resource_root"):
-        recover_verified_tables(catalog["fonts"], catalog["resource_root"])
-    index = index_fonts(catalog["fonts"])
+    catalog = load_catalog(args.fonts)
+    if catalog is None:
+        parser.error("A current resources.json is required; rebuild the resource catalog")
+    if catalog["errors"]:
+        parser.error("Resource catalog contains scan errors")
+    index = index_fonts(catalog_fonts(catalog))
     totals = Counter()
     rows = []
     errors = []
