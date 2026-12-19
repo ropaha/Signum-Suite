@@ -241,7 +241,7 @@ class App(tk.Tk):
         self.language_bindings = LanguageBindings()
         apply_window_icon(self)
         self.title(window_title(tr("Signum Regressionstester"), APP_VERSION))
-        self.minsize(720, 480)
+        self.minsize(820, 480)
         remember_window(self, "regressiontester")
         self.rootdir = tk.StringVar(value=load_last_folder())
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Quellordner wählen."))
