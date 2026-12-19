@@ -10,6 +10,7 @@ from queue import Queue, Empty
 from tb2.directory_validation import validate_directory
 from tb2.unsupported_dialog import show_unsupported_files
 from tb2.analyzer import analyze, WARNING_LABELS
+from tb2.glyph_validation import load_font_index
 from tb2.analyzer_resources import find_resource_root
 from tb2.analyzer_resource_dialog import show_resources
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -383,7 +384,7 @@ class App(tk.Tk):
                 unsupported = []
                 report = analyze(root, self.stop, progress, details=details, fingerprints=fingerprints,
                                  resource_root=resource_root, resource_details=resource_details,
-                                 unsupported_files=unsupported)
+                                 unsupported_files=unsupported, font_index=load_font_index(load_option("signum_root", "")))
                 if unsupported:
                     self.events.put(("unsupported_files", unsupported))
                 self.events.put(("done", (report, details, fingerprints, resource_details)))
