@@ -1,0 +1,1 @@
+IMAGEBMP embedded variant: q is the Pascal name length byte; q+800 uint32 image size, q+804 Pascal extension, q+1060 image start, followed by 544 bytes. Observed JPEG 112012 and BMP 1903594 bytes; validate bounds, image signatures and trailer marker. External reference recognition unchanged. No image extraction or productive changes.

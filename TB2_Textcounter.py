@@ -26,19 +26,21 @@ from tb2.app_identity import configure_app_identity, apply_window_icon
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
-from tb2.muster import historical_resource_document
-from tb2.counter import counter_lines, add_font_count
-
+from tb2.unsupported_files import unsupported_file
+from tb2.unsupported_dialog import show_unsupported_files
+from tb2.counter import structural_counter_lines, add_font_count
+from tb2.glyph_validation import load_font_index
 APP_TITLE = 'Signum Textcounter'
 def info_text():
     return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
 
 def scan(root, recursive, stop, events):
-    counts = Counter()
+    counts, unsupported = Counter(), []
     files = lines_total = uncertain = errors = 0
     def walk_error(exc):
         events.put(("error", str(exc)))
     try:
+        font_index = load_font_index(load_option("signum_root", ""))
         paths, _ = discover_files(root, recursive, stop, walk_error)
         if stop.is_set():
             return
@@ -51,10 +53,12 @@ def scan(root, recursive, stop, events):
             try:
                 with path.open("rb") as source:
                     data = source.read()
-                resources = historical_resource_document(data)
-                lines, warnings = ([], []) if resources is not None else counter_lines(data, "fast")
+                entry = unsupported_file(path, data)
+                if entry is not None:
+                    unsupported.append(entry)
+                lines, warnings = structural_counter_lines(data, font_index=font_index)
                 lines_total += len(lines)
-                if warnings or (not lines and resources is None):
+                if warnings:
                     uncertain += 1
                 for font, glyphs in lines:
                     add_font_count(counts, font, glyphs)
@@ -67,6 +71,8 @@ def scan(root, recursive, stop, events):
         errors += 1
         events.put(("error", str(exc)))
     finally:
+        if unsupported:
+            events.put(("unsupported_files", unsupported))
         events.put(("done", dict(counts), files, lines_total, uncertain, errors, stop.is_set()))
 
 class App(tk.Tk):
@@ -321,6 +327,9 @@ class App(tk.Tk):
                             percent=format_number(100 * current / total, 1)))
                 elif event[0] == "error":
                     self.access_issues.append(event[1])
+                elif event[0] == "unsupported_files":
+                    if not self.exit_after_scan:
+                        self.after_idle(show_unsupported_files, self, event[1])
                 elif event[0] == "done":
                     _, counts, files, lines, uncertain, errors, cancelled = event
                     if self.exit_after_scan:

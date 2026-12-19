@@ -14,12 +14,11 @@ def test_read_preview_preserves_order_and_warnings(tmp_path, monkeypatch):
     path = tmp_path / "example.TB2"
     path.write_bytes(b"example")
 
-    def parse(data, mode):
+    def parse(data):
         assert data == b"example"
-        assert mode == "fast"
         return [("GROTESK3", b"Klara\xfaBeispiel"), ("EVA4", b"geb.\xfaMeyer")], ["warning"]
 
-    monkeypatch.setattr(file_preview, "counter_lines", parse)
+    monkeypatch.setattr(file_preview, "structural_counter_lines", parse)
     assert file_preview.read_preview(path) == (
         [("GROTESK3", "Klara Beispiel"), ("EVA4", "geb. Meyer")], ["warning"]
     )

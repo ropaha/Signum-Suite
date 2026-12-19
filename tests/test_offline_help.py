@@ -93,7 +93,11 @@ def test_frozen_help(bundle, tmp_path, monkeypatch):
     monkeypatch.setattr(help_viewer.sys, "_MEIPASS", str(extracted), raising=False)
     monkeypatch.setattr(help_viewer, "help_directory", lambda: persistent)
     assert help_viewer.prepare_help() == persistent
-    shutil.rmtree(extracted)
+    # Simulate the vanished PyInstaller extraction directory without relying
+    # on Windows allowing immediate deletion of copied screenshot assets.
+    missing = tmp_path / "missing-extraction"
+    assert not missing.exists()
+    monkeypatch.setattr(help_viewer.sys, "_MEIPASS", str(missing))
     assert help_viewer.prepare_help() == persistent
     assert help_viewer.resolve_help(persistent, "analyzer", "en").is_file()
 
@@ -159,3 +163,16 @@ def test_changelog_browser(bundle, monkeypatch):
     assert "docs/help.css" in parse(page).links
     assert help_viewer.open_help(None, "changelog") == "break"
     assert opened == [page.as_uri()]
+
+
+def test_format_documentation(bundle):
+    from tb2.document_parser import FORMATS
+    for language in ("de", "en"):
+        page = help_viewer.resolve_help(bundle, "formats", language)
+        content = page.read_text(encoding="utf-8")
+        for signature in FORMATS.values():
+            assert signature in content
+        for topic in ("textfinder", "textcounter", "analyzer", "settings"):
+            guide = help_viewer.resolve_help(bundle, topic, language)
+            assert f"signum-formats-{language}.html" in parse(guide).links
+    assert help_viewer.resolve_help(bundle, "formats", "pl").name == "signum-formats-en.html"

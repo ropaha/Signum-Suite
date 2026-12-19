@@ -6,7 +6,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from .settings import settings_path
-from .fonts import FONT_EXTENSIONS, PREFIX_SIZE, inspect_font
+from .fonts import FONT_EXTENSIONS, PREFIX_SIZE, inspect_character_table
 from .resource_inventory import iter_resource_files
 
 from .resource_paths import CATALOG_EXTENSIONS
@@ -26,13 +26,13 @@ def check_cancelled(stop):
 def catalog_path():
     return settings_path().with_name("resources.json")
 
-def scan_resources(root, progress=None, *, font_entries=None, previous=None, stop=None):
+def scan_resources(root, progress=None, *, previous=None, stop=None):
     check_cancelled(stop)
     root = Path(root).resolve(strict=True)
     if not root.is_dir():
         raise NotADirectoryError(root)
     cached = {}
-    if font_entries is None and catalog_is_current(previous) and previous["resource_root"] == str(root) and not previous["errors"]:
+    if catalog_is_current(previous) and previous["resource_root"] == str(root) and not previous["errors"]:
         cached = {entry["path"]: entry for group in previous["resources"].values() for entry in group}
     resources = {ext: [] for ext in EXTENSIONS}
     errors = []
@@ -58,7 +58,7 @@ def scan_resources(root, progress=None, *, font_entries=None, previous=None, sto
                         progress(index, total)
                     continue
             digest = hashlib.sha256()
-            prefix = bytearray() if font_entries is not None and ext in FONT_EXTENSIONS else None
+            prefix = bytearray() if ext in FONT_EXTENSIONS else None
             with path.open("rb") as stream:
                 before = os.fstat(stream.fileno())
                 for block in iter(lambda: stream.read(1024 * 1024), b""):
@@ -71,14 +71,11 @@ def scan_resources(root, progress=None, *, font_entries=None, previous=None, sto
                 raise OSError(f"File changed during scan: {path}")
             entry = {"name": path.name, "path": path.relative_to(root).as_posix(),
                      "size": after.st_size, "mtime_ns": after.st_mtime_ns, "sha256": digest.hexdigest()}
-            resources[ext].append(entry)
             if prefix is not None:
-                font_entries.append(dict(entry, format=ext, **inspect_font(bytes(prefix), after.st_size)))
+                entry.update(inspect_character_table(bytes(prefix), after.st_size, entry["sha256"]))
+            resources[ext].append(entry)
         except OSError as exc:
             errors.append(f"{path}: {exc}")
-            if font_entries is not None and ext in FONT_EXTENSIONS:
-                font_entries.append(dict(path=path.relative_to(root).as_posix(), format=ext,
-                                         status="read_error", error=str(exc)))
         if progress:
             progress(index, total)
     check_cancelled(stop)
@@ -125,6 +122,18 @@ def catalog_is_current(data):
                 return False
             if type(entry.get("size")) is not int or entry["size"] < 0 or type(entry.get("mtime_ns")) is not int:
                 return False
+            if ext in FONT_EXTENSIONS:
+                codes = entry.get("character_codes")
+                status = entry.get("character_status")
+                if status in ("recognized", "verified_exception"):
+                    if (not isinstance(codes, list) or not codes
+                            or any(type(c) is not int or not 0 <= c <= 255 for c in codes)
+                            or len(set(codes)) != len(codes)
+                            or entry.get("character_count") != len(codes)
+                            or not isinstance(entry.get("characters"), str)):
+                        return False
+                elif status not in ("unknown", "invalid") or codes is not None:
+                    return False
             seen.add(path)
     return True
 
@@ -154,9 +163,3 @@ def refresh_catalog(root, progress=None, *, path=None, force=False, stop=None):
     save_catalog(data, path)
     return data
 
-
-def save_font_catalog(catalog, fonts, path=None):
-    path = Path(path) if path is not None else catalog_path().with_name("FNT.json")
-    save_catalog(dict(schema=1, experimental=True, resource_root=catalog["resource_root"],
-                      created_at=catalog["created_at"], fonts=fonts,
-                      errors=catalog["errors"]), path)

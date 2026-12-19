@@ -13,11 +13,12 @@ from tkinter import ttk, filedialog, messagebox
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata, summarize_metadata
-from tb2.counter import counter_lines, add_font_count
+from tb2.counter import structural_counter_lines, add_font_count
+from tb2.glyph_validation import font_index_for_catalog
+from tb2.document_parser import detect_format
 from tb2.window_position import center_window
 from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
-from tb2.muster import historical_resource_document
 from tb2.scanner import discover_files
 from tb2.directory_validation import validate_directory
 from tb2.version import APP_VERSION
@@ -34,11 +35,20 @@ from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_catalog import load_catalog
 from tb2.resource_validation import ResourceIndex
 from tb2.folder_combobox import FolderCombobox
-from tb2.settings import load_last_folder, load_export_folder, remember_export_folder, load_option, bind_option
+from tb2.settings import load_last_folder, load_export_folder, remember_export_folder, load_option
+
+REFERENCE_SCHEMA = 2
+REFERENCE_MODE = "structure"
+
+
+def validate_reference(reference):
+    if reference.get("schema") != REFERENCE_SCHEMA or reference.get("mode") != REFERENCE_MODE:
+        raise ValueError(tr("Referenz verwendet eine andere Erkennungsmethode. Bitte neue Referenz erstellen."))
+
 
 def parser_hashes():
     base = Path(__file__).resolve().parents[1]
-    names = ("TB2_Textcounter.py", "tb2/counter.py", "tb2/scanner.py", "tb2/metadata.py", "tb2/muster.py", "tb2/glyphs.py", "tb2/jpeg_fast.py", "tb2/resource_paths.py", "tb2/resource_validation.py", "tb2/resource_catalog.py", "tools/Signum_Regressiontester.py")
+    names = ("TB2_Textcounter.py", "tb2/counter.py", "tb2/glyph_validation.py", "tb2/fonts.py", "tb2/scanner.py", "tb2/metadata.py", "tb2/document_model.py", "tb2/document_parser.py", "tb2/reader_1114.py", "tb2/reader_0854.py", "tb2/reader_fa408904.py", "tb2/structure_modern.py", "tb2/structure_historical.py", "tb2/structure_ancient.py", "tb2/jpeg_fast.py", "tb2/resource_paths.py", "tb2/resource_validation.py", "tb2/resource_catalog.py", "tools/Signum_Regressiontester.py")
     return {name: hashlib.sha256((base / name).read_bytes()).hexdigest()
             for name in names if (base / name).is_file()}
 
@@ -92,11 +102,15 @@ def resource_display_rows(current, comparison=None, show_all=False):
             for (path, reference, kind), (before, after) in sorted(rows.items())]
 
 def scan(root, mode, stop, notify):
+    if mode != REFERENCE_MODE:
+        raise ValueError("Unsupported regression mode")
     rows = {}
     errors = []
     started = perf_counter()
     hashes = parser_hashes()
-    catalog = ResourceIndex(load_catalog())
+    catalog_data = load_catalog()
+    catalog = ResourceIndex(catalog_data)
+    font_index = font_index_for_catalog(load_option("signum_root", ""), catalog_data)
     resource_counts = Counter()
     resource_errors = []
     checked = 0
@@ -114,12 +128,10 @@ def scan(root, mode, stop, notify):
             row["sha256"] = hashlib.sha256(data).hexdigest()
             row["size"] = len(data)
             row["metadata"] = extract_metadata(data)
-            resources = historical_resource_document(data)
-            spans = None
-            if resources is None and mode == "fast":
-                from tb2.jpeg_fast import jpeg_ranges
-                spans = jpeg_ranges(data)
-            lines, warnings = ([], []) if resources is not None else counter_lines(data, mode, spans=spans)
+            row["metadata"]["file_version"] = detect_format(data) or row["metadata"]["file_version"]
+            from tb2.jpeg_fast import jpeg_ranges
+            spans = jpeg_ranges(data) if catalog.digest else None
+            lines, warnings = structural_counter_lines(data, font_index=font_index)
             counts = Counter()
             sequence = hashlib.sha256()
             for font, glyphs in lines:
@@ -128,14 +140,13 @@ def scan(root, mode, stop, notify):
                 sequence.update(b"\n")
             row.update(fonts=dict(counts), lines=len(lines), warnings=warnings,
                        sequence_sha256=sequence.hexdigest(),
-                       status="Ressourcen" if resources is not None else
-                       "Leer" if not data else "Prüfen" if warnings or not lines else "Gezählt")
+                       status="Prüfen" if warnings else "Gezählt" if lines else "Leer")
         except Exception as exc:
             row.update(status="Fehler", error=str(exc))
         if catalog.digest and row.get("status") != "Fehler":
             try:
                 row["resource_references"] = catalog.check(data, row.get("fonts", {}),
-                                                          fallback=row["status"] in ("Prüfen", "Ressourcen"), spans=spans)
+                                                          fallback=row["status"] == "Prüfen", spans=spans)
                 resource_counts.update(ref["status"] for ref in row["resource_references"])
                 checked += 1
             except Exception as exc:
@@ -144,14 +155,15 @@ def scan(root, mode, stop, notify):
         rows[key] = row
         if i == 1 or i % 10 == 0 or i == len(paths):
             notify(("progress", i, len(paths)))
-    return dict(schema=1, version=APP_VERSION, mode=mode, root=str(root),
+    return dict(schema=REFERENCE_SCHEMA, version=APP_VERSION, mode=REFERENCE_MODE, root=str(root),
                 seconds=perf_counter()-started, walk_errors=errors, files=rows, parser_hashes=hashes, metadata_summary=summarize_metadata(rows.values()),
+                glyph_validation=dict(enabled=font_index is not None, catalog_digest=catalog.digest if font_index is not None else None),
                 resource_check=dict(digest=catalog.digest, complete=catalog.complete and not resource_errors and not errors and checked == len(rows),
                                     scope="Alle Dateien", checked=checked, statuses=dict(resource_counts), errors=resource_errors))
 
 def compare(old, new):
-    if old["schema"] != new["schema"] or old["mode"] != new["mode"]:
-        raise ValueError(tr("Referenzschema oder Suchmodus stimmt nicht überein."))
+    validate_reference(old)
+    validate_reference(new)
     a, b = old["files"], new["files"]
     changes = []
     for key in sorted(a.keys() | b.keys()):
@@ -218,7 +230,6 @@ class App(tk.Tk):
             for child in self.winfo_children():
                 if isinstance(child, tk.Toplevel):
                     child.destroy()
-        self.mode.set(load_option("search_mode", "fast"))
         if language_changed:
             self.filter.configure(values=(tr("Alle"), *(category_label(c) for c in self.filter_categories[1:])))
             self.filter.current(max(0, filter_index))
@@ -233,8 +244,6 @@ class App(tk.Tk):
         self.minsize(720, 480)
         remember_window(self, "regressiontester")
         self.rootdir = tk.StringVar(value=load_last_folder())
-        self.mode = tk.StringVar(value=load_option("search_mode", "fast"))
-        bind_option(self.mode, "search_mode")
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Quellordner wählen."))
         self.status = self.status_localized.variable
         self.language_bindings.bind(self.status_localized.refresh)
@@ -257,13 +266,6 @@ class App(tk.Tk):
         self.choose = self._localized(ttk.Button, folder, text=lambda: tr("Signum-TBL-Ordner …"), command=self.pick)
         self.choose.pack(side="right")
         self.controls = [self.choose, self.entry]
-        modes = ttk.Frame(frame)
-        modes.pack(fill="x", pady=(10, 2))
-        self._localized(ttk.Label, modes, text=lambda: tr("Suchmodus:")).pack(side="left", padx=(0,10))
-        for label, value in [(lambda: tr("Schnell (JPEG überspringen)"), "fast"), (lambda: tr("Vollständig (alle Bytes)"), "full")]:
-            w = self._localized(ttk.Radiobutton, modes, text=label, variable=self.mode, value=value)
-            w.pack(side="left", padx=(0,14))
-            self.controls.append(w)
         bar = ttk.Frame(frame)
         bar.pack(fill="x", pady=(12,10))
         self.reference_button = self._localized(ttk.Button, bar, text=lambda: tr("Referenz erstellen"), command=lambda: self.start(False))
@@ -299,7 +301,7 @@ class App(tk.Tk):
         self.settings_button.pack(side="right", padx=(0, 8))
         self.controls.append(self.settings_button)
         self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0,8))
-        self.resources_button = self._localized(ttk.Button, footer, text=lambda: tr("Ressourcen"), command=lambda: show_resource_catalog(self, analyze_fonts=True))
+        self.resources_button = self._localized(ttk.Button, footer, text=lambda: tr("Ressourcen"), command=lambda: show_resource_catalog(self))
         self.resources_button.pack(side="right", padx=(0, 8))
         self.controls.append(self.resources_button)
         self.resource_check_button = self._localized(ttk.Button, footer, text=lambda: tr("Ressourcenprüfung"), command=self.show_resource_check, state="disabled")
@@ -389,8 +391,8 @@ class App(tk.Tk):
         window = tk.Toplevel(self)
         window.title(tr("Dateiversionen"))
         center_window(window, 760, 420, parent=self)
-        tree = ttk.Treeview(window, columns=("version", "files", "counted", "review", "resources", "rate"), show="headings")
-        for key, label in zip(tree["columns"], (tr("Dateiversion"), tr("Dateien"), tr("Gezählt"), tr("Prüfen"), tr("Ressourcen"), tr("Prüfquote"))):
+        tree = ttk.Treeview(window, columns=("version", "files", "counted", "review", "empty", "rate"), show="headings")
+        for key, label in zip(tree["columns"], (tr("Dateiversion"), tr("Dateien"), tr("Gezählt"), tr("Prüfen"), tr("Leer"), tr("Prüfquote"))):
             tree.heading(key, text=label)
             tree.column(key, width=110, anchor="e" if key != "version" else "w")
         configure_result_rows(tree, total=True)
@@ -399,13 +401,13 @@ class App(tk.Tk):
             review = statuses.get("Prüfen", 0)
             tree.insert("", "end", values=(version, format_number(group["files"]),
                         format_number(statuses.get("Gezählt", 0)), format_number(review),
-                        format_number(statuses.get("Ressourcen", 0)),
+                        format_number(statuses.get("Leer", 0)),
                         format_number(100 * review / group["files"], 2) + " %"), tags=row_tags(i))
         total = sum(group["files"] for group in summary.values())
-        counted, review, resources = (sum(group["statuses"].get(status, 0) for group in summary.values())
-                                      for status in ("Gezählt", "Prüfen", "Ressourcen"))
-        tree.insert("", "end", values=(tr("Gesamt"), format_number(total), format_number(counted),
-                    format_number(review), format_number(resources),
+        counted, review, empty = (sum(group["statuses"].get(status, 0) for group in summary.values())
+                                      for status in ("Gezählt", "Prüfen", "Leer"))
+        tree.insert("", 0, values=(tr("Gesamt"), format_number(total), format_number(counted),
+                    format_number(review), format_number(empty),
                     format_number(100 * review / total if total else 0, 2) + " %"), tags=("row_total",))
         tree.pack(fill="both", expand=True, padx=10, pady=10)
         ttk.Button(window, text=tr("Schließen"), command=window.destroy).pack(pady=(0, 10))
@@ -497,7 +499,7 @@ class App(tk.Tk):
         if not validate_directory(self, self.rootdir.get().strip(), "last_folder"):
             return
         root = Path(self.rootdir.get()).resolve()
-        mode = self.mode.get()
+        mode = REFERENCE_MODE
         self.entry.remember(root)
         old = None
         if comparison:
@@ -505,10 +507,7 @@ class App(tk.Tk):
             if not p: return
             try:
                 with open(p,encoding="utf-8") as f: old = json.load(f)
-                if old["schema"] != 1:
-                    raise ValueError(tr("Nicht unterstütztes JSON-Schema: {schema} (erwartet: 1).").format(schema=old["schema"]))
-                if old["mode"] != mode:
-                    raise ValueError(tr("Suchmodus stimmt nicht überein.\nReferenz: {reference}\nAktuell: {current}").format(reference=old["mode"], current=mode))
+                validate_reference(old)
                 reference_root = Path(old["root"]).resolve()
                 if reference_root != root:
                     if not messagebox.askyesno(
@@ -586,7 +585,7 @@ class App(tk.Tk):
                     current = self.result.get("current",self.result)
                     changes = self.result.get("changes",[])
                     counts = Counter(c["category"] for c in changes)
-                    self.status_localized.set(lambda current=current, counts=counts: tr("{files} Dateien | {seconds} s | {errors} Ordnerfehler | ").format(files=format_number(len(current["files"])), seconds=format_number(current["seconds"], 2), errors=format_number(len(current["walk_errors"]))) + (" | ".join(f"{category_label(k)}: {format_number(v)}" for k, v in counts.items()) if "changes" in self.result else tr("Referenz bereit")))
+                    self.status_localized.set(lambda current=current, counts=counts: tr("{files} Dateien | {seconds} s | {errors} Ordnerfehler | ").format(files=format_number(len(current["files"])), seconds=format_number(current["seconds"], 2), errors=format_number(len(current["walk_errors"]))) + ((" | ".join(f"{category_label(k)}: {format_number(v)}" for k, v in counts.items()) or tr("{count} Abweichungen").format(count=format_number(0))) if "changes" in self.result else tr("Referenz bereit")))
                     self.filter_categories = [None, *sorted(counts)]
                     self.filter.configure(values=(tr("Alle"), *(category_label(c) for c in self.filter_categories[1:])))
                     self.filter.current(0)

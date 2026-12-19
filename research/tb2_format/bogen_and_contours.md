@@ -1,0 +1,7 @@
+# Bogensatz and converted text (ABCD1114)
+
+Controlled samples: straight BLOCK7 Cortana, clockwise 90-degree arc with rotation, same arc without rotation, counterclockwise approximately 270-degree arc. All retain seven 106-byte glyphs. Real48 matrices encode rotation and translation; without rotation the linear part is identity and TY varies. VX can be negative and nonmonotonic. Stored line heights 40,28,40,40; stored lengths all 224. LST reports heights 40,28,40,65508 (signed -28) and lengths 264,241,241,156. LST matrices remain identity, so they are not authoritative for stored transforms. Screenshots show the intrinsic curved BLOCK7 outlines even in straight text.
+
+Each arc adds a 919-byte type-2 MITTELPUNKT object, options 0x0040042e, 10 contour bytes. The separate raised/recessed experiment adds a type-2 257/KASTEN 3.0 object, options 0x0040040d, 3520 contour bytes, total 4429 bytes. Original glyphs remain but byte +54 is 1 instead of 0; user reports editing original text no longer changes graphics. Do not infer exact raised/recessed mode from this flag alone. Both embedded objects use 77 + payload + 832 bytes and are not external resources.
+
+V3 additionally recognizes SOCKEL V1.0 (type 12, 895 bytes, final three uint16 values) and the observed IMAGEBMP layout (type 4, 77 + payload + 1088 bytes). Bitmap path is separate from the ORN/STN resource catalog. These signatures are intentionally conservative; generality needs archive validation. Empty groups and duplicate DIM identifiers remain open. No productive parser changes.

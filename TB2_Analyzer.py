@@ -8,7 +8,9 @@ from tkinter import ttk, filedialog, messagebox, font as tkfont
 from threading import Thread, Event
 from queue import Queue, Empty
 from tb2.directory_validation import validate_directory
+from tb2.unsupported_dialog import show_unsupported_files
 from tb2.analyzer import analyze, WARNING_LABELS
+from tb2.glyph_validation import load_font_index
 from tb2.analyzer_resources import find_resource_root
 from tb2.analyzer_resource_dialog import show_resources
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -170,7 +172,7 @@ class App(tk.Tk):
                 continue
             checked += 1
             if not self.include_ignored.get():
-                for key, subtract in (("with_warnings", bool(warnings)), ("without_lines", not lines)):
+                for key, subtract in (("with_warnings", bool(warnings)), ("without_lines", not lines and not set(codes).intersection(("incomplete", "invalid", "unsupported")))):
                     groups[version][key] = groups[version].get(key, 0) - subtract
                     totals[key] = totals.get(key, 0) - subtract
         self.review_summary.set(tr("{open} offen | {checked} geprüft").format(open=format_number(len(self.details) - checked), checked=format_number(checked)))
@@ -236,7 +238,7 @@ class App(tk.Tk):
         titles = {col: titles[col] for col in columns}
         warning_labels = {code: tr(label) for code, label in WARNING_LABELS.items()}
         def reason(codes, lines):
-            return "; ".join(([ tr("Keine Zeilen") ] if not lines else []) + [warning_labels[c] for c in codes])
+            return "; ".join(([tr("Keine Zeilen")] if not lines and not set(codes).intersection(("incomplete", "invalid", "unsupported")) else []) + [warning_labels.get(c, c) for c in codes])
         def render(column=None):
             if column is not None:
                 sort[:] = next_sort(column, sort[0], sort[1], column in ("chars", "lines"))
@@ -379,8 +381,12 @@ class App(tk.Tk):
                 details = []
                 fingerprints = {}
                 resource_details = []
+                unsupported = []
                 report = analyze(root, self.stop, progress, details=details, fingerprints=fingerprints,
-                                 resource_root=resource_root, resource_details=resource_details)
+                                 resource_root=resource_root, resource_details=resource_details,
+                                 unsupported_files=unsupported, font_index=load_font_index(load_option("signum_root", "")))
+                if unsupported:
+                    self.events.put(("unsupported_files", unsupported))
                 self.events.put(("done", (report, details, fingerprints, resource_details)))
             except Exception as exc:
                 self.events.put(("error", f"{type(exc).__name__}: {exc}"))
@@ -395,6 +401,9 @@ class App(tk.Tk):
                     i, total = value
                     self.bar.configure(maximum=max(total, 1), value=i)
                     self.status_localized.set(lambda i=i, total=total: tr("Analysiere {current} / {total} Dateien").format(current=format_number(i), total=format_number(total)))
+                elif kind == "unsupported_files":
+                    if not self.closing:
+                        self.after_idle(show_unsupported_files, self, value)
                 else:
                     self.worker = None
                     if self.closing:

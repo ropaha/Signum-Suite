@@ -41,6 +41,8 @@ jobs:
           }
       - name: Run unit tests
         run: python -m pytest -q
+      - name: Run historical compatibility tests
+        run: python -m pytest research/tb2_format/legacy/tests -q
 
   lint:
     name: Ruff

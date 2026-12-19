@@ -8,7 +8,7 @@ python tools/translations.py extract
 ```
 
 Die Vorlage `locales/messages.pot` enthält die statisch markierten Texte.
-Für weitere Sprachen init verwenden; der englische Katalog existiert bereits:
+Ausgeliefert werden Deutsch und Englisch. Den englischen Katalog aktualisieren:
 
 ```bat
 python tools/translations.py update en
@@ -18,15 +18,18 @@ python tools/translations.py compile en
 Nach init die PO-Datei bearbeiten; update übernimmt neue Quelltexte, compile erzeugt
 messages.mo. Nicht übersetzte Texte bleiben deutsch. Keine internen Schlüssel,
 Dateipfade oder Schriftartnamen übersetzen. Benannte Platzhalter erhalten.
-Die EXE-Erstellung kompiliert alle vorhandenen PO-Dateien automatisch und bindet
+Die EXE-Erstellung kompiliert die vorhandenen PO-Dateien automatisch und bindet
 nur die daraus erzeugten MO-Dateien ein. MO-Dateien sind generierte Dateien und
 werden nicht versioniert. Für direkte Python-Starts nach Änderungen am Katalog
 `python tools/translations.py compile en` ausführen.
 Die gemeinsame Einstellung `language` in settings.json akzeptiert
-`de-DE` (Standard) und Sprachcodes wie `en-US` oder `fr-FR`.
-Vorhandene kompilierte Kataloge werden automatisch geladen; fehlt ein Katalog,
-bleibt die Oberfläche deutsch. Neue Sprachen benötigen keine Codeänderung.
-Eine Sprachauswahl in der GUI ist noch nicht implementiert.
+`de-DE` (Standard) und englische Sprachcodes wie `en-US`.
+Frühere Sprachpräferenzen für DA, FR, IT, NL und PL fallen auf Englisch zurück,
+bei fehlendem englischen Katalog auf Deutsch. Alte MO-Dateien dieser Sprachen
+werden ignoriert. Die Sprachauswahl erfolgt im gemeinsamen Einstellungsdialog.
+Weitere Sprachen können bei Bedarf mit init und einer Erweiterung der Liste
+unterstützter Sprachen in tb2/i18n.py sowie der Sprach- und Katalogprüfungen
+wieder ergänzt werden.
 
 Mit `python tools/translations.py check` wird die Vorlage auf Aktualität geprüft.
 Die Vorlage verwendet einen festen technischen Erstellungszeitpunkt für reproduzierbare Ausgabe.

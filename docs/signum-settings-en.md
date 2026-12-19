@@ -6,7 +6,7 @@ Textfinder, Textcounter and Analyzer use a shared settings dialog. Settings are 
 
 ![Application interface](../images/screenshots/signum-settings-general-en.png)
 
-- **Language:** Select German, English, Danish, French, Italian, Dutch or Polish. The interface language can be changed without restarting.
+- **Language:** Select German or English. The interface language can be changed without restarting. Previously selected retired languages fall back to English if available, otherwise German.
 - **Remember last window size:** Saves the size of individual windows (enabled by default). Window positions are not saved. When disabled, windows open at their minimum size. Previously saved sizes are retained.
 
 ## Directories {#settings-directories}
@@ -14,7 +14,7 @@ Textfinder, Textcounter and Analyzer use a shared settings dialog. Settings are 
 ![Application interface](../images/screenshots/signum-settings-directories-en.png)
 
 - **Signum folder:** Root folder of the Signum installation. It must contain the subfolders `TBL`, `FNT`, `STN`, `ORN` and `BAU`. The TBL folder is derived automatically.
-- **Export folder:** Shared directory for exports.
+- **Export folder:** Shared directory for exports, including the list of unsupported file versions.
 - **Select folder …:** Opens the folder selection dialog. Entered directories are validated when saving.
 
 The folder selector in the main window offers the TBL folder and up to ten recently used subfolders. History is stored separately for each root folder. When the Signum folder changes, the resource catalog is rebuilt before saving.
@@ -62,3 +62,5 @@ Shared settings are stored in `%LOCALAPPDATA%\Signum Textfinder\settings.json`. 
 - [Signum Textfinder](signum-textfinder-en.md)
 - [Signum Textcounter](signum-textcounter-en.md)
 - [Signum Analyzer](signum-analyzer-en.md)
+
+For more information, see [File formats and versions](signum-formats-en.md).

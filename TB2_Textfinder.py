@@ -28,8 +28,9 @@ from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.folder_combobox import FolderCombobox
 from tb2.settings import load_last_folder, load_option, load_export_folder, remember_export_folder
-from tb2.resource_paths import mask_resource_paths
-from tb2.jpeg_fast import search_data
+from tb2.unsupported_files import unsupported_file
+from tb2.unsupported_dialog import show_unsupported_files
+from tb2.structural_search import compile_query, search_bytes
 from pathlib import Path
 from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -313,23 +314,32 @@ class App(tk.Tk):
             self.events.put(("worker_error", str(exc)))
 
     def _scan_worker(self, files: list[Path], term: str, case_sensitive: bool, whole_word: bool):
+        regex = compile_query(term, case_sensitive, whole_word)
         found: list[str] = []
         errors = 0
+        unsupported = []
         started = perf_counter()
         processed = 0
         for index, path in enumerate(files, start=1):
             if self.cancel_scan_event.is_set():
                 break
             try:
-                data = mask_resource_paths(path.read_bytes())
-                hit = search_data(data, term, case_sensitive, whole_word)
-                if hit:
+                data = path.read_bytes()
+                entry = unsupported_file(path, data)
+                if entry is not None:
+                    unsupported.append(entry)
+                hit = search_bytes(data, regex)
+                if hit is None:
+                    errors += 1
+                elif hit:
                     found.append(str(path.resolve()))
             except Exception as exc:
                 errors += 1
                 self.events.put(("file_error", f"{path}: {type(exc).__name__}: {exc}"))
             processed = index
             self.events.put(("progress", index, len(files), path.name))
+        if unsupported:
+            self.events.put(("unsupported_files", unsupported))
         self.events.put(("finished", found, len(files), errors, perf_counter() - started,
                          processed, self.cancel_scan_event.is_set()))
 
@@ -399,6 +409,9 @@ class App(tk.Tk):
                             text=tr("Zugriffsprobleme ({count})").format(count=format_number(len(self.access_issues))))
                         self._issues_renderer()
                         self.issues_button.pack(side="left", padx=(8, 0), after=self.search_button)
+                elif event[0] == "unsupported_files":
+                    if not self.exit_after_scan:
+                        self.after_idle(show_unsupported_files, self, event[1])
                 elif event[0] == "worker_error":
                     if self.exit_after_scan:
                         self.destroy()

@@ -4,14 +4,14 @@ import queue
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from tb2.directory_validation import validate_directory
-from .resource_catalog import EXTENSIONS, load_catalog, scan_resources, save_catalog, save_font_catalog, check_cancelled, ResourceRefreshCancelled
+from .resource_catalog import EXTENSIONS, load_catalog, scan_resources, save_catalog, check_cancelled, ResourceRefreshCancelled
 from .version import RESOURCE_SCHEMA_VERSION
 from .window_position import center_window
 from .i18n import _
 from .formatting import format_datetime, format_number
 from .settings import load_option, load_export_folder, remember_export_folder
 
-def show_resource_catalog(parent, *, analyze_fonts=False):
+def show_resource_catalog(parent):
     existing = getattr(parent, "_resource_dialog", None)
     if existing is not None and existing.winfo_exists():
         existing.lift()
@@ -67,14 +67,11 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
         progress_updates.put_nowait((done, total))
     def worker(folder):
         try:
-            fonts = [] if analyze_fonts else None
-            result = scan_resources(folder, progress=report_progress, font_entries=fonts, stop=stop)
+            result = scan_resources(folder, progress=report_progress, stop=stop)
             if result["errors"]:
                 raise OSError("; ".join(result["errors"]))
             check_cancelled(stop)
             save_catalog(result)
-            if fonts is not None:
-                save_font_catalog(result, fonts)
             results.put((result, None))
         except ResourceRefreshCancelled:
             results.put((None, cancelled))

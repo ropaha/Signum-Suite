@@ -20,13 +20,14 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 
 Offline help is available via **Help** or F1. When running from Python source, help additionally requires `python -m pip install Markdown`.
 
-[Textfinder](docs/signum-textfinder-en.md) · [Text counter](docs/signum-textcounter-en.md) · [Analyzer](docs/signum-analyzer-en.md) · [Settings](docs/signum-settings-en.md)
+[Textfinder](docs/signum-textfinder-en.md) · [Text counter](docs/signum-textcounter-en.md) · [Analyzer](docs/signum-analyzer-en.md) · [Settings](docs/signum-settings-en.md) · [File formats and versions](docs/signum-formats-en.md)
 
 ## Features
 
 - Search a selected folder for `.TB2` and `.TBL` files, optionally including subfolders.
-- Search plain text and several empirically observed glyph/record patterns; optional whole-word search with optimized boundary checks.
-- Skip recognized JPEG regions and mask recognizable embedded resource and network paths to reduce false positives.
+- Search stored text lines using a version-specific structure-based parser; optional whole-word search.
+- Image data and resource paths are not searched as text.
+- Report unknown file versions and headers with an exportable list of paths.
 - Case-insensitive search by default, including German umlauts.
 - Display full paths for matching files.
 - Copy or save matching paths as a text file.
@@ -41,7 +42,7 @@ After searching or scanning, select one result and click **Vorschau** (Preview).
 - Column widths adapt to the contents and can be adjusted manually. Long lines can be scrolled horizontally.
 - **Datei öffnen** (Open file) opens the displayed design using the Windows file association.
 - The **Design** tab displays a matching JPG in the same folder, scaled proportionally to fit the window. If no text line contains at least three non-space characters, an available design is preferred; short fragments remain visible in the text tab. Missing, unreadable or potentially outdated JPGs are indicated.
-- The preview reads the file in the background using the existing text counter parser. It does not modify files. Unknown formats and special characters may result in incomplete or differing text.
+- The preview reads the file in the background using the shared structure-based parser. It does not modify files. Unknown formats and special characters may result in incomplete or differing text.
 
 ## Additional tools and settings
 
@@ -76,7 +77,13 @@ The shared local catalog `resources.json` in `%LOCALAPPDATA%\Signum Textfinder` 
 - **Rebuild resource catalog** recalculates all checksums regardless of the automatic check setting. Changes to the root folder must be saved first.
 - Automatic checks lasting longer than 1.5 seconds display a progress window. Read errors leave the previous catalog intact.
 
+The catalog also includes recognized Signum font character tables (schema 4).
+
 Catalog creation does not modify the resource files themselves. Internal developer tools retain their own resource dialog for diagnostic purposes.
+
+## Font-based glyph validation
+
+For historical file versions `ABCD0350` and `ABCD0725`, glyph validation checks stored characters against the character tables of unambiguously resolved Signum fonts in the matching resource catalog. Known character substitutions are taken into account. Characters confirmed to be non-renderable are excluded from counts; unresolved characters are retained and may trigger warnings. Without a suitable catalog, structure-based counting remains unchanged. Text searches continue to use the original stored characters. Files are not modified.
 
 ## Text counter: identical fonts
 
@@ -90,7 +97,7 @@ The text counter automatically groups unambiguously resolved Signum fonts with i
 
 ## Languages and translations
 
-The user interface is available in German, English, Danish, French, Italian, Dutch and Polish. The language can be changed in the shared settings dialog without restarting the application.
+The user interface is available in German and English. The language can be changed in the shared settings dialog without restarting the application.
 
 **Note:** Translations from German were generated with the help of artificial intelligence (AI) and may contain linguistic or technical errors. Corrections are welcome and can be submitted via [GitHub Issues](https://github.com/ropaha/TB2-Textfinder/issues).
 
@@ -156,17 +163,9 @@ The build script creates a local virtual environment in `.venv`, installs PyInst
 
 The manual GitHub Actions test build uploads all three executables in one artifact; official releases publish all three as individual assets. Starting with 2.0.0, both the negative tester and regression tester are internal Python tools. Previous releases remain unchanged. Old executables in `dist` are not automatically deleted.
 
-## Known format observations
+## Supported file formats
 
-The following patterns have been observed in the sample files examined so far:
-
-- 106-byte record spacing (`0x6A`) with marker `81 00 00`.
-- Another observed marker using the 106-byte spacing.
-- Older 80-byte spacing (`0x50`) with marker `81 00 00`.
-- Early 80-byte spacing (`0x50`) with marker `81 7C E9 E4 58 09`.
-- Single-byte character encodings such as CP850, CP437, CP1252 and Latin-1 are considered for glyph profiles.
-
-These observations are **not a complete or official specification** of the TB2 file format. They are empirical findings based on a limited set of sample files. A search miss does not prove that the text is absent from a file.
+See [File formats and versions](docs/signum-formats-en.md) for supported identifiers, recognition limits and exporting unknown versions. Historical pattern analyses remain in the research area.
 
 ## Tests
 

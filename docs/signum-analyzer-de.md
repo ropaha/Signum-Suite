@@ -1,5 +1,7 @@
 # Signum Analyzer
 
+Vollständig gelesene Dokumente ohne Schriftzeilen werden separat gezählt und sind allein deshalb keine Prüffälle. Unvollständige Strukturen und Parserdiagnosen werden als Warnungen ausgewiesen.
+
 Lokales Anwenderprogramm zur Qualitätskontrolle von TB2-/TBL-Beständen. Start über `Start_TB2_Analyzer.bat` oder `TB2_Analyzer.exe`.
 
 ![Programmoberfläche](../images/screenshots/signum-analyzer-de.png)
@@ -21,8 +23,14 @@ Die automatische Aktualisierung des gemeinsamen Ressourcenkatalogs beim Programm
 
 Weitere Informationen: [Ressourcenkatalog](../README.md#ressourcenkatalog).
 
+## Glyphenvalidierung
+
+Bei ABCD0350 und ABCD0725 werden mit einem passenden Ressourcenkatalog nachweislich nicht darstellbare Zeichen von der Zählung ausgeschlossen. Ungeklärte Zeichen bleiben erhalten. Die Validierung ist unabhängig von der optionalen Ressourcenprüfung des Analyzers. Ohne geeigneten Katalog wird weiterhin strukturbasiert gezählt. Siehe [Dateiformate und Dateiversionen](signum-formats-de.md).
+
 ## Grenzen und Datenschutz
 
 Keine Netzwerkübertragung, keine Änderungen an Originaldateien. Kein Diagnose-ZIP. Die Erkennung beruht auf empirisch untersuchten Formaten; null offene Prüffälle garantieren keine vollständige Texterkennung in anderen Beständen oder bereits teilweise erkannten Dateien.
 
 Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings-de.md).
+
+Weitere Informationen: [Dateiformate und Dateiversionen](signum-formats-de.md).

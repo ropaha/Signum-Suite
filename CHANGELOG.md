@@ -6,6 +6,14 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Gemeinsamer strukturbasierter Parser für elf Dateikennungen; Textsuche und Zeichenzählung verwenden gespeicherte Schriftzeilen statt globaler Mustererkennung. Historische Implementierungen und Tests bleiben im Forschungsbereich erhalten.
+- Nicht vollständig lesbare Dokumente werden als Fehler oder Warnungen ausgewiesen, ohne unsichere Teilzählungen oder Suchtreffer.
+- Textfinder, Textcounter und Analyzer melden unbekannte Dateiversionen und Dateiköpfe in einem gemeinsamen Dialog mit UTF-8-TXT-Export vollständiger Pfade, auch nach Abbruch.
+- Oberfläche auf Deutsch und Englisch reduziert; Gettext-Architektur bleibt erhalten. Bisherige Sprachpräferenzen für entfernte Sprachen fallen auf Englisch zurück, sofern der Katalog verfügbar ist. Vollständigkeitsprüfung des englischen Katalogs und zweisprachige Offline-Hilfe.
+- Ressourcenkatalog Schema 4 mit Zeichentabellen der Signum-Schriften; separater FNT.json-Export entfällt.
+- Gemeinsame Glyphenvalidierung für ABCD0350 und ABCD0725 in Textcounter, Analyzer, Negativtester und Regressionstester. Nachweislich nicht darstellbare Zeichen werden nicht gezählt; die Textsuche behält Originalzeichen bei. Ungeklärte Fälle bleiben prüfbar.
+- Lokaler Bestandsvergleich mit 14.611 Dateien: 42 neu sicher gezählte Dateien, 54 korrigierte Zeichen, unveränderte Zeilenzahlen bei den Erkennungskorrekturen und keine Erkennungsverluste. Regressionstester dokumentiert Glyphenvalidierung und Katalogprüfsumme.
+
 - Textfinder: 106-Byte-Zeichen mit Marker `0x80` werden auch bei der normalen Suche und Ganzwortsuche erkannt.
 
 - Infofenster: „Was ist neu?“ öffnet das lokale HTML-Changelog im Standardbrowser statt eines separaten Fensters.

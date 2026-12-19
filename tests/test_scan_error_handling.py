@@ -7,6 +7,7 @@ from unittest.mock import patch
 from TB2_Textfinder import App
 from TB2_Textcounter import scan
 from tb2.analyzer import analyze
+from tb2.document_model import Document, ParseStatus, TextGroup, TextLine, Glyph
 
 
 def test_finder_continues_after_parser_error(tmp_path):
@@ -14,7 +15,7 @@ def test_finder_continues_after_parser_error(tmp_path):
     for path in paths:
         path.write_bytes(b"test")
     worker = SimpleNamespace(events=Queue(), cancel_scan_event=Event())
-    with patch("tb2.jpeg_fast.contains_term_fast",
+    with patch("TB2_Textfinder.search_bytes",
                side_effect=[True, IndexError("bad record"), True]):
         App._scan_worker(worker, paths, "test", False, False)
     events = list(worker.events.queue)
@@ -32,8 +33,7 @@ def test_counter_continues_after_parser_error(tmp_path):
         path.write_bytes(b"test")
     events = Queue()
     with patch("TB2_Textcounter.discover_files", return_value=(paths, 1)), \
-         patch("TB2_Textcounter.historical_resource_document", return_value=None), \
-         patch("TB2_Textcounter.counter_lines",
+         patch("TB2_Textcounter.structural_counter_lines",
                side_effect=[([("FONT", b"A")], []), IndexError("bad record"),
                             ([("FONT", b"B")], [])]):
         scan(tmp_path, True, Event(), events)
@@ -42,14 +42,18 @@ def test_counter_continues_after_parser_error(tmp_path):
     assert result[-1] == ("done", {"FONT": 2}, 3, 2, 0, 1, False)
 
 
+def document(code):
+    return Document("ABCD1114", ParseStatus.COMPLETE,
+                    (TextGroup(0, (TextLine("FONT", 0, (Glyph(code, 0, 1),)),)),))
+
+
 def test_analyzer_continues_after_parser_error(tmp_path):
     paths = [tmp_path / f"{i}.TB2" for i in range(3)]
     for path in paths:
         path.write_bytes(b"test")
     with patch("tb2.analyzer.discover_files", return_value=(paths, 1)), \
-         patch("tb2.analyzer.counter_lines",
-               side_effect=[([("FONT", b"A")], []), IndexError("bad record"),
-                            ([("FONT", b"B")], [])]):
+         patch("tb2.analyzer.parse_document",
+               side_effect=[document(65), IndexError("bad record"), document(66)]):
         report = analyze(tmp_path)
     assert report["totals"]["processed"] == 3
     assert report["totals"]["characters"] == 2
