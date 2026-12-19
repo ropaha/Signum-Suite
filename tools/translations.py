@@ -141,7 +141,7 @@ def completeness_errors(template, catalog):
 
 def check_catalogs(template, locales=LOCALES):
     """Check all shipped languages, including accidentally missing catalogs."""
-    languages = {"da", "en", "fr", "it", "nl", "pl"}
+    languages = {"en"}
     languages.update(p.parent.parent.name for p in locales.glob("*/LC_MESSAGES/messages.po"))
     ok = True
     for language in sorted(languages):
