@@ -22,6 +22,10 @@ The list groups files by identifier and includes full paths. Use **Save list …
 
 Documents that cannot be read completely do not produce search matches or partial counts. Analyzer reports them as warnings. A missing match or a low character count therefore does not prove that the corresponding text is absent.
 
+## Font-based glyph validation
+
+For historical file versions `ABCD0350` and `ABCD0725`, glyph validation checks stored characters against the character tables of unambiguously resolved Signum fonts in the matching resource catalog. Known character substitutions are taken into account. Characters confirmed to be non-renderable are excluded from counts; unresolved characters are retained and may trigger warnings. Without a suitable catalog, structure-based counting remains unchanged. Text searches continue to use the original stored characters. Files are not modified.
+
 ## Report unknown formats
 
 See [Report a bug](../README_EN.md#report-a-bug). The version list can help identify the issue. Check its paths for confidential information before sharing. Send sample files privately and only if you have permission to share them.
