@@ -77,7 +77,13 @@ The shared local catalog `resources.json` in `%LOCALAPPDATA%\Signum Textfinder` 
 - **Rebuild resource catalog** recalculates all checksums regardless of the automatic check setting. Changes to the root folder must be saved first.
 - Automatic checks lasting longer than 1.5 seconds display a progress window. Read errors leave the previous catalog intact.
 
+The catalog also includes recognized Signum font character tables (schema 4).
+
 Catalog creation does not modify the resource files themselves. Internal developer tools retain their own resource dialog for diagnostic purposes.
+
+## Font-based glyph validation
+
+For historical file versions `ABCD0350` and `ABCD0725`, glyph validation checks stored characters against the character tables of unambiguously resolved Signum fonts in the matching resource catalog. Known character substitutions are taken into account. Characters confirmed to be non-renderable are excluded from counts; unresolved characters are retained and may trigger warnings. Without a suitable catalog, structure-based counting remains unchanged. Text searches continue to use the original stored characters. Files are not modified.
 
 ## Text counter: identical fonts
 
@@ -91,7 +97,7 @@ The text counter automatically groups unambiguously resolved Signum fonts with i
 
 ## Languages and translations
 
-The user interface is available in German, English, Danish, French, Italian, Dutch and Polish. The language can be changed in the shared settings dialog without restarting the application.
+The user interface is available in German and English. The language can be changed in the shared settings dialog without restarting the application.
 
 **Note:** Translations from German were generated with the help of artificial intelligence (AI) and may contain linguistic or technical errors. Corrections are welcome and can be submitted via [GitHub Issues](https://github.com/ropaha/TB2-Textfinder/issues).
 
