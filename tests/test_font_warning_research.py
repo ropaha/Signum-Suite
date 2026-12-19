@@ -20,9 +20,9 @@ def test_ambiguous_font():
     assert classify("missing", 44, index)[0] == "unresolved"
 
 
-def test_uppercase_not_proven_missing():
+def test_uppercase_fallback():
     index = index_fonts([dict(path="FNT/A.FN3", character_codes=[65])])
-    assert classify("A", 97, index)[0] == "possible_uppercase"
+    assert classify("A", 97, index)[0] == "uppercase"
 
 
 def test_control_with_absent_character():
@@ -53,3 +53,19 @@ def test_graphical_replacements():
     assert classify("ABLAGE\\EHRWAL", 0x81, index)[0] == "replacement"
     assert classify("BREITNUT", 0x99, index)[0] == "absent"
     assert classify("OTHER", 0xe1, index)[0] == "absent"
+
+
+def test_verified_grotesk2():
+    from research.tb2_format.check_font_warnings import GROTESK2_SHA256
+
+    index = index_fonts([
+        dict(path="FNT/GROTESK2.FN3", sha256=GROTESK2_SHA256,
+             character_codes=[0x3f, 0x73, 0x53, 0x42, 0x55]),
+        dict(path="FNT/OTHER/GROTESK2.FN3", sha256="other",
+             character_codes=[0x3f, 0x73, 0x42]),
+    ])
+    assert classify("GROTESK2", 0x3f, index)[0] == "absent"
+    assert classify("GROTESK2", 0x73, index)[0] == "absent"
+    assert classify("GROTESK2", 0xe1, index)[0] == "replacement"
+    assert classify("OTHER/GROTESK2", 0x3f, index)[0] == "present"
+    assert classify("OTHER/GROTESK2", 0xe1, index)[0] == "absent"
