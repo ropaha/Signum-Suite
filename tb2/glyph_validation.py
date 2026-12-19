@@ -3,7 +3,7 @@ import ntpath
 from collections import defaultdict
 from dataclasses import replace
 
-from .document_model import GlyphKind, GlyphState, ParseStatus
+from .document_model import Diagnostic, GlyphKind, GlyphState, ParseStatus
 from .fonts import FONT_EXTENSIONS, GROTESK2_SHA256
 
 VALIDATED_FORMATS = {"ABCD0350", "ABCD0725"}
@@ -127,3 +127,23 @@ def load_font_index(root):
     except (OSError, RuntimeError):
         return None
     return index_fonts(catalog_fonts(catalog))
+
+
+def assess_document(document, index):
+    """Return annotated document, actionable diagnostics and explained mismatch flag."""
+    if index is None or document.status != ParseStatus.COMPLETE or document.format_id not in VALIDATED_FORMATS:
+        return document, document.diagnostics, False
+    doc = validate_document(document, index)
+    unknown = doc.count_state(GlyphState.UNKNOWN)
+    missing = doc.count_state(GlyphState.MISSING)
+    diagnostics = doc.diagnostics
+    explained = (
+        not unknown and missing > 0 and doc.expected_glyphs is not None
+        and doc.stored_count - doc.expected_glyphs == missing
+        and any(d.code == "glyph_count_mismatch" for d in diagnostics)
+    )
+    if explained:
+        diagnostics = tuple(d for d in diagnostics if d.code != "glyph_count_mismatch")
+    if unknown:
+        diagnostics += (Diagnostic("glyph_validation_unknown", ""),)
+    return doc, diagnostics, explained
