@@ -13,6 +13,8 @@ Lokales Anwenderprogramm zur Textsuche in TB2-/TBL-Dateien. Start über `Start_T
 3. Suchoptionen einstellen und **Suchen** starten.
 4. Treffer auswählen, öffnen oder die Trefferpfade kopieren beziehungsweise als TXT speichern.
 
+Die Suche verwendet die ursprünglichen gespeicherten Zeichen, auch wenn eine Schrift diese nicht darstellen kann. Textcounter und Analyzer können solche Zeichen bei bestimmten historischen Dateiversionen von der Zählung ausschließen. Siehe [Dateiformate und Dateiversionen](signum-formats-de.md).
+
 ## Suchoptionen
 
 Standardmäßig wird ohne Beachtung der Groß-/Kleinschreibung gesucht, auch bei deutschen Umlauten. Die Ganzwortsuche berücksichtigt Wortgrenzen.
