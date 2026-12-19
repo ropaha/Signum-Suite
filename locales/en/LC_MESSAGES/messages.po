@@ -1964,3 +1964,33 @@ msgstr "Unknown file header"
 #, python-brace-format
 msgid "Betroffene Dateien: {count}"
 msgstr "Affected files: {count}"
+
+msgid "Vergleich starten"
+msgstr "Start comparison"
+
+msgid "Vergleichsbericht speichern"
+msgstr "Save comparison report"
+
+msgid "Kompaktbericht speichern"
+msgstr "Save compact report"
+
+msgid "Referenz speichern"
+msgstr "Save reference"
+
+msgid "Vergleichslauf als neue Referenz speichern"
+msgstr "Save comparison run as new reference"
+
+msgid "Kompaktbericht"
+msgstr "Compact-report"
+
+msgid "Vergleichsbericht"
+msgstr "Comparison-report"
+
+msgid "Die JSON-Datei enthält keine gültige Referenz."
+msgstr "The JSON file does not contain a valid reference."
+
+msgid "Diese Datei ist ein Kompaktbericht und enthält keine vollständigen Referenzdaten. Bitte eine Referenz laden."
+msgstr "This file is a compact report and does not contain complete reference data. Please load a reference."
+
+msgid "Diese Datei ist ein Vergleichsbericht, keine Referenz. Bitte eine Referenz laden oder den Vergleichslauf als neue Referenz speichern."
+msgstr "This file is a comparison report, not a reference. Please load a reference or save the comparison run as a new reference."
