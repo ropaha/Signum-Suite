@@ -269,7 +269,7 @@ class App(tk.Tk):
         bar = ttk.Frame(frame)
         bar.pack(fill="x", pady=(12,10))
         self.reference_button = self._localized(ttk.Button, bar, text=lambda: tr("Referenz erstellen"), command=lambda: self.start(False))
-        self.compare_button = self._localized(ttk.Button, bar, text=lambda: tr("Vergleichen"), command=lambda: self.start(True))
+        self.compare_button = self._localized(ttk.Button, bar, text=lambda: tr("Vergleich starten"), command=lambda: self.start(True))
         for w in (self.reference_button, self.compare_button):
             w.pack(side="left", padx=(0,8))
             self.controls.append(w)
@@ -277,9 +277,9 @@ class App(tk.Tk):
         self.open_button.pack(side="left", padx=(0,8))
         self.preview_button = self._localized(ttk.Button, bar, text=lambda: tr("Vorschau"), command=self.show_preview, state="disabled")
         self.preview_button.pack(side="left", padx=(0,8))
-        self.save = self._localized(ttk.Button, bar, text=lambda: tr("Komplette JSON speichern"), command=self.export, state="disabled")
+        self.save = self._localized(ttk.Button, bar, text=lambda: self.save_label(), command=self.export, state="disabled")
         self.save.pack(side="left")
-        self.compact = self._localized(ttk.Button, bar, text=lambda: tr("Kompakte JSON speichern"), command=lambda: self.export(True), state="disabled")
+        self.compact = self._localized(ttk.Button, bar, text=lambda: tr("Kompaktbericht speichern"), command=lambda: self.export(True), state="disabled")
         self.compact.pack(side="left", padx=(8,0))
         ttk.Label(frame, textvariable=self.operation, font=("TkDefaultFont", 10, "bold"),
                   wraplength=680).pack(fill="x", pady=(0, 5))
@@ -538,6 +538,7 @@ class App(tk.Tk):
         self.filter.configure(state="disabled")
         self.stop.clear()
         self.result = None
+        self.save.configure(text=self.save_label())
         set_widget_state(self.result_controls, "disabled")
         self.save.configure(state="disabled")
         self.compact.configure(state="disabled")
@@ -570,7 +571,7 @@ class App(tk.Tk):
                     self.filter.configure(state="readonly")
                     self.active_button = None
                     self.reference_button.configure(text=tr("Referenz erstellen"), command=lambda: self.start(False))
-                    self.compare_button.configure(text=tr("Vergleichen"), command=lambda: self.start(True))
+                    self.compare_button.configure(text=tr("Vergleich starten"), command=lambda: self.start(True))
                     set_widget_state(self.controls, "normal")
                     if e[0] == "error":
                         self.status_localized.set(lambda e=e: e[1])
@@ -580,7 +581,7 @@ class App(tk.Tk):
                         self.status_localized.set(lambda: tr("Abgebrochen – kein Ergebnis gespeichert."))
                         continue
                     set_widget_state(self.result_controls, "normal")
-                    self.save.configure(state="normal")
+                    self.save.configure(state="normal", text=self.save_label())
                     self.compact.configure(state="normal" if "changes" in self.result else "disabled")
                     current = self.result.get("current",self.result)
                     changes = self.result.get("changes",[])
@@ -593,6 +594,11 @@ class App(tk.Tk):
         except queue.Empty:
             pass
         self.after(100,self.poll)
+    def save_label(self):
+        if self.result is not None and "changes" in self.result:
+            return tr("Vergleichsbericht speichern")
+        return tr("Referenz speichern")
+
     def export(self, compact=False):
         p = filedialog.asksaveasfilename(defaultextension=".json",filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None)
         if p:
