@@ -23,3 +23,20 @@ def test_ambiguous_font():
 def test_uppercase_not_proven_missing():
     index = index_fonts([dict(path="FNT/A.FN3", character_codes=[65])])
     assert classify("A", 97, index)[0] == "possible_uppercase"
+
+
+def test_control_with_absent_character():
+    index = index_fonts([dict(path="FNT/A.FN3", character_codes=[65])])
+    line = TextLine("A", 0, (Glyph(65, 0, 80), Glyph(44, 80, 80)))
+    doc = Document("ABCD0350", ParseStatus.COMPLETE, (TextGroup(0, (line,)),),
+                   expected_glyphs=2)
+    assert investigate(doc, bytes(160), index)["outcome"] == "control_absent"
+
+
+def test_control_matching_and_uncertain():
+    index = index_fonts([dict(path="FNT/A.FN3", character_codes=[65])])
+    line = TextLine("A", 0, (Glyph(65, 0, 80),))
+    doc = Document("ABCD0725", ParseStatus.COMPLETE, (TextGroup(0, (line,)),),
+                   expected_glyphs=1)
+    assert investigate(doc, bytes(80), index)["outcome"] == "control_matching"
+    assert investigate(doc, bytes(80), {})["outcome"] == "control_uncertain"
