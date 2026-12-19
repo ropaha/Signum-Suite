@@ -1,18 +1,19 @@
-# Signum Suite
+# Signum Suite - Dokumentation 
 
 Die Signum Suite ist eine Sammlung von Tools für die Programme Signum / SignumNext der Firma Ziese-Software-Systeme. Die Firma ZSS steht in keinem Zusammenhang mit diesem Projekt. Die Signum Suite ist ein eigenständiges Community Projekt unter der Mit Lizenz.
 
-## Inhaltsverzeichnis
+## Programmanleitungen
 
 - Signum Textfinder
 - Signum Textcounter
-- Signum Analyer
+- Signum Analyser
+
+## Gemeinsame Komponenten 
 - Einstellungen
 - Ressourcenkatalog
+- Dateiformate und Dateiversionen
 
 ## Zusätzliche Informationen
-- Readme
+- README
 - Changelog
-- Sourcecode (extern)
-
-Mit extern markierte Inhalte benötigen eine Internet Verbindung. 
+- Quellcode
