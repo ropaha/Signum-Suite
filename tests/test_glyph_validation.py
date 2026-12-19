@@ -40,3 +40,22 @@ def test_ambiguous_font_never_marks_glyph_missing():
     doc = Document("ABCD0725", ParseStatus.COMPLETE,
                    (TextGroup(0, (TextLine("A", 0, (Glyph(44, 0, 587),)),)),))
     assert validate_document(doc, index).glyphs[0].state == GlyphState.UNKNOWN
+
+
+def test_explained_mismatch_requires_complete_evidence():
+    from tb2.document_model import Diagnostic
+    from tb2.glyph_validation import assess_document
+
+    index = index_fonts([dict(path="FNT/A.FN3", character_codes=[65])])
+    line = TextLine("A", 0, (Glyph(65, 0, 80), Glyph(44, 80, 80)))
+    mismatch = Diagnostic("glyph_count_mismatch", "test")
+    other = Diagnostic("other", "keep")
+    doc = Document("ABCD0350", ParseStatus.COMPLETE,
+                   (TextGroup(0, (line,)),), (mismatch, other), expected_glyphs=1)
+    validated, diagnostics, explained = assess_document(doc, index)
+    assert explained and diagnostics == (other,)
+    assert validated.diagnostics == doc.diagnostics
+    assert assess_document(doc, None)[1:] == (doc.diagnostics, False)
+    assert not assess_document(doc, {})[2]
+    assert not assess_document(replace(doc, expected_glyphs=0), index)[2]
+    assert not assess_document(replace(doc, expected_glyphs=2), index)[2]
