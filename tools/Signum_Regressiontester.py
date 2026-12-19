@@ -14,6 +14,7 @@ from tkinter import ttk, filedialog, messagebox
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata, summarize_metadata
 from tb2.counter import structural_counter_lines, add_font_count
+from tb2.glyph_validation import load_font_index
 from tb2.document_parser import detect_format
 from tb2.window_position import center_window
 from tb2.window_geometry import remember_window
@@ -34,7 +35,7 @@ from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_catalog import load_catalog
 from tb2.resource_validation import ResourceIndex
 from tb2.folder_combobox import FolderCombobox
-from tb2.settings import load_last_folder, load_export_folder, remember_export_folder
+from tb2.settings import load_last_folder, load_export_folder, remember_export_folder, load_option
 
 REFERENCE_SCHEMA = 2
 REFERENCE_MODE = "structure"
@@ -47,7 +48,7 @@ def validate_reference(reference):
 
 def parser_hashes():
     base = Path(__file__).resolve().parents[1]
-    names = ("TB2_Textcounter.py", "tb2/counter.py", "tb2/scanner.py", "tb2/metadata.py", "tb2/document_model.py", "tb2/document_parser.py", "tb2/reader_1114.py", "tb2/reader_0854.py", "tb2/reader_fa408904.py", "tb2/structure_modern.py", "tb2/structure_historical.py", "tb2/structure_ancient.py", "tb2/jpeg_fast.py", "tb2/resource_paths.py", "tb2/resource_validation.py", "tb2/resource_catalog.py", "tools/Signum_Regressiontester.py")
+    names = ("TB2_Textcounter.py", "tb2/counter.py", "tb2/glyph_validation.py", "tb2/fonts.py", "tb2/scanner.py", "tb2/metadata.py", "tb2/document_model.py", "tb2/document_parser.py", "tb2/reader_1114.py", "tb2/reader_0854.py", "tb2/reader_fa408904.py", "tb2/structure_modern.py", "tb2/structure_historical.py", "tb2/structure_ancient.py", "tb2/jpeg_fast.py", "tb2/resource_paths.py", "tb2/resource_validation.py", "tb2/resource_catalog.py", "tools/Signum_Regressiontester.py")
     return {name: hashlib.sha256((base / name).read_bytes()).hexdigest()
             for name in names if (base / name).is_file()}
 
@@ -108,6 +109,7 @@ def scan(root, mode, stop, notify):
     started = perf_counter()
     hashes = parser_hashes()
     catalog = ResourceIndex(load_catalog())
+    font_index = load_font_index(load_option("signum_root", ""))
     resource_counts = Counter()
     resource_errors = []
     checked = 0
@@ -128,7 +130,7 @@ def scan(root, mode, stop, notify):
             row["metadata"]["file_version"] = detect_format(data) or row["metadata"]["file_version"]
             from tb2.jpeg_fast import jpeg_ranges
             spans = jpeg_ranges(data) if catalog.digest else None
-            lines, warnings = structural_counter_lines(data)
+            lines, warnings = structural_counter_lines(data, font_index=font_index)
             counts = Counter()
             sequence = hashlib.sha256()
             for font, glyphs in lines:
@@ -154,6 +156,7 @@ def scan(root, mode, stop, notify):
             notify(("progress", i, len(paths)))
     return dict(schema=REFERENCE_SCHEMA, version=APP_VERSION, mode=REFERENCE_MODE, root=str(root),
                 seconds=perf_counter()-started, walk_errors=errors, files=rows, parser_hashes=hashes, metadata_summary=summarize_metadata(rows.values()),
+                glyph_validation=dict(enabled=font_index is not None, catalog_digest=catalog.digest if font_index is not None else None),
                 resource_check=dict(digest=catalog.digest, complete=catalog.complete and not resource_errors and not errors and checked == len(rows),
                                     scope="Alle Dateien", checked=checked, statuses=dict(resource_counts), errors=resource_errors))
 
