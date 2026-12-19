@@ -13,6 +13,8 @@ A local application for searching text in TB2/TBL files. Launch using `Start_TB2
 3. Set the search options and click **Search**.
 4. Select results, open files, or copy or save the result paths as a TXT file.
 
+Search uses the original stored characters, even if a font cannot render them. Textcounter and Analyzer may exclude such characters from counts for certain historical file versions. See [File formats and versions](signum-formats-en.md).
+
 ## Search options
 
 By default, searches are case-insensitive, including German umlauts. Whole-word search respects word boundaries.
