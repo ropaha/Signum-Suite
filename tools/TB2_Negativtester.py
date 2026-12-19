@@ -34,7 +34,8 @@ from tb2 import ignore as tb2_ignore
 from tb2.folder_combobox import FolderCombobox
 from tb2.settings import load_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
 
-from tb2.counter import structural_counter_lines, SPACE_CODE
+from tb2.counter import structural_counter_lines, count_characters
+from tb2.glyph_validation import load_font_index
 from tb2.document_parser import detect_format
 from tb2.file_preview import FilePreview
 from tb2.window_position import center_window
@@ -50,7 +51,7 @@ def info_text():
 
 COUNTER_REVIEW = {"Prüfen"}
 
-def inspect_counter_file(path: Path) -> tuple[str, str]:
+def inspect_counter_file(path: Path, *, font_index=None) -> tuple[str, str]:
     """Separate Counter-Diagnose; keine Aussage über garantierte Vollständigkeit."""
     try:
         data = path.read_bytes()
@@ -58,8 +59,8 @@ def inspect_counter_file(path: Path) -> tuple[str, str]:
         return "Fehler", str(exc)
     if not data:
         return "Leer", "Datei enthält 0 Bytes"
-    lines, warnings = structural_counter_lines(data)
-    count = sum(sum(code != SPACE_CODE for code in glyphs) for _, glyphs in lines)
+    lines, warnings = structural_counter_lines(data, font_index=font_index)
+    count = count_characters(lines)
     detail = f"{format_number(len(lines), language='de')} Zeile(n), {format_number(count, language='de')} Zeichen"
     if warnings:
         return "Prüfen", detail + "; " + "; ".join(warnings[:3])
@@ -430,12 +431,13 @@ class App(tk.Tk):
             metadata = {}
             resource_results = {}
             catalog = ResourceIndex(load_catalog())
+            font_index = load_font_index(load_option("signum_root", ""))
             recognized = errors = empty = fragments = probably_no_text = 0
             processed = 0
             for index, path in enumerate(files, start=1):
                 if self.cancel_scan_event.is_set():
                     break
-                category, detail = inspect_counter_file(path)
+                category, detail = inspect_counter_file(path, font_index=font_index)
                 processed = index
                 if category not in ("Erkannt", "Fehler"):
                     try:
