@@ -109,3 +109,21 @@ def validate_document(document, index):
                                        for glyph in line.glyphs))
             for line in group.lines))
         for group in document.groups))
+
+
+def load_font_index(root):
+    """Use only a valid catalog belonging to the configured installation."""
+    from pathlib import Path
+    from .resource_catalog import load_catalog
+
+    if not root:
+        return None
+    catalog = load_catalog()
+    if not catalog or catalog["errors"]:
+        return None
+    try:
+        if Path(catalog["resource_root"]).resolve() != Path(root).resolve():
+            return None
+    except (OSError, RuntimeError):
+        return None
+    return index_fonts(catalog_fonts(catalog))
