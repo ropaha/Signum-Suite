@@ -36,3 +36,29 @@ class StructuralRegressionTests(unittest.TestCase):
             stop.set()
             with patch("tools.Signum_Regressiontester.load_catalog", return_value=None):
                 self.assertIsNone(scan(Path(folder), "structure", stop, lambda event: None))
+
+
+    def test_validated_scan_compares_with_old_reference(self):
+        from tb2.document_model import Diagnostic, Document, Glyph, ParseStatus, TextGroup, TextLine
+        from tb2.glyph_validation import index_fonts
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "test.TB2").write_bytes(bytes.fromhex("5003cdab"))
+            line = TextLine("A", 0, (Glyph(65, 0, 80), Glyph(44, 80, 80)))
+            doc = Document("ABCD0350", ParseStatus.COMPLETE,
+                           (TextGroup(0, (line,)),),
+                           (Diagnostic("glyph_count_mismatch", "test"),),
+                           expected_glyphs=1)
+            index = index_fonts([dict(path="FNT/A.FN3", character_codes=[65])])
+            with patch("tools.Signum_Regressiontester.load_catalog", return_value=None), \
+                 patch("tb2.document_parser.parse_document", return_value=doc), \
+                 patch("tools.Signum_Regressiontester.font_index_for_catalog", side_effect=[None, index]):
+                old = scan(root, "structure", threading.Event(), lambda event: None)
+                new = scan(root, "structure", threading.Event(), lambda event: None)
+            self.assertFalse(old["glyph_validation"]["enabled"])
+            self.assertTrue(new["glyph_validation"]["enabled"])
+            self.assertEqual(new["files"]["test.TB2"]["fonts"], {"A": 1})
+            self.assertEqual(old["files"]["test.TB2"]["fonts"], {"A": 2})
+            self.assertEqual(compare(old, new)[0]["category"], "Neu erkannt")
+            self.assertIn("tb2/glyph_validation.py", new["parser_hashes"])
