@@ -41,11 +41,11 @@ def mark_external_links(content, language):
 
     def mark(match):
         opening, body = match.groups()
-        if re.search(r"\\((?:extern|external)\\)", body, re.IGNORECASE):
+        if re.search(r"\((?:extern|external)\)", body, re.IGNORECASE):
             return match.group(0)
         return f'{opening}{body} <span class="external-label">({label})</span></a>'
 
-    return re.sub(r'(<a\\b[^>]*href="(?:https?://|mailto:|//)[^"]+"[^>]*>)(.*?)</a>',
+    return re.sub(r'(<a\b[^>]*href="(?:https?://|mailto:|//)[^"]+"[^>]*>)(.*?)</a>',
                   mark, content, flags=re.IGNORECASE | re.DOTALL)
 
 
