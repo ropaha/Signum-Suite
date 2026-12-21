@@ -1,0 +1,36 @@
+name: Temporary release notes preview
+on:
+  push:
+    branches: [feature/automatic-release-notes]
+    paths: ['.github/workflows/temporary-release-notes.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Preview without tag or release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $version = '3.0.0'
+          $text = Get-Content CHANGELOG.md -Raw
+          $text.Replace('## [Unreleased]', '## [3.0.0] – Release') | Set-Content -Encoding utf8 CHANGELOG.md
+          python tools/release_notes.py $version --validate
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid changelog' }
+          $previous = gh release view --json tagName --jq .tagName
+          if ($LASTEXITCODE -ne 0 -or -not $previous) { throw 'No previous release' }
+          $generated = gh api --method POST "repos/$env:GH_REPO/releases/generate-notes" -f "tag_name=$version" -f "target_commitish=$env:GITHUB_SHA" -f "previous_tag_name=$previous"
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub generation failed' }
+          $generated | Set-Content -Encoding utf8 generated-notes.json
+          python tools/release_notes.py $version --generated generated-notes.json --output release-notes.md
+          if ($LASTEXITCODE -ne 0) { throw 'Composition failed' }
+          Get-Content release-notes.md
