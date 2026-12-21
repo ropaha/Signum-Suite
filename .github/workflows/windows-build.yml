@@ -34,7 +34,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Versionsprüfung fehlgeschlagen.' }
 
       - name: PyInstaller installieren
-        run: python -m pip install --require-hashes --only-binary=:all: -r packaging/requirements-build-windows.lock
+        run: 'python -m pip install --require-hashes --only-binary=:all: -r packaging/requirements-build-windows.lock'
 
       - name: Alle drei Programme bauen
         run: python packaging/build.py all
