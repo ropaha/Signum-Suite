@@ -56,6 +56,24 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not check existing tags via GitHub API.' }
           if ($refs -contains "refs/tags/$tag") { throw "Tag $tag already exists." }
 
+      - name: Prepare release notes before creating tag
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $version = $env:RELEASE_VERSION
+          python tools/release_notes.py $version --validate
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid release changelog.' }
+          $previous = gh release view --json tagName --jq .tagName
+          if ($LASTEXITCODE -ne 0 -or -not $previous) { throw 'Cannot determine previous official release.' }
+          $generated = gh api --method POST "repos/$env:GH_REPO/releases/generate-notes" -f "tag_name=$version" -f "target_commitish=$env:GITHUB_SHA" -f "previous_tag_name=$previous"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not generate GitHub release notes.' }
+          $generated | Set-Content -Encoding utf8 generated-notes.json
+          python tools/release_notes.py $version --generated generated-notes.json --output release-notes.md
+          if ($LASTEXITCODE -ne 0) { throw 'Could not prepare release notes.' }
+
       - name: Install build requirements
         run: 'python -m pip install --require-hashes --only-binary=:all: -r packaging/requirements-build-windows.lock'
 
@@ -80,5 +98,5 @@ jobs:
           # GitHub API uses GH_TOKEN with contents:write; no local Git credentials needed.
           gh api --method POST "repos/$env:GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$env:GITHUB_SHA"
           if ($LASTEXITCODE -ne 0) { throw "Could not create tag $tag" }
-          gh release create $tag 'dist/Signum-Textfinder.exe' 'dist/Signum-Textcounter.exe' 'dist/Signum-Analyzer.exe' --verify-tag --latest --title "Signum Textfinder v$tag" --generate-notes
+          gh release create $tag 'dist/Signum-Textfinder.exe' 'dist/Signum-Textcounter.exe' 'dist/Signum-Analyzer.exe' --verify-tag --latest --title "Signum Textfinder v$tag" --notes-file release-notes.md
           if ($LASTEXITCODE -ne 0) { throw "Could not publish release $tag" }
