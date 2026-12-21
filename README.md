@@ -30,6 +30,8 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 
 ## Programmdokumentation
 
+[Signum Suite – Dokumentation](docs/signum-suite-de.md)
+
 Die Offline-Hilfe ist über **Hilfe** oder F1 erreichbar. Beim Start aus dem Python-Quellcode wird für die Hilfe zusätzlich `python -m pip install Markdown` benötigt.
 
 [Textfinder](docs/signum-textfinder-de.md) · [Textcounter](docs/signum-textcounter-de.md) · [Analyzer](docs/signum-analyzer-de.md) · [Einstellungen](docs/signum-settings-de.md) · [Dateiformate und Dateiversionen](docs/signum-formats-de.md)

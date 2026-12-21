@@ -32,6 +32,9 @@ If automatic checks are disabled, changes to resources may go unnoticed. The app
 
 The resources themselves are not modified. Automatic catalog updates are independent of the Analyzer's resource checks.
 
+
+Further information: [Resource catalog](signum-resources-en.md).
+
 ## Search and processing {#settings-search}
 
 ![Application interface](../images/screenshots/signum-settings-search-en.png)

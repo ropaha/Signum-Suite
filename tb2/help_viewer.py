@@ -14,7 +14,7 @@ from tb2.settings import settings_path
 from tb2.version import APP_VERSION
 
 ROOT = Path(__file__).resolve().parent.parent
-TOPICS = ("textfinder", "textcounter", "analyzer", "settings", "formats")
+TOPICS = ("textfinder", "textcounter", "analyzer", "settings", "formats", "suite", "resources")
 SETTINGS_SECTIONS = ("general", "directories", "resources", "search", "analyzer")
 
 

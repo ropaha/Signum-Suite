@@ -199,3 +199,15 @@ def test_help_cache_identity(tmp_path, monkeypatch):
         assert (second / "page.html").read_text(encoding="utf-8") == "second"
     finally:
         help_viewer.help_directory.cache_clear()
+
+
+def test_suite_index(bundle):
+    for language in ("de", "en"):
+        page = help_viewer.resolve_help(bundle, "suite", language)
+        links = parse(page).links
+        for topic in ("textfinder", "textcounter", "analyzer", "settings", "resources", "formats"):
+            assert f"signum-{topic}-{language}.html" in links
+        assert "../CHANGELOG.html" in links
+        assert ("../README.html" if language == "de" else "../README_EN.html") in links
+        assert "https://github.com/ropaha/Signum-Suite" in links
+        assert f"signum-suite-{'en' if language == 'de' else 'de'}.html" in links

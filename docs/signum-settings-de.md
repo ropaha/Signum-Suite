@@ -32,6 +32,9 @@ Bei deaktivierter automatischer Prüfung können Änderungen am Ressourcenbestan
 
 Die Ressourcen selbst werden nicht verändert. Die automatische Katalogaktualisierung ist unabhängig von der Ressourcenprüfung des Analyzers.
 
+
+Weitere Informationen: [Ressourcenkatalog](signum-resources-de.md).
+
 ## Suche und Verarbeitung {#settings-search}
 
 ![Programmoberfläche](../images/screenshots/signum-settings-search-de.png)

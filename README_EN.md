@@ -18,6 +18,8 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 
 ## User guides
 
+[Signum Suite – Documentation](docs/signum-suite-en.md)
+
 Offline help is available via **Help** or F1. When running from Python source, help additionally requires `python -m pip install Markdown`.
 
 [Textfinder](docs/signum-textfinder-en.md) · [Text counter](docs/signum-textcounter-en.md) · [Analyzer](docs/signum-analyzer-en.md) · [Settings](docs/signum-settings-en.md) · [File formats and versions](docs/signum-formats-en.md)

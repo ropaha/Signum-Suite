@@ -8,7 +8,7 @@ import markdown
 from markdown.extensions.toc import slugify_unicode
 
 ROOT = Path(__file__).resolve().parent.parent
-GUIDE = re.compile(r"signum-(?:textfinder|textcounter|analyzer|settings|formats)-([a-z]{2,3}(?:-[a-zA-Z]{2})?)\.md")
+GUIDE = re.compile(r"signum-(?:textfinder|textcounter|analyzer|settings|formats|suite|resources)-([a-z]{2,3}(?:-[a-zA-Z]{2})?)\.md")
 
 
 def render_bundle(destination, root=ROOT):
