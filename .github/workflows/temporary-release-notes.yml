@@ -4,7 +4,7 @@ on:
     branches: [feature/automatic-release-notes]
     paths: ['.github/workflows/temporary-release-notes.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   preview:
     runs-on: windows-latest
