@@ -1,6 +1,7 @@
-"""V30: narrow sequential probe for ABCD0854; unknown layouts are reported."""
+"""Sequential reader helpers for historical ABCD layouts."""
 import re
 import struct
+from .binary_numbers import real48
 
 MAGIC=bytes.fromhex("5408cdab")
 FONT=re.compile(r"[\w ().\\\\-]{1,255}")
@@ -26,13 +27,6 @@ def motion_photo(d,j,end):
         if p==end and {b"ftyp",b"moov",b"mdat"}<=seen:
             return True
     return False
-
-def real48(raw):
-    exponent=raw[0]
-    if not exponent:
-        return 0.0
-    mantissa=int.from_bytes(raw[1:],"little")
-    return (-1 if mantissa>>39 else 1)*(1+(mantissa&((1<<39)-1))/2**39)*2.0**(exponent-129)
 
 def glyph_geometry(d,q):
     # These are numeric fields, not magic signatures. Keep a broad

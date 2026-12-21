@@ -3,20 +3,12 @@ import math
 import re
 import struct
 from pathlib import PureWindowsPath
+from .binary_numbers import real48
 
 MAGIC = bytes.fromhex("1411cdab")
 SIZE = 889
 IDENTITY = (1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)
 FONT_NAME = re.compile(r"[A-Za-z0-9À-ÖØ-öø-ÿ_ .()#&+'-]+(?:[\\/][A-Za-z0-9À-ÖØ-öø-ÿ_ .()#&+'-]+)*")
-
-def real48(raw):
-    if len(raw) != 6:
-        raise ValueError("Real48 requires six bytes")
-    if not raw[0]:
-        return 0.0
-    mantissa = int.from_bytes(raw[1:], "little")
-    return (-1 if mantissa >> 39 else 1) * (1 + (mantissa & ((1 << 39)-1)) / 2**39) * 2.0**(raw[0]-129)
-
 
 def plausible_geometry(line):
     return all(0.001 <= abs(g[k]) <= 100 for g in line['glyphs']

@@ -1,4 +1,4 @@
-"""V69 structural adapter for ABCD1114; glyph validity is not evaluated."""
+"""Structural adapter for ABCD1114; glyph validity is not evaluated."""
 import struct
 from .document_model import Document, Diagnostic, Glyph, GlyphKind, TextLine, TextGroup, ParseStatus
 from .structure_modern import counted_objects
