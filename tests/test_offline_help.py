@@ -176,3 +176,26 @@ def test_format_documentation(bundle):
             guide = help_viewer.resolve_help(bundle, topic, language)
             assert f"signum-formats-{language}.html" in parse(guide).links
     assert help_viewer.resolve_help(bundle, "formats", "pl").name == "signum-formats-en.html"
+
+
+def test_help_cache_identity(tmp_path, monkeypatch):
+    monkeypatch.setattr(help_viewer, "settings_path", lambda: tmp_path / "settings.json")
+    monkeypatch.setattr(help_viewer.sys, "frozen", True, raising=False)
+    extracted = tmp_path / "extracted"
+    source = extracted / "help"
+    source.mkdir(parents=True)
+    (source / "page.html").write_text("first", encoding="utf-8")
+    monkeypatch.setattr(help_viewer.sys, "_MEIPASS", str(extracted), raising=False)
+    try:
+        help_viewer.help_directory.cache_clear()
+        first = help_viewer.prepare_help()
+        help_viewer.help_directory.cache_clear()
+        assert help_viewer.prepare_help() == first
+        (source / "page.html").write_text("second", encoding="utf-8")
+        help_viewer.help_directory.cache_clear()
+        second = help_viewer.prepare_help()
+        assert second != first
+        assert (first / "page.html").read_text(encoding="utf-8") == "first"
+        assert (second / "page.html").read_text(encoding="utf-8") == "second"
+    finally:
+        help_viewer.help_directory.cache_clear()

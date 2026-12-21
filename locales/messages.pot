@@ -479,7 +479,7 @@ msgid ""
 "{path}"
 msgstr ""
 
-#: tb2/help_viewer.py:71
+#: tb2/help_viewer.py:91
 msgid "Die lokale Hilfe konnte nicht geöffnet werden."
 msgstr ""
 
@@ -731,7 +731,7 @@ msgid "Gültigen Quellordner wählen."
 msgstr ""
 
 #: Signum_Analyzer.py:144 Signum_Textcounter.py:178 Signum_Textfinder.py:172
-#: tb2/help_viewer.py:71 tb2/settings_dialog.py:170
+#: tb2/help_viewer.py:91 tb2/settings_dialog.py:170
 msgid "Hilfe"
 msgstr ""
 
