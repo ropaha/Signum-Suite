@@ -43,6 +43,10 @@ Der gemeinsame Signum-Stammordner und die Ordnerhistorie werden programmübergre
 
 ## Grenzen und Datenschutz
 
+Die Suche prüft jede gespeicherte Schriftzeile einzeln. Ein Suchbegriff, der sich über mehrere gespeicherte Zeilen erstreckt, wird nicht als zusammenhängender Treffer erkannt.
+
+Die gespeicherten Zeichencodes werden als CP850 (DOS-Zeichensatz) interpretiert; der Signum-Leerzeichencode wird als normales Leerzeichen behandelt. Zeichen außerhalb dieses Zeichenvorrats können nicht zuverlässig als solche gesucht werden.
+
 Die Suche erfolgt lokal und verändert keine Originaldateien. Die Erkennung basiert auf empirisch untersuchten Dateiformaten. Ein Nichttreffer beweist nicht, dass der gesuchte Text fehlt; auch die Vorschau kann unvollständig sein.
 
 Bei Problemen siehe [Fehler melden](../README.md#fehler-melden).
