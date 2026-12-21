@@ -1,12 +1,12 @@
-# Signum Textfinder
+# Signum Suite
 
-<p align="center"><img src="images/logo.svg" alt="Signum Textfinder Bandzugfeder-Logo" width="150"></p>
+<p align="center"><img src="images/logo.svg" alt="Signum Suite Bandzugfeder-Logo" width="150"></p>
 
-Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
+Eine Sammlung unabhängiger Windows-Werkzeuge für Signum und SignumNext: Signum Textfinder zur Textsuche, Signum Textcounter zur Zeichenzählung und Signum Analyzer zur Dokumentanalyse.
 
 **Aktueller Entwicklungsstand:** 2.5.1-dev (letztes Release: 2.5.0). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
-![Signum Textfinder Projektbanner](images/banner.svg)
+![Signum Suite Projektbanner](images/banner.svg)
 
 ## Wie dieses Projekt entstanden ist
 
@@ -34,7 +34,7 @@ Die Offline-Hilfe ist über **Hilfe** oder F1 erreichbar. Beim Start aus dem Pyt
 
 [Textfinder](docs/signum-textfinder-de.md) · [Textcounter](docs/signum-textcounter-de.md) · [Analyzer](docs/signum-analyzer-de.md) · [Einstellungen](docs/signum-settings-de.md) · [Dateiformate und Dateiversionen](docs/signum-formats-de.md)
 
-## Funktionen
+## Funktionen des Textfinders
 
 - Durchsucht einen gewählten Ordner nach `.TB2`- und `.TBL`-Dateien, auf Wunsch einschließlich Unterordnern.
 - Durchsucht gespeicherte Schriftzeilen mit einem versionsabhängigen strukturbasierten Parser; optional Ganzwortsuche.
@@ -116,7 +116,7 @@ Der Textcounter fasst eindeutig zugeordnete Signum-Schriften mit identischen SHA
 
 Die Programmoberfläche steht in Deutsch und Englisch zur Verfügung. Die Sprache lässt sich im gemeinsamen Einstellungsdialog ohne Neustart wechseln.
 
-**Hinweis:** Die Übersetzungen aus dem Deutschen wurden mithilfe künstlicher Intelligenz (KI) erstellt und können sprachliche oder fachliche Fehler enthalten. Korrekturvorschläge sind willkommen und können über [GitHub Issues](https://github.com/ropaha/TB2-Textfinder/issues) gemeldet werden.
+**Hinweis:** Die Übersetzungen aus dem Deutschen wurden mithilfe künstlicher Intelligenz (KI) erstellt und können sprachliche oder fachliche Fehler enthalten. Korrekturvorschläge sind willkommen und können über [GitHub Issues](https://github.com/ropaha/Signum-Suite/issues) gemeldet werden.
 
 ## Programmoberfläche
 
@@ -136,7 +136,7 @@ Für den direkten Start des Python-Skripts werden keine zusätzlichen Pakete ben
 
 ### Fertige EXE aus einem GitHub-Release
 
-1. Unter [Releases](https://github.com/ropaha/TB2-Textfinder/releases) die gewünschte Version öffnen.
+1. Unter [Releases](https://github.com/ropaha/Signum-Suite/releases) die gewünschte Version öffnen.
 2. Unter **Assets** `Signum-Textfinder.exe`, `Signum-Textcounter.exe` oder `Signum-Analyzer.exe` herunterladen.
 3. Die heruntergeladene EXE unter Windows starten. Eine Python-Installation ist dafür nicht erforderlich.
 
@@ -173,7 +173,7 @@ Vergleiche den ausgegebenen 64-stelligen Hexadezimalwert mit der auf GitHub ange
 
 ### EXE lokal aus dem Quellcode erstellen
 
-1. Auf der [Repository-Startseite](https://github.com/ropaha/TB2-Textfinder) **Code → Download ZIP** wählen und das ZIP entpacken (alternativ das Repository klonen).
+1. Auf der [Repository-Startseite](https://github.com/ropaha/Signum-Suite) **Code → Download ZIP** wählen und das ZIP entpacken (alternativ das Repository klonen).
 2. Python 3.12 installieren (nur für den EXE-Build).
 3. Im Projektordner den Unterordner `packaging` öffnen und die Datei `Build_EXE.bat` per Doppelklick starten. Dadurch werden alle drei Anwenderprogramme erstellt.
 4. Beim ersten Lauf wird eine Internetverbindung benötigt, um die Build-Abhängigkeiten zu installieren.
@@ -200,7 +200,7 @@ py -3 -m pytest -q
 
 ## Fehler melden
 
-Programm- und Erkennungsfehler können über die [GitHub-Issue-Vorlage](https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_report.yml) gemeldet werden. Ohne GitHub-Konto ist eine Meldung per E-Mail an [textfinder@hagen.me](mailto:textfinder@hagen.me) möglich.
+Programm- und Erkennungsfehler können über die [GitHub-Issue-Vorlage](https://github.com/ropaha/Signum-Suite/issues/new?template=bug_report.yml) gemeldet werden. Ohne GitHub-Konto ist eine Meldung per E-Mail an [textfinder@hagen.me](mailto:textfinder@hagen.me) möglich.
 
 Bitte Programmname, Version (Infofenster), Fehlerbeschreibung, erwartetes und tatsächliches Ergebnis sowie möglichst die Windows- und Signum-Version angeben.
 

@@ -1,10 +1,10 @@
-# Signum Textfinder
+# Signum Suite
 
-A small Windows utility for searching text in `.TB2` files from different Signum / SignumNext file-format generations.
+A collection of independent Windows tools for Signum and SignumNext: Signum Textfinder for text search, Signum Textcounter for character counting and Signum Analyzer for document analysis.
 
 **Current development version:** 2.5.1-dev (latest release: 2.5.0)
 
-![Signum Textfinder project banner](images/banner.svg)
+![Signum Suite project banner](images/banner.svg)
 
 ## Development and AI Assistance
 
@@ -22,7 +22,7 @@ Offline help is available via **Help** or F1. When running from Python source, h
 
 [Textfinder](docs/signum-textfinder-en.md) · [Text counter](docs/signum-textcounter-en.md) · [Analyzer](docs/signum-analyzer-en.md) · [Settings](docs/signum-settings-en.md) · [File formats and versions](docs/signum-formats-en.md)
 
-## Features
+## Textfinder features
 
 - Search a selected folder for `.TB2` and `.TBL` files, optionally including subfolders.
 - Search stored text lines using a version-specific structure-based parser; optional whole-word search.
@@ -99,7 +99,7 @@ The text counter automatically groups unambiguously resolved Signum fonts with i
 
 The user interface is available in German and English. The language can be changed in the shared settings dialog without restarting the application.
 
-**Note:** Translations from German were generated with the help of artificial intelligence (AI) and may contain linguistic or technical errors. Corrections are welcome and can be submitted via [GitHub Issues](https://github.com/ropaha/TB2-Textfinder/issues).
+**Note:** Translations from German were generated with the help of artificial intelligence (AI) and may contain linguistic or technical errors. Corrections are welcome and can be submitted via [GitHub Issues](https://github.com/ropaha/Signum-Suite/issues).
 
 ## Interface preview
 
@@ -119,7 +119,7 @@ No third-party packages are required to run the Python script directly. Keep the
 
 ### Download a ready-to-use executable from a GitHub release
 
-1. Open the desired version under [Releases](https://github.com/ropaha/TB2-Textfinder/releases).
+1. Open the desired version under [Releases](https://github.com/ropaha/Signum-Suite/releases).
 2. Under **Assets**, download `Signum-Textfinder.exe`, `Signum-Textcounter.exe` or `Signum-Analyzer.exe`.
 3. Run the downloaded executable on Windows. Python is not required.
 
@@ -154,7 +154,7 @@ Compare the resulting 64-character hexadecimal value with the SHA-256 checksum s
 
 ### Build an executable locally from source
 
-1. Install Python 3.10 or newer.
+1. Install Python 3.12 for executable builds.
 2. Open the `packaging` subfolder in the project directory and double-click `Build_EXE.bat`. This builds all three end-user applications.
 3. On the first run, an internet connection is needed to install PyInstaller.
 4. The three executables are created in `dist`: `Signum-Textfinder.exe`, `Signum-Textcounter.exe` and `Signum-Analyzer.exe`.
@@ -178,7 +178,7 @@ py -3 -m pytest -q
 
 ## Report a bug
 
-Report application or recognition errors using the [GitHub issue form](https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_report.yml). If you do not have a GitHub account, email [textfinder@hagen.me](mailto:textfinder@hagen.me).
+Report application or recognition errors using the [GitHub issue form](https://github.com/ropaha/Signum-Suite/issues/new?template=bug_report.yml). If you do not have a GitHub account, email [textfinder@hagen.me](mailto:textfinder@hagen.me).
 
 Include the application name, version (About dialog), description, expected and actual result, and Windows and Signum versions if known.
 

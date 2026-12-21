@@ -11,7 +11,7 @@ from tb2.i18n import _
 from tb2.window_position import center_window
 
 SUPPORT_EMAIL = "textfinder@hagen.me"
-ISSUE_URL = "https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_report.yml"
+ISSUE_URL = "https://github.com/ropaha/Signum-Suite/issues/new?template=bug_report.yml"
 
 
 def issue_url():

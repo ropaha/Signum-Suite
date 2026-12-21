@@ -6,6 +6,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Signum Suite als gemeinsamer Projektname für Textfinder, Textcounter und Analyzer; Repository, Projektbanner und Release-Titel angepasst. Bestehende Programmnamen und lokale Datenpfade bleiben erhalten.
+
 - Einheitliche Signum-Dateinamen für Python-Programme (`Signum_`), BAT-Startdateien und Windows-EXEs (`Signum-`); Build, CI, Übersetzungen und Offline-Hilfe entsprechend angepasst. Bestehende Einstellungen und strukturbasierte Regressionstest-Referenzen bleiben verwendbar.
 
 - Regressionstester: getrennte Speicherfunktionen für Referenz, Vergleichsbericht und Kompaktbericht mit datierten Dateinamensvorschlägen; aktueller Vergleichslauf kann ohne erneuten Scan als neue Referenz gespeichert werden. Präzise Hinweise beim Laden ungeeigneter JSON-Dateien; bestehende Referenzen werden nicht überschrieben.
