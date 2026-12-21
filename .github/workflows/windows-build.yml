@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: packaging/requirements-build.txt
+          cache-dependency-path: packaging/requirements-build-windows.lock
 
       - name: Version prüfen (Entwicklung oder Release)
         shell: pwsh
@@ -34,7 +34,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Versionsprüfung fehlgeschlagen.' }
 
       - name: PyInstaller installieren
-        run: python -m pip install -r packaging/requirements-build.txt
+        run: python -m pip install --require-hashes --only-binary=:all: -r packaging/requirements-build-windows.lock
 
       - name: Alle drei Programme bauen
         run: python packaging/build.py all

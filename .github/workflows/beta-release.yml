@@ -37,7 +37,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install build and test dependencies
-        run: python -m pip install -r requirements-dev.txt -r packaging/requirements-build.txt
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r packaging/requirements-build-windows.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install -r requirements-dev.txt
       - name: Check translations and tests
         run: |
           python tools/translations.py check
