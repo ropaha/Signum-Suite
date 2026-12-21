@@ -145,9 +145,14 @@ def motion_photo_size(d,start,end):
     # and a complete sequence of bounded ISO BMFF top-level boxes.
     head=d[start:min(end,start+262144)]
     if not re.search(rb'GCamera:MotionPhoto="1"',head): return None
-    lengths=re.findall(rb'<rdf:li\b[^>]*>[\s\S]*?</rdf:li>',head)
+    # Split once at closing tags: unmatched opening tags cannot trigger
+    # repeated scans of the remaining XMP header.
     sizes=[]
-    for item in lengths:
+    for segment in head.split(b'</rdf:li>')[:-1]:
+        opening=re.search(rb'<rdf:li\b',segment)
+        if opening is None: continue
+        if segment.find(b'>',opening.end())<0: continue
+        item=segment[opening.start():]
         if b'Item:Semantic="MotionPhoto"' not in item: continue
         if b'Item:Mime="video/mp4"' not in item: continue
         m=re.search(rb'Item:Length="([0-9]{1,12})"',item)
