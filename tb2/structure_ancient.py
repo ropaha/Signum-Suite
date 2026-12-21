@@ -1,4 +1,4 @@
-"""V50: narrow structural probe for the observed FA408904 layout."""
+"""Narrow structural probe for the observed FA408904 layout."""
 import re
 
 MAGIC = bytes.fromhex("048940fa")

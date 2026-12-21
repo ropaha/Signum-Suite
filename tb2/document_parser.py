@@ -1,4 +1,4 @@
-"""V68: format detection and dispatch, independent of production code."""
+"""Format detection and dispatch for supported Signum documents."""
 from typing import Callable, Mapping
 from .document_model import Document, Diagnostic, ParseStatus
 
@@ -14,6 +14,9 @@ FORMATS = {
         ("5408cdab", "ABCD0854"), ("1411cdab", "ABCD1114"),
     )},
 }
+
+
+HISTORICAL_FORMATS = frozenset(FORMATS.values()) - {"FA408904", "ABCD1114"}
 
 
 def detect_format(data: bytes) -> str | None:
@@ -34,7 +37,7 @@ def parse_document(data: bytes, *, readers: Mapping[str, Parser] | None = None) 
         from .reader_0854 import read_085x
         from .reader_fa408904 import read_fa408904
         readers = {"ABCD1114": read_1114, "FA408904": read_fa408904, **{
-            fmt: read_085x for fmt in ("ABCD0350", "ABCD0500", "ABCD0725", "ABCD0820", "ABCD0830", "ABCD0850", "ABCD0851", "ABCD0853", "ABCD0854")
+            fmt: read_085x for fmt in HISTORICAL_FORMATS
         }}
     reader = readers.get(format_id)
     if reader is None:

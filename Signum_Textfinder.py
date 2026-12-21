@@ -30,7 +30,7 @@ from tb2.folder_combobox import FolderCombobox
 from tb2.settings import load_last_folder, load_option, load_export_folder, remember_export_folder
 from tb2.unsupported_files import unsupported_file
 from tb2.unsupported_dialog import show_unsupported_files
-from tb2.structural_search import compile_query, search_bytes
+from tb2.structural_search import compile_query, search_bytes_with_document, format_search_issue
 from pathlib import Path
 from tb2.window_geometry import remember_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -328,9 +328,10 @@ class App(tk.Tk):
                 entry = unsupported_file(path, data)
                 if entry is not None:
                     unsupported.append(entry)
-                hit = search_bytes(data, regex)
+                hit, doc = search_bytes_with_document(data, regex)
                 if hit is None:
                     errors += 1
+                    self.events.put(("file_error", format_search_issue(path, doc)))
                 elif hit:
                     found.append(str(path.resolve()))
             except Exception as exc:
@@ -342,7 +343,6 @@ class App(tk.Tk):
             self.events.put(("unsupported_files", unsupported))
         self.events.put(("finished", found, len(files), errors, perf_counter() - started,
                          processed, self.cancel_scan_event.is_set()))
-
     def _poll_events(self):
         try:
             while True:

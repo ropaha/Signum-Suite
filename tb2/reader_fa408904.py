@@ -1,4 +1,4 @@
-"""V77: adapter for the narrowly verified FA408904 layout."""
+"""Adapter for the narrowly verified FA408904 layout."""
 from .document_model import Document, Diagnostic, Glyph, TextLine, TextGroup, ParseStatus
 from .structure_ancient import MAGIC, probe
 

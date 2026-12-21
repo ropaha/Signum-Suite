@@ -43,6 +43,10 @@ The Signum root folder and folder history are shared across applications. See [I
 
 ## Limitations and privacy
 
+Search checks each stored text line separately. A search term spanning multiple stored lines is not recognized as a single match.
+
+Stored character codes are interpreted as CP850 (DOS character set); the Signum space code is treated as a normal space. Characters outside this character repertoire cannot reliably be searched for as such.
+
 Searches run locally and do not modify original files. Recognition is based on empirically examined file formats. A missing match does not prove that the text is absent; the preview may also be incomplete.
 
 For problems, see [Report a bug](../README_EN.md#report-a-bug).

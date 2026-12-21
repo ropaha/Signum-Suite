@@ -1,5 +1,6 @@
-"""V76: historical ABCD structural adapter."""
+"""Historical ABCD structural adapter."""
 import struct
+from .document_parser import detect_format, HISTORICAL_FORMATS
 from .document_model import Document, Diagnostic, Glyph, GlyphKind, TextLine, TextGroup, ParseStatus
 from .structure_historical import probe
 from .structure_historical import object_0830
@@ -20,13 +21,8 @@ def read_glyph(data, q, size):
 
 
 def read_085x(data: bytes) -> Document:
-    fmt = {bytes.fromhex(m): f"ABCD{v}" for m, v in (
-        ("5003cdab", "0350"), ("0005cdab", "0500"), ("2507cdab", "0725"),
-        ("2008cdab", "0820"), ("3008cdab", "0830"),
-        ("5008cdab", "0850"), ("5108cdab", "0851"),
-        ("5308cdab", "0853"), ("5408cdab", "0854"),
-    )}.get(data[:4])
-    if fmt is None:
+    fmt = detect_format(data)
+    if fmt not in HISTORICAL_FORMATS:
         raise ValueError("Not a supported historical ABCD signature")
     try:
         object_reader = object_0830 if fmt in ("ABCD0820", "ABCD0830") else None
