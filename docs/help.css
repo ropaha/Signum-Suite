@@ -20,3 +20,7 @@ li { margin: .25rem 0; }
   code, pre { background: #303d49; }
   th, td { border-color: #536473; }
 }
+
+.help-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding: .5rem 0 1rem; border-bottom: 1px solid currentColor; }
+.help-nav a { font-weight: 600; }
+.external-label { font-size: .85em; }

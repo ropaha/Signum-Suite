@@ -1,9 +1,10 @@
-"""Shared per-user settings for the Signum Textfinder tools."""
+"""Shared per-user settings for Signum Suite."""
 import json
 import logging
 import os
 import tempfile
 from pathlib import Path
+from tb2.app_data import app_data_directory
 
 from tb2.directory_management import (
     folder_choices, migrate_folder_history, recent_folders, tbl_root, valid_folder,
@@ -12,7 +13,7 @@ from tb2.directory_management import (
 logger = logging.getLogger(__name__)
 
 def settings_path():
-    return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".config") / "Signum Textfinder" / "settings.json"
+    return app_data_directory() / "settings.json"
 
 def _read_settings_with_origin():
     path = settings_path()

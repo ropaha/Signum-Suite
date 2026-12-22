@@ -1,5 +1,7 @@
 # Dateiformate und Dateiversionen
 
+[Inhaltsverzeichnis](signum-suite-de.md)
+
 Textfinder, Textcounter und Analyzer verwenden denselben strukturbasierten Parser für TB2- und TBL-Dateien. Die Dateiendung allein bestimmt nicht die Dateiversion.
 
 ## Unterstützte Dateiversionen

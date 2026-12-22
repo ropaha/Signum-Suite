@@ -7,7 +7,7 @@ import queue
 import threading
 from pathlib import Path
 from collections import Counter
-from datetime import datetime
+
 from time import perf_counter
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
@@ -27,6 +27,7 @@ from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.file_preview import FilePreview
 from tb2.formatting import format_number
+from tb2.export_names import dated_filename
 from tb2.i18n import N_, _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
@@ -631,7 +632,7 @@ class App(tk.Tk):
         else:
             payload = self.result
             prefix = tr("Referenz")
-        filename = f"{prefix}-{datetime.now():%Y-%m-%d-%H-%M}.json"
+        filename = dated_filename(prefix, ".json")
         p = filedialog.asksaveasfilename(defaultextension=".json",filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None, initialfile=filename)
         if p:
             try:

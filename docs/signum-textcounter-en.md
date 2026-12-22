@@ -1,5 +1,7 @@
 # Signum Textcounter
 
+[Contents](signum-suite-en.md)
+
 Counting uses stored text lines from the document structure. Spaces are excluded. Documents that cannot be read completely do not contribute partial counts.
 
 A local application for counting characters and lines by font in TB2/TBL files. Launch using `Signum_Textcounter.py` or `Signum-Textcounter.exe`.

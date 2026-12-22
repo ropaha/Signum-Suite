@@ -1,5 +1,7 @@
 # File formats and versions
 
+[Contents](signum-suite-en.md)
+
 Textfinder, Textcounter and Analyzer use the same structure-based parser for TB2 and TBL files. The file extension alone does not determine the file version.
 
 ## Supported file versions

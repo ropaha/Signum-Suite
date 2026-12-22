@@ -22,6 +22,9 @@ from tb2.settings_dialog import show_settings
 from tb2.help_viewer import open_help
 from tb2.resource_notice import ResourceNotice
 from tb2.formatting import format_number
+from tb2.export_names import export_filename
+from tb2.search_report import SearchParameters, SearchReport, format_report
+from datetime import datetime
 from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.widget_state import set_widget_state
@@ -70,6 +73,7 @@ class App(tk.Tk):
         self.cancel_scan_event = threading.Event()
         self.exit_after_scan = False
         self.protocol("WM_DELETE_WINDOW", self.request_exit)
+        self.search_report = None
         self.result_paths: list[str] = []
         self.access_issues: list[str] = []
         self.language_bindings = LanguageBindings()
@@ -266,6 +270,10 @@ class App(tk.Tk):
         self.folder_entry.remember(folder_text)
         self.cancel_scan_event.clear()
         self.scanning = True
+        self.search_report = None
+        self.search_parameters = SearchParameters(datetime.now(), APP_VERSION, term, str(Path(folder_text).resolve()),
+                                                  self.recursive_var.get(), self.case_var.get(), self.whole_word_var.get())
+        self.search_started = perf_counter()
         self._set_inputs_locked(True)
         self.result_paths = []
         self.access_issues = []
@@ -287,8 +295,8 @@ class App(tk.Tk):
         self.status_text.set(lambda: tr("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"))
         threading.Thread(
             target=self._discover_and_scan,
-            args=(Path(folder_text), self.recursive_var.get(), term,
-                  self.case_var.get(), self.whole_word_var.get()),
+            args=(Path(self.search_parameters.folder), self.search_parameters.recursive, term,
+                  self.search_parameters.case_sensitive, self.search_parameters.whole_word),
             daemon=True,
         ).start()
 
@@ -376,16 +384,18 @@ class App(tk.Tk):
                     _, found, total, errors, seconds, processed, cancelled = event
                     self.progress.stop()
                     self.result_paths = found
+                    self.search_report = SearchReport(self.search_parameters, total, processed, len(self.access_issues),
+                                                      perf_counter() - self.search_started, cancelled, tuple(found))
                     for index, path in enumerate(found):
                         self.tree.insert("", "end", values=(path,), tags=row_tags(index))
                     self._fit_path_column(found)
                     self.scanning = False
                     self._set_inputs_locked(False)
                     self._update_search_button()
-                    self.clear_button.configure(state="normal" if found else "disabled")
+                    self.clear_button.configure(state="normal")
                     state = "normal" if found else "disabled"
                     self.copy_button.configure(state=state)
-                    self.save_button.configure(state=state)
+                    self.save_button.configure(state="normal")
                     # Die Datei-Öffnen-Schaltfläche wird erst nach Auswahl eines Treffers aktiviert.
                     self.open_button.configure(state="disabled")
                     def render_summary(found=found, total=total, errors=errors,
@@ -524,19 +534,19 @@ class App(tk.Tk):
         self.status_text.set(lambda: tr("{count} Pfad/Pfade in die Zwischenablage kopiert.").format(count=format_number(len(self.result_paths))))
 
     def save_paths(self):
-        if not self.result_paths:
+        if self.search_report is None:
             return
         destination = filedialog.asksaveasfilename(
             title=tr("Trefferpfade speichern"),
             defaultextension=".txt",
             filetypes=[(tr("Textdatei"), "*.txt"), (tr("Alle Dateien"), "*.*")],
-            initialfile="TB2_Treffer.txt",
+            initialfile=export_filename("hits", ".txt"),
             initialdir=load_export_folder() or None,
         )
         if not destination:
             return
         try:
-            Path(destination).write_text("\n".join(self.result_paths) + "\n", encoding="utf-8")
+            Path(destination).write_text(format_report(self.search_report), encoding="utf-8")
         except OSError as exc:
             messagebox.showerror(tr("Speichern fehlgeschlagen"), str(exc))
             return
@@ -546,6 +556,7 @@ class App(tk.Tk):
     def clear_results(self):
         if self.scanning:
             return
+        self.search_report = None
         self.result_paths = []
         self.access_issues = []
         self.issues_button.pack_forget()

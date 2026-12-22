@@ -26,6 +26,7 @@ from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.formatting import format_number
+from tb2.export_names import export_filename
 from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
@@ -1058,7 +1059,7 @@ class App(tk.Tk):
         destination = filedialog.asksaveasfilename(
             title=tr("TXT und Diagnose-ZIP speichern"), defaultextension=".txt",
             filetypes=[(tr("Textdatei"), "*.txt")],
-            initialfile="Signum-Negativtester-Bericht.txt", initialdir=load_export_folder() or None, parent=self)
+            initialfile=export_filename("review", ".txt"), initialdir=load_export_folder() or None, parent=self)
         if not destination:
             return
         txt_path = Path(destination).with_suffix(".txt")

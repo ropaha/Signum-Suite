@@ -1,19 +1,25 @@
-# Signum Suite - Dokumentation 
+# Signum Suite – Dokumentation
 
-Die Signum Suite ist eine Sammlung von Tools für die Programme Signum / SignumNext der Firma Ziese-Software-Systeme. Die Firma ZSS steht in keinem Zusammenhang mit diesem Projekt. Die Signum Suite ist ein eigenständiges Community Projekt unter der Mit Lizenz.
+Die Signum Suite ist eine Sammlung von Werkzeugen für Signum und SignumNext der Firma Ziese-Software-Systeme (ZSS). Sie ist ein unabhängiges Community-Projekt unter der [MIT-Lizenz](../LICENSE) und steht in keiner Verbindung zum Hersteller.
+
+[English documentation](signum-suite-en.md)
 
 ## Programmanleitungen
 
-- Signum Textfinder
-- Signum Textcounter
-- Signum Analyser
+- [Signum Textfinder](signum-textfinder-de.md) – gespeicherte Schrifttexte suchen.
+- [Signum Textcounter](signum-textcounter-de.md) – Zeichen und Zeilen nach Schrift zählen.
+- [Signum Analyzer](signum-analyzer-de.md) – Dokumente, Dateiversionen und Ressourcen analysieren.
 
-## Gemeinsame Komponenten 
-- Einstellungen
-- Ressourcenkatalog
-- Dateiformate und Dateiversionen
+## Gemeinsame Komponenten
+
+- [Einstellungen](signum-settings-de.md)
+- [Ressourcenkatalog](signum-resources-de.md)
+- [Dateiformate und Dateiversionen](signum-formats-de.md)
 
 ## Zusätzliche Informationen
-- README
-- Changelog
-- Quellcode
+
+- [README](../README.md)
+- [Changelog](../CHANGELOG.md)
+- [Quellcode (extern)](https://github.com/ropaha/Signum-Suite)
+
+Als extern gekennzeichnete Links benötigen eine Internetverbindung. Die Dokumentation selbst ist offline verfügbar.

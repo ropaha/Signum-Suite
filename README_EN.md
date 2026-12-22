@@ -1,10 +1,10 @@
-# Signum Textfinder
+# Signum Suite
 
-A small Windows utility for searching text in `.TB2` files from different Signum / SignumNext file-format generations.
+A collection of independent Windows tools for Signum and SignumNext: Signum Textfinder for text search, Signum Textcounter for character counting and Signum Analyzer for document analysis.
 
 **Current development version:** 2.5.1-dev (latest release: 2.5.0)
 
-![Signum Textfinder project banner](images/banner.svg)
+![Signum Suite project banner](images/banner.svg)
 
 ## Development and AI Assistance
 
@@ -18,11 +18,13 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 
 ## User guides
 
+[Signum Suite – Documentation](docs/signum-suite-en.md)
+
 Offline help is available via **Help** or F1. When running from Python source, help additionally requires `python -m pip install Markdown`.
 
 [Textfinder](docs/signum-textfinder-en.md) · [Text counter](docs/signum-textcounter-en.md) · [Analyzer](docs/signum-analyzer-en.md) · [Settings](docs/signum-settings-en.md) · [File formats and versions](docs/signum-formats-en.md)
 
-## Features
+## Textfinder features
 
 - Search a selected folder for `.TB2` and `.TBL` files, optionally including subfolders.
 - Search stored text lines using a version-specific structure-based parser; optional whole-word search.
@@ -57,7 +59,7 @@ Under **Settings → General**, **Remember last window size** can be disabled (e
 
 - Negative tester: review suspicious files, filter results and export TXT/diagnostic ZIP reports; start with `tools/Start_Signum-Negativtester.bat`.
 - Regression tester: create and compare JSON references, including glyph sequence hashes; start with `tools/Start_Signum-Regressiontester.bat`.
-- Shared settings (`settings.json`) and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Textfinder`. An existing `TB2-Textfinder.json` is automatically migrated if `settings.json` does not exist; the old file remains unchanged. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
+- Shared settings (`settings.json`) and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Suite`. An existing `TB2-Textfinder.json` is automatically migrated if `settings.json` does not exist; the old file remains unchanged. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
 
 ## Initial setup and directories
 
@@ -69,7 +71,7 @@ On startup without a valid Signum root folder, a welcome dialog guides the user 
 
 ## Resource catalog
 
-The shared local catalog `resources.json` in `%LOCALAPPDATA%\Signum Textfinder` records FNT, FN2, FN3, STN, ORN and BAU files with relative paths, file sizes, modification times and SHA-256 checksums.
+The shared local catalog `resources.json` in `%LOCALAPPDATA%\Signum Suite` records FNT, FN2, FN3, STN, ORN and BAU files with relative paths, file sizes, modification times and SHA-256 checksums.
 
 - At startup, new, modified and removed resources are detected automatically. Unchanged files are identified by path, size and modification time and are not hashed again.
 - A missing, incompatible or differently rooted catalog is rebuilt when a valid root folder is configured, even if automatic checking is disabled.
@@ -99,7 +101,7 @@ The text counter automatically groups unambiguously resolved Signum fonts with i
 
 The user interface is available in German and English. The language can be changed in the shared settings dialog without restarting the application.
 
-**Note:** Translations from German were generated with the help of artificial intelligence (AI) and may contain linguistic or technical errors. Corrections are welcome and can be submitted via [GitHub Issues](https://github.com/ropaha/TB2-Textfinder/issues).
+**Note:** Translations from German were generated with the help of artificial intelligence (AI) and may contain linguistic or technical errors. Corrections are welcome and can be submitted via [GitHub Issues](https://github.com/ropaha/Signum-Suite/issues).
 
 ## Interface preview
 
@@ -119,7 +121,7 @@ No third-party packages are required to run the Python script directly. Keep the
 
 ### Download a ready-to-use executable from a GitHub release
 
-1. Open the desired version under [Releases](https://github.com/ropaha/TB2-Textfinder/releases).
+1. Open the desired version under [Releases](https://github.com/ropaha/Signum-Suite/releases).
 2. Under **Assets**, download `Signum-Textfinder.exe`, `Signum-Textcounter.exe` or `Signum-Analyzer.exe`.
 3. Run the downloaded executable on Windows. Python is not required.
 
@@ -154,7 +156,7 @@ Compare the resulting 64-character hexadecimal value with the SHA-256 checksum s
 
 ### Build an executable locally from source
 
-1. Install Python 3.10 or newer.
+1. Install Python 3.12 for executable builds.
 2. Open the `packaging` subfolder in the project directory and double-click `Build_EXE.bat`. This builds all three end-user applications.
 3. On the first run, an internet connection is needed to install PyInstaller.
 4. The three executables are created in `dist`: `Signum-Textfinder.exe`, `Signum-Textcounter.exe` and `Signum-Analyzer.exe`.
@@ -178,7 +180,7 @@ py -3 -m pytest -q
 
 ## Report a bug
 
-Report application or recognition errors using the [GitHub issue form](https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_report.yml). If you do not have a GitHub account, email [textfinder@hagen.me](mailto:textfinder@hagen.me).
+Report application or recognition errors using the [GitHub issue form](https://github.com/ropaha/Signum-Suite/issues/new?template=bug_report.yml). If you do not have a GitHub account, email [textfinder@hagen.me](mailto:textfinder@hagen.me).
 
 Include the application name, version (About dialog), description, expected and actual result, and Windows and Signum versions if known.
 

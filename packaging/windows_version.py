@@ -18,7 +18,7 @@ def version_resource(key, name, version, branch, commit, copyright_notice):
     fields = {
         "FileDescription": DESCRIPTIONS[key],
         "FileVersion": ".".join(map(str, numbers)),
-        "ProductName": "Signum Textfinder",
+        "ProductName": "Signum Suite",
         "ProductVersion": version,
         "LegalCopyright": copyright_notice,
         "OriginalFilename": name + ".exe",

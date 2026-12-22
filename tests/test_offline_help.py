@@ -199,3 +199,44 @@ def test_help_cache_identity(tmp_path, monkeypatch):
         assert (second / "page.html").read_text(encoding="utf-8") == "second"
     finally:
         help_viewer.help_directory.cache_clear()
+
+
+def test_suite_index(bundle):
+    for language in ("de", "en"):
+        page = help_viewer.resolve_help(bundle, "suite", language)
+        links = parse(page).links
+        for topic in ("textfinder", "textcounter", "analyzer", "settings", "resources", "formats"):
+            assert f"signum-{topic}-{language}.html" in links
+        assert "../CHANGELOG.html" in links
+        assert ("../README.html" if language == "de" else "../README_EN.html") in links
+        assert "https://github.com/ropaha/Signum-Suite" in links
+        assert f"signum-suite-{'en' if language == 'de' else 'de'}.html" in links
+
+
+def test_shared_navigation(bundle):
+    for topic in help_viewer.TOPICS:
+        for language, other in (("de", "en"), ("en", "de")):
+            page = help_viewer.resolve_help(bundle, topic, language)
+            content = page.read_text(encoding="utf-8")
+            assert '<nav class="help-nav"' in content
+            assert f'href="../docs/signum-suite-{language}.html"' in content
+            assert f'href="signum-{topic}-{other}.html"' in content
+            assert 'target="_blank"' not in content
+    for name, language, alternate in (("README.html", "de", "README_EN.html"),
+                                       ("README_EN.html", "en", "README.html")):
+        links = parse(bundle / name).links
+        assert f"docs/signum-suite-{language}.html" in links
+        assert alternate in links
+    links = parse(bundle / "CHANGELOG.html").links
+    assert "docs/signum-suite-de.html" in links
+    assert "docs/signum-suite-en.html" in links
+
+
+def test_external_link_labels():
+    from tb2.help_render import mark_external_links
+    content = '<a href="https://example.org">Link</a> <a href="local.html">Local</a>'
+    assert '(extern)' in mark_external_links(content, "de")
+    assert '(external)' in mark_external_links(content, "en")
+    assert '<a href="local.html">Local</a>' in mark_external_links(content, "en")
+    already = '<a href="https://example.org">Link (extern)</a>'
+    assert mark_external_links(already, "de") == already

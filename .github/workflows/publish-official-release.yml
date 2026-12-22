@@ -98,5 +98,5 @@ jobs:
           # GitHub API uses GH_TOKEN with contents:write; no local Git credentials needed.
           gh api --method POST "repos/$env:GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$env:GITHUB_SHA"
           if ($LASTEXITCODE -ne 0) { throw "Could not create tag $tag" }
-          gh release create $tag 'dist/Signum-Textfinder.exe' 'dist/Signum-Textcounter.exe' 'dist/Signum-Analyzer.exe' --verify-tag --latest --title "Signum Textfinder v$tag" --notes-file release-notes.md
+          gh release create $tag 'dist/Signum-Textfinder.exe' 'dist/Signum-Textcounter.exe' 'dist/Signum-Analyzer.exe' --verify-tag --latest --title "Signum Suite v$tag" --notes-file release-notes.md
           if ($LASTEXITCODE -ne 0) { throw "Could not publish release $tag" }

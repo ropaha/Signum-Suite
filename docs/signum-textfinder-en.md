@@ -1,5 +1,7 @@
 # Signum Textfinder
 
+[Contents](signum-suite-en.md)
+
 Search reads stored text lines directly from the document structure. Resource paths and embedded images are not searched as text. Documents that cannot be read completely are reported separately.
 
 A local application for searching text in TB2/TBL files. Launch using `Start_Signum-Textfinder.bat` or `Signum-Textfinder.exe`.
@@ -54,3 +56,7 @@ For problems, see [Report a bug](../README_EN.md#report-a-bug).
 For more information about the shared dialog, see [Settings](signum-settings-en.md).
 
 For more information, see [File formats and versions](signum-formats-en.md).
+
+## Search report
+
+“Save TXT …” exports the actual search with start time, program version, query, folder, options, statistics, total duration including discovery, and matching paths. Canceled searches and searches without matches can also be saved. “Copy paths” still copies only file paths.

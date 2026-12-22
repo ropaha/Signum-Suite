@@ -6,6 +6,18 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+- Gemeinsames Anwendungsverzeichnis `%LOCALAPPDATA%\Signum Suite`: einmalige, atomare Übernahme vorhandener Einstellungen, Ignorierliste und kompatibler Ressourcenkataloge. Der bisherige Ordner bleibt unverändert; vorhandene neue Daten haben Vorrang. Offline-Hilfe wird neu erzeugt.
+- Einheitliche datierte, sprachabhängige und editierbare Exportdateinamen für Trefferlisten, Prüfberichte, Diagnose-ZIPs, unbekannte Dateiversionen, Ressourcenkataloge und Regressionstest-Berichte.
+- Textfinder: TXT-Trefferbericht mit unveränderlichen Suchparametern, Programmversion, Suchzeitpunkt, Ergebnisstatistik, Gesamtdauer einschließlich Verzeichnissuche und vollständigen Trefferpfaden. Auch abgebrochene Suchen und Suchen ohne Treffer sind exportierbar; die Zwischenablage enthält weiterhin nur Pfade.
+- Gemeinsame deutsch- und englischsprachige Suite-Dokumentation mit Inhaltsverzeichnis, Ressourcenkatalog-Anleitung, Sprachwechsel und Kennzeichnung externer Links in der Offline-Hilfe.
+- Offline-Hilfe: versions- und inhaltsabhängiger Cache für EXE-Bundles; atomare Bereitstellung bei gleichzeitigen Programmstarts.
+- Textfinder: nicht vollständig lesbare Dokumente werden mit Dateipfad und Parserdiagnose unter Zugriffsproblemen aufgeführt. Dokumentation der zeilenweisen Suche und des gespeicherten Zeichenvorrats präzisiert.
+- Gemeinsame Formatkennung und Real48-Dekodierung; robustere Verarbeitung fehlerhafter Motion-Photo-Metadaten.
+- CI und Windows-Build: GitHub Actions auf konkrete Commit-SHAs festgelegt, Windows-Build-Abhängigkeiten mit Prüfsummen fixiert.
+- Offizielle Releases: Release-Notes kombinieren den passenden CHANGELOG-Abschnitt mit automatisch erzeugten GitHub-Pull-Request-Notizen; Validierung vor der Tag-Erstellung.
+
+- Signum Suite als gemeinsamer Projektname für Textfinder, Textcounter und Analyzer; Repository, Projektbanner und Release-Titel angepasst. Bestehende Programmnamen bleiben erhalten.
+
 - Einheitliche Signum-Dateinamen für Python-Programme (`Signum_`), BAT-Startdateien und Windows-EXEs (`Signum-`); Build, CI, Übersetzungen und Offline-Hilfe entsprechend angepasst. Bestehende Einstellungen und strukturbasierte Regressionstest-Referenzen bleiben verwendbar.
 
 - Regressionstester: getrennte Speicherfunktionen für Referenz, Vergleichsbericht und Kompaktbericht mit datierten Dateinamensvorschlägen; aktueller Vergleichslauf kann ohne erneuten Scan als neue Referenz gespeichert werden. Präzise Hinweise beim Laden ungeeigneter JSON-Dateien; bestehende Referenzen werden nicht überschrieben.

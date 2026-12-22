@@ -68,5 +68,5 @@ def test_issue_url(monkeypatch, version):
     monkeypatch.setattr(error_reporting, "APP_VERSION", version)
     url = urlsplit(error_reporting.issue_url())
     assert url.netloc == "github.com"
-    assert url.path == "/ropaha/TB2-Textfinder/issues/new"
+    assert url.path == "/ropaha/Signum-Suite/issues/new"
     assert parse_qs(url.query) == {"template": ["bug_report.yml"], "version": [version]}
