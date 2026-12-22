@@ -1,0 +1,1 @@
+Follow-up: the four bytes after contour payload are not a zero terminator. Observed UInt32 values 0 (Cortana19), 4 (Cortana18/EVA14), 1 (PAPENEU). Keep their meaning unresolved; do not constrain them. Geometry validation remains enabled.

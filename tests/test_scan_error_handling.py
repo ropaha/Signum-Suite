@@ -4,9 +4,10 @@ from threading import Event
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from TB2_Textfinder import App
-from TB2_Textcounter import scan
+from Signum_Textfinder import App
+from Signum_Textcounter import scan
 from tb2.analyzer import analyze
+from tb2.document_model import Document, ParseStatus, TextGroup, TextLine, Glyph
 
 
 def test_finder_continues_after_parser_error(tmp_path):
@@ -14,8 +15,8 @@ def test_finder_continues_after_parser_error(tmp_path):
     for path in paths:
         path.write_bytes(b"test")
     worker = SimpleNamespace(events=Queue(), cancel_scan_event=Event())
-    with patch("tb2.jpeg_fast.contains_term_fast",
-               side_effect=[True, IndexError("bad record"), True]):
+    with patch("Signum_Textfinder.search_bytes_with_document",
+               side_effect=[(True, None), IndexError("bad record"), (True, None)]):
         App._scan_worker(worker, paths, "test", False, False)
     events = list(worker.events.queue)
     assert ("file_error", f"{paths[1]}: IndexError: bad record") in events
@@ -31,9 +32,8 @@ def test_counter_continues_after_parser_error(tmp_path):
     for path in paths:
         path.write_bytes(b"test")
     events = Queue()
-    with patch("TB2_Textcounter.discover_files", return_value=(paths, 1)), \
-         patch("TB2_Textcounter.historical_resource_document", return_value=None), \
-         patch("TB2_Textcounter.counter_lines",
+    with patch("Signum_Textcounter.discover_files", return_value=(paths, 1)), \
+         patch("Signum_Textcounter.structural_counter_lines",
                side_effect=[([("FONT", b"A")], []), IndexError("bad record"),
                             ([("FONT", b"B")], [])]):
         scan(tmp_path, True, Event(), events)
@@ -42,16 +42,31 @@ def test_counter_continues_after_parser_error(tmp_path):
     assert result[-1] == ("done", {"FONT": 2}, 3, 2, 0, 1, False)
 
 
+def document(code):
+    return Document("ABCD1114", ParseStatus.COMPLETE,
+                    (TextGroup(0, (TextLine("FONT", 0, (Glyph(code, 0, 1),)),)),))
+
+
 def test_analyzer_continues_after_parser_error(tmp_path):
     paths = [tmp_path / f"{i}.TB2" for i in range(3)]
     for path in paths:
         path.write_bytes(b"test")
     with patch("tb2.analyzer.discover_files", return_value=(paths, 1)), \
-         patch("tb2.analyzer.counter_lines",
-               side_effect=[([("FONT", b"A")], []), IndexError("bad record"),
-                            ([("FONT", b"B")], [])]):
+         patch("tb2.analyzer.parse_document",
+               side_effect=[document(65), IndexError("bad record"), document(66)]):
         report = analyze(tmp_path)
     assert report["totals"]["processed"] == 3
     assert report["totals"]["characters"] == 2
     assert report["errors"] == {"analysis_error": 1}
     assert not report["complete"]
+
+
+def test_finder_reports_unreadable_document(tmp_path):
+    path = tmp_path / "short.TB2"
+    path.write_bytes(b"\x00")
+    worker = SimpleNamespace(events=Queue(), cancel_scan_event=Event())
+    App._scan_worker(worker, [path], "test", False, False)
+    events = list(worker.events.queue)
+    assert ("file_error", f"{path}: incomplete: short_header") in events
+    assert events[-1][1] == []
+    assert events[-1][2:4] == (1, 1)

@@ -1,5 +1,4 @@
 """GUI-independent Signum character counting core."""
-from tb2.muster import extract_counter_lines
 
 SPACE_CODE = 0xFA
 
@@ -18,22 +17,31 @@ def count_characters(lines):
     """Count all non-space glyphs across extracted lines."""
     return sum(count_glyphs(glyphs) for _, glyphs in lines)
 
-def counter_lines(data, mode, *, spans=None):
-    if mode != "fast":
-        return extract_counter_lines(data)
-    from tb2.jpeg_fast import jpeg_ranges
-    if spans is None:
-        spans = jpeg_ranges(data)
-    if not spans:
-        return extract_counter_lines(data)
-    lines, warnings = [], []
-    previous = 0
-    for begin, end in spans + [(len(data), len(data))]:
-        if begin > previous:
-            part_lines, part_warnings = extract_counter_lines(data[previous:begin], file_header=data[:4])
-            lines.extend(part_lines)
-            warnings.extend(w for w in part_warnings if not w.startswith("Kein bekanntes Schriftformat gefunden:"))
-        previous = max(previous, end)
-    if not lines:
-        warnings.append("Kein bekanntes Schriftformat gefunden: nicht als 0 Zeichen interpretieren.")
-    return lines, warnings
+def document_counter_lines(doc):
+    """Countable original codes, retaining lines even if all glyphs are missing."""
+    from tb2.document_model import ParseStatus, GlyphState
+
+    if doc.status != ParseStatus.COMPLETE:
+        return []
+    lines = []
+    for line in doc.lines:
+        if not line.glyphs:
+            continue
+        codes = bytes(g.code for g in line.glyphs if g.state != GlyphState.MISSING)
+        if doc.format_id == "FA408904":
+            codes = codes.replace(b" ", b"\xfa")
+        lines.append((line.font, codes))
+    return lines
+
+
+def structural_counter_lines(data, *, font_index=None):
+    """Return nonempty structural lines and diagnostics; never count partial data."""
+    from tb2.document_parser import parse_document
+    from tb2.document_model import ParseStatus
+    from tb2.glyph_validation import assess_document
+
+    doc, diagnostics, _ = assess_document(parse_document(data), font_index)
+    warnings = [f"{d.code}: {d.message}" if d.message else d.code for d in diagnostics]
+    if doc.status != ParseStatus.COMPLETE:
+        return [], [doc.status.value, *warnings]
+    return document_counter_lines(doc), warnings

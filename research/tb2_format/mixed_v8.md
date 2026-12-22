@@ -1,0 +1,1 @@
+V8: accept legacy embedded ORN option 0x0000040F with existing path, contour and tail validation. Embedded image format is determined by payload signature and length checks, retaining declared format and counting mismatches. Observed IMAGESTN declares JPG but contains BMP; LST omission unexplained. No production changes.

@@ -1,0 +1,5 @@
+# Line header profiling
+
+Matrix V2 baseline: 117742 glyphs, 117578 identity, 77 rotation with translation, 87 translation only; no scale/shear/reflection at chosen tolerances. Cortana 588 identity and one rotation. Physical units and operation order remain open.
+
+Header coordinates now start at the Pascal length byte: 1..255 name and padding, 256..286 fixed suffix, first glyph block at 287. Earlier offsets relative to first font character are one less. Profile only the fixed suffix byte-by-byte; do not export font bytes or padding values, which may contain stale data. Padding is counted as zero/nonzero. Known fields and provisional flags are summarized. Interline gap = next length-byte offset minus predicted previous glyph end; zero supports adjacency, not independent discovery. Final tails may contain other objects. Correlations are descriptive, including the experimental height*width/4000 relationship, not acceptance filters. Top 20 values plus distinct/min/max for each distribution. Shared heuristic discovery remains unchanged. No production changes.

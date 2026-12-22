@@ -24,7 +24,7 @@ class ResourceCatalogTests(unittest.TestCase):
             self.assertEqual(progress, [(0, 3), (1, 3), (2, 3), (3, 3)])
             self.assertEqual(len(data["resources"]["FN3"]), 2)
             self.assertEqual(data["resources"]["ORN"][0]["size"], 0)
-            self.assertIn({"name": "EVA4.fn3", "path": "sub/EVA4.fn3", "size": 3, "mtime_ns": (root / "sub" / "EVA4.fn3").stat().st_mtime_ns, "sha256": hashlib.sha256(b"abc").hexdigest()}, data["resources"]["FN3"])
+            self.assertIn({"character_status": "unknown", "character_count": None, "characters": None, "character_codes": None, "character_reason": "unknown_header", "name": "EVA4.fn3", "path": "sub/EVA4.fn3", "size": 3, "mtime_ns": (root / "sub" / "EVA4.fn3").stat().st_mtime_ns, "sha256": hashlib.sha256(b"abc").hexdigest()}, data["resources"]["FN3"])
             self.assertEqual(sum(map(len, data["resources"].values())), 3)
             self.assertEqual(data["errors"], [])
             path = root / "settings" / "resources.json"
@@ -37,6 +37,26 @@ class ResourceCatalogTests(unittest.TestCase):
                 self.assertIsNone(load_catalog())
                 path.write_text("invalid", encoding="utf-8")
                 self.assertIsNone(load_catalog())
+
+    def test_font_character_inventory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            data = bytearray(0x3627)
+            data[:13] = b"@SIGNUM FONT "
+            data[0x79:0x7d] = b"\x03ABP"
+            data[0x358c:0x3590] = (0x3627).to_bytes(4, "little")
+            data[0x3590:0x3594] = len(data).to_bytes(4, "little")
+            (root / "font.FN3").write_bytes(data)
+            path = root / "resources.json"
+            catalog = refresh_catalog(root, path=path)
+            entry = catalog["resources"]["FN3"][0]
+            self.assertEqual(entry["character_codes"], [65, 66, 80])
+            self.assertEqual(entry["characters"], "ABP")
+            self.assertEqual(entry["character_status"], "recognized")
+            self.assertEqual(load_catalog(path), catalog)
+            with patch("tb2.resource_catalog.inspect_character_table") as inspect:
+                self.assertEqual(refresh_catalog(root, path=path), catalog)
+                inspect.assert_not_called()
 
     def test_incremental_refresh(self):
         with tempfile.TemporaryDirectory() as folder:

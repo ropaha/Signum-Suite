@@ -1,6 +1,10 @@
 # Signum Textcounter
 
-A local application for counting characters and lines by font in TB2/TBL files. Launch using `TB2_Textcounter.py` or `TB2_Textcounter.exe`.
+[Contents](signum-suite-en.md)
+
+Counting uses stored text lines from the document structure. Spaces are excluded. Documents that cannot be read completely do not contribute partial counts.
+
+A local application for counting characters and lines by font in TB2/TBL files. Launch using `Signum_Textcounter.py` or `Signum-Textcounter.exe`.
 
 ![Application interface](../images/screenshots/signum-textcounter-en.png)
 
@@ -28,10 +32,16 @@ Set the Signum root folder under **Settings → Directories**. Under **Settings 
 
 For more information, see [Resource catalog](../README_EN.md#resource-catalog).
 
+## Glyph validation
+
+For ABCD0350 and ABCD0725, characters confirmed to be non-renderable are excluded from counts when a suitable resource catalog is available. Unresolved characters are retained. Validation is independent of the Analyzer's optional resource checks. Without a suitable catalog, structure-based counting continues. See [File formats and versions](signum-formats-en.md).
+
 ## Limitations and privacy
 
-Processing runs locally and does not modify original files. Unknown file patterns or special characters may cause incomplete or differing counts.
+Processing runs locally and does not modify original files.
 
 For problems, see [Report a bug](../README_EN.md#report-a-bug).
 
 For more information about the shared dialog, see [Settings](signum-settings-en.md).
+
+For more information, see [File formats and versions](signum-formats-en.md).

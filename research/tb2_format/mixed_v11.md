@@ -1,0 +1,1 @@
+V11: observed legacy KASTEN options 0x0000040D, optional leading space, q+832 with validated tail. Embedded STN options 0x0000040F, Pascal .STN source path, q+847 with validated tail; source provenance is not an external dependency. Three samples have object count at 584 and start at 585; not assumed universal. Re-run mixed diagnostics and V10 forward profiler. Research only.

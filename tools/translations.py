@@ -17,7 +17,7 @@ KEYWORDS = {"_": None, "tr": None, "N_": None, "ngettext": (1, 2)}
 def extract_catalog(root=ROOT):
     catalog = Catalog(project="Signum Textfinder", charset="utf-8",
                       creation_date=datetime(2000, 1, 1, tzinfo=timezone.utc))
-    paths = sorted([*root.glob("TB2_*.py"), *root.glob("tb2/**/*.py"),
+    paths = sorted([*root.glob("Signum_*.py"), *root.glob("tb2/**/*.py"),
                     *root.glob("tools/**/*.py")])
     for path in paths:
         for line, message, comments, context in extract_from_file(
@@ -91,6 +91,8 @@ def main():
             save_po(path, catalog)
         elif not check_template(path, catalog):
             parser.error("Missing or outdated messages.pot; run extract with Python 3.12")
+        if args.action == "check" and not check_catalogs(catalog):
+            parser.error("Incomplete or outdated translation catalogs")
         print(f"{len(catalog)} source messages")
         return
     if not args.language:
@@ -117,6 +119,45 @@ def main():
                 parser.error(str(errors))
             with po.with_suffix(".mo").open("wb") as stream:
                 write_mo(stream, catalog)
+
+
+def completeness_errors(template, catalog):
+    """Check active message IDs, contexts, plural forms and fuzzy flags."""
+    expected = {(m.id, m.context) for m in template if m.id}
+    actual = {(m.id, m.context): m for m in catalog if m.id}
+    for key in sorted(expected - actual.keys(), key=repr):
+        yield f"Missing message: {key!r}"
+    for key in sorted(actual.keys() - expected, key=repr):
+        yield f"Obsolete message: {key!r}"
+    for key in sorted(expected & actual.keys(), key=repr):
+        message = actual[key]
+        if message.fuzzy:
+            yield f"Fuzzy translation: {key!r}"
+        targets = message.string if isinstance(message.string, tuple) else (message.string,)
+        required = catalog.num_plurals if isinstance(message.id, tuple) else 1
+        if len(targets) != required or any(not t or not t.strip() for t in targets):
+            yield f"Incomplete translation: {key!r}"
+
+
+def check_catalogs(template, locales=LOCALES):
+    """Check all shipped languages, including accidentally missing catalogs."""
+    languages = {"en"}
+    languages.update(p.parent.parent.name for p in locales.glob("*/LC_MESSAGES/messages.po"))
+    ok = True
+    for language in sorted(languages):
+        path = locales / language / "LC_MESSAGES" / "messages.po"
+        if not path.is_file():
+            print(f"{language}: missing catalog")
+            ok = False
+            continue
+        with path.open("rb") as stream:
+            catalog = read_po(stream, locale=language)
+        errors = list(completeness_errors(template, catalog))
+        for error in errors:
+            print(f"{language}: {error}")
+        print(f"{language}: {len(errors)} completeness errors")
+        ok = ok and not errors
+    return ok
 
 
 if __name__ == "__main__":

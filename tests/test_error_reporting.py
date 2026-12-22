@@ -53,6 +53,7 @@ def test_email_url(monkeypatch, version):
     assert fields["subject"] == ["Signum Textfinder 2.3.2-dev – Bug report"]
     body = fields["body"][0]
     assert "Branch: dev | Commit: abc123" in body
+    assert error_reporting.python_identity() in body
     assert "Windows: 10.0.26300" in body
     assert f"Signum: {version}\r\n" in body
     assert "%0D%0A" in url.query
@@ -67,5 +68,5 @@ def test_issue_url(monkeypatch, version):
     monkeypatch.setattr(error_reporting, "APP_VERSION", version)
     url = urlsplit(error_reporting.issue_url())
     assert url.netloc == "github.com"
-    assert url.path == "/ropaha/TB2-Textfinder/issues/new"
+    assert url.path == "/ropaha/Signum-Suite/issues/new"
     assert parse_qs(url.query) == {"template": ["bug_report.yml"], "version": [version]}

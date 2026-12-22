@@ -1,6 +1,7 @@
 """Fresh, read-only resource inventory for the standalone Analyzer."""
 from pathlib import Path
 from tb2.resource_inventory import iter_resource_files
+from tb2.version import RESOURCE_SCHEMA_VERSION
 
 from tb2.resource_paths import RESOURCE_DIRS, RESOURCE_KIND_DIRS
 
@@ -36,7 +37,7 @@ def inventory_resources(root, stop=None):
                                        "path": path.relative_to(root).as_posix()})
         complete[name] = not failures
         errors.extend(failures)
-    return {"schema": 2, "resource_root": str(root), "resources": resources,
+    return {"schema": RESOURCE_SCHEMA_VERSION, "resource_root": str(root), "resources": resources,
             "errors": errors, "complete_directories": complete}
 
 

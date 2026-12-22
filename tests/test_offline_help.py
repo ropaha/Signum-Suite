@@ -93,7 +93,11 @@ def test_frozen_help(bundle, tmp_path, monkeypatch):
     monkeypatch.setattr(help_viewer.sys, "_MEIPASS", str(extracted), raising=False)
     monkeypatch.setattr(help_viewer, "help_directory", lambda: persistent)
     assert help_viewer.prepare_help() == persistent
-    shutil.rmtree(extracted)
+    # Simulate the vanished PyInstaller extraction directory without relying
+    # on Windows allowing immediate deletion of copied screenshot assets.
+    missing = tmp_path / "missing-extraction"
+    assert not missing.exists()
+    monkeypatch.setattr(help_viewer.sys, "_MEIPASS", str(missing))
     assert help_viewer.prepare_help() == persistent
     assert help_viewer.resolve_help(persistent, "analyzer", "en").is_file()
 
@@ -147,3 +151,92 @@ def test_source_catalogs(tmp_path, monkeypatch):
     assert "en" in i18n.available_languages()
     import gettext
     assert gettext.translation("messages", tmp_path, languages=["en"]).gettext("Hilfe") == "Help"
+
+
+def test_changelog_browser(bundle, monkeypatch):
+    opened = []
+    monkeypatch.setattr(help_viewer, "prepare_help", lambda: bundle)
+    monkeypatch.setattr(help_viewer, "get_language", lambda: "en")
+    monkeypatch.setattr(help_viewer.webbrowser, "open", lambda url: opened.append(url) or True)
+    page = bundle / "CHANGELOG.html"
+    assert page.is_file()
+    assert "docs/help.css" in parse(page).links
+    assert help_viewer.open_help(None, "changelog") == "break"
+    assert opened == [page.as_uri()]
+
+
+def test_format_documentation(bundle):
+    from tb2.document_parser import FORMATS
+    for language in ("de", "en"):
+        page = help_viewer.resolve_help(bundle, "formats", language)
+        content = page.read_text(encoding="utf-8")
+        for signature in FORMATS.values():
+            assert signature in content
+        for topic in ("textfinder", "textcounter", "analyzer", "settings"):
+            guide = help_viewer.resolve_help(bundle, topic, language)
+            assert f"signum-formats-{language}.html" in parse(guide).links
+    assert help_viewer.resolve_help(bundle, "formats", "pl").name == "signum-formats-en.html"
+
+
+def test_help_cache_identity(tmp_path, monkeypatch):
+    monkeypatch.setattr(help_viewer, "settings_path", lambda: tmp_path / "settings.json")
+    monkeypatch.setattr(help_viewer.sys, "frozen", True, raising=False)
+    extracted = tmp_path / "extracted"
+    source = extracted / "help"
+    source.mkdir(parents=True)
+    (source / "page.html").write_text("first", encoding="utf-8")
+    monkeypatch.setattr(help_viewer.sys, "_MEIPASS", str(extracted), raising=False)
+    try:
+        help_viewer.help_directory.cache_clear()
+        first = help_viewer.prepare_help()
+        help_viewer.help_directory.cache_clear()
+        assert help_viewer.prepare_help() == first
+        (source / "page.html").write_text("second", encoding="utf-8")
+        help_viewer.help_directory.cache_clear()
+        second = help_viewer.prepare_help()
+        assert second != first
+        assert (first / "page.html").read_text(encoding="utf-8") == "first"
+        assert (second / "page.html").read_text(encoding="utf-8") == "second"
+    finally:
+        help_viewer.help_directory.cache_clear()
+
+
+def test_suite_index(bundle):
+    for language in ("de", "en"):
+        page = help_viewer.resolve_help(bundle, "suite", language)
+        links = parse(page).links
+        for topic in ("textfinder", "textcounter", "analyzer", "settings", "resources", "formats"):
+            assert f"signum-{topic}-{language}.html" in links
+        assert "../CHANGELOG.html" in links
+        assert ("../README.html" if language == "de" else "../README_EN.html") in links
+        assert "https://github.com/ropaha/Signum-Suite" in links
+        assert f"signum-suite-{'en' if language == 'de' else 'de'}.html" in links
+
+
+def test_shared_navigation(bundle):
+    for topic in help_viewer.TOPICS:
+        for language, other in (("de", "en"), ("en", "de")):
+            page = help_viewer.resolve_help(bundle, topic, language)
+            content = page.read_text(encoding="utf-8")
+            assert '<nav class="help-nav"' in content
+            assert f'href="../docs/signum-suite-{language}.html"' in content
+            assert f'href="signum-{topic}-{other}.html"' in content
+            assert 'target="_blank"' not in content
+    for name, language, alternate in (("README.html", "de", "README_EN.html"),
+                                       ("README_EN.html", "en", "README.html")):
+        links = parse(bundle / name).links
+        assert f"docs/signum-suite-{language}.html" in links
+        assert alternate in links
+    links = parse(bundle / "CHANGELOG.html").links
+    assert "docs/signum-suite-de.html" in links
+    assert "docs/signum-suite-en.html" in links
+
+
+def test_external_link_labels():
+    from tb2.help_render import mark_external_links
+    content = '<a href="https://example.org">Link</a> <a href="local.html">Local</a>'
+    assert '(extern)' in mark_external_links(content, "de")
+    assert '(external)' in mark_external_links(content, "en")
+    assert '<a href="local.html">Local</a>' in mark_external_links(content, "en")
+    already = '<a href="https://example.org">Link (extern)</a>'
+    assert mark_external_links(already, "de") == already

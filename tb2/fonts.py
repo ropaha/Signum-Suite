@@ -115,3 +115,20 @@ def inspect_font(data: bytes, size: int) -> dict:
                   glyph_count=count + len(entries), variant_entries=entries,
                   variant_encoding=encoding, unassigned_variant_entries=unassigned)
     return result
+
+
+GROTESK2_SHA256 = "eb3a4900ed574aeb5529aed49a40142db8a264c11d0d00f49fe785acb6b7bdc4"
+
+
+def inspect_character_table(data: bytes, size: int, sha256: str) -> dict:
+    """Inventory directly usable character codes, not graphical variants."""
+    if sha256 == GROTESK2_SHA256:
+        raw = bytes(sorted(set(data[122:165]) - {0x3f, 0x73}))
+        return dict(character_status="verified_exception", character_count=len(raw),
+                    characters=decode_characters(raw), character_codes=list(raw),
+                    character_reason=None)
+    result = inspect_font(data, size)
+    return dict(character_status="recognized" if result["character_codes"] is not None
+                else result["status"], character_count=result["character_count"],
+                characters=result["characters"], character_codes=result["character_codes"],
+                character_reason=result["reason"])

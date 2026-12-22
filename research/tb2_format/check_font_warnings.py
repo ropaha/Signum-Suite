@@ -1,0 +1,100 @@
+"""V97: read-only investigation of historical glyph count warnings."""
+import argparse
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from tb2.document_model import GlyphKind, ParseStatus
+from tb2.document_parser import parse_document
+from tb2.resource_catalog import catalog_path, load_catalog
+from tb2.glyph_validation import catalog_fonts, classify, index_fonts, VALIDATED_FORMATS
+
+FORMATS = VALIDATED_FORMATS
+
+
+def investigate(doc, data, index):
+    counts = Counter()
+    details = []
+    for line in doc.lines:
+        for glyph in line.glyphs:
+            if glyph.code == 0xfa:
+                counts["space"] += 1
+                continue
+            if glyph.kind != GlyphKind.ORDINARY:
+                state, paths = "edited", []
+            else:
+                state, paths = classify(line.font, glyph.code, index)
+            counts[state] += 1
+            if state != "present":
+                details.append(dict(font=line.font, code=f"{glyph.code:02X}",
+                                    offset=glyph.offset, state=state, candidates=paths,
+                                    plus_y_raw=data[glyph.offset+44:glyph.offset+48].hex()))
+    delta = doc.stored_count - doc.expected_glyphs
+    uncertain = sum(counts[k] for k in ("unresolved", "ambiguous", "edited"))
+    if delta == 0:
+        outcome = ("control_absent" if counts["absent"] else
+                   "control_uncertain" if uncertain else "control_matching")
+    else:
+        outcome = ("uncertain" if uncertain else
+                   "candidate_explained" if delta > 0 and counts["absent"] == delta
+                   else "unexplained")
+    return dict(format=doc.format_id, expected=doc.expected_glyphs,
+                stored=doc.stored_count, delta=delta, counts=dict(counts),
+                outcome=outcome, details=details)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--fonts", type=Path, default=catalog_path())
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--controls", action="store_true")
+    args = parser.parse_args()
+    if not args.folder.is_dir():
+        parser.error("folder must be a directory")
+    catalog = load_catalog(args.fonts)
+    if catalog is None:
+        parser.error("A current resources.json is required; rebuild the resource catalog")
+    if catalog["errors"]:
+        parser.error("Resource catalog contains scan errors")
+    index = index_fonts(catalog_fonts(catalog))
+    totals = Counter()
+    rows = []
+    errors = []
+    warnings = 0
+    controls = 0
+    by_format = defaultdict(Counter)
+    for path in sorted(args.folder.rglob("*")):
+        if not path.is_file() or path.suffix.casefold() not in {".tb2", ".tbl"}:
+            continue
+        totals["files"] += 1
+        try:
+            data = path.read_bytes()
+            doc = parse_document(data)
+            if (doc.format_id not in FORMATS or doc.status != ParseStatus.COMPLETE
+                    or doc.expected_glyphs is None):
+                continue
+            warning = any(d.code == "glyph_count_mismatch" for d in doc.diagnostics)
+            if not warning and not args.controls:
+                continue
+            warnings += int(warning)
+            controls += int(not warning)
+            row = investigate(doc, data, index)
+            row["file"] = str(path.absolute())
+            if warning or row["outcome"] != "control_matching":
+                rows.append(row)
+            totals[row["outcome"]] += 1
+            by_format[doc.format_id][row["outcome"]] += 1
+        except (OSError, ValueError) as exc:
+            errors.append(dict(file=str(path), error=str(exc)))
+    report = dict(font_catalog=str(args.fonts), catalog_root=catalog.get("resource_root"),
+                  catalog_errors=catalog.get("errors"), totals=dict(totals),
+                  warnings=warnings, controls=controls, by_format=by_format, files=rows, errors=errors)
+    with args.output.open("x", encoding="utf-8") as stream:
+        json.dump(report, stream, ensure_ascii=False, indent=2)
+    print(f"Warnings: {warnings}; controls: {controls}; {dict(totals)}; errors: {len(errors)}")
+    return int(bool(errors))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

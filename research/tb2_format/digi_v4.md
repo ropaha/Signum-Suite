@@ -1,0 +1,1 @@
+Experimental V4: preceding bytes -21/-20 = 0F 04 identify observed Digi records. Prefix length 20 + UInt32LE at +12, positive multiple of five, four zero bytes at end; glyph then advances 137 instead of 106. Observed in Cortana18/19 and original EVA14. Flag semantics and other Digi variants remain unproven. No production changes.

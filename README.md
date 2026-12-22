@@ -1,12 +1,10 @@
-# TB2-Textfinder
+# Signum Suite
 
-<p align="center"><img src="images/logo.svg" alt="TB2-Textfinder Bandzugfeder-Logo" width="150"></p>
+Eine Sammlung unabhängiger Windows-Werkzeuge für Signum und SignumNext: Signum Textfinder zur Textsuche, Signum Textcounter zur Zeichenzählung und Signum Analyzer zur Dokumentanalyse.
 
-Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
+**Aktueller Entwicklungsstand:** 2.5.1-dev (letztes Release: 2.5.0). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
-**Aktuelles Release:** 2.5.0. · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
-
-![TB2-Textfinder Projektbanner](images/banner.svg)
+![Signum Suite Projektbanner](images/banner.svg)
 
 ## Wie dieses Projekt entstanden ist
 
@@ -16,7 +14,7 @@ Um die Vorlage wiederzufinden, musste ich zahlreiche Dateien einzeln in Signum �
 
 Das Programm ist deshalb in erster Linie ein Werkzeug für meinen eigenen Arbeitsalltag. Vielleicht kennt aber auch der eine oder andere Kollege die Situation: Alte digitale Vorlagen sind noch da, doch die Suche nach der richtigen Datei dauert länger als die eigentliche Arbeit.
 
-Die bisher untersuchten Dateien lassen sich in meinem Bestand inzwischen praktisch vollständig bearbeiten beziehungsweise nach manueller Prüfung gezielt ausnehmen. Andere Bestände können bislang unbekannte Dateimuster enthalten; eine vollständige Erkennung aller Signum-Varianten ist nicht garantiert.
+Die bisher untersuchten Dateien lassen sich in meinem Bestand inzwischen praktisch vollständig bearbeiten beziehungsweise nach manueller Prüfung gezielt ausnehmen. Andere Bestände können bislang unbekannte Dateiformate oder Strukturen enthalten; eine vollständige Erkennung aller Signum-Varianten ist nicht garantiert.
 
 ## Entwicklung und KI-Unterstützung
 
@@ -30,16 +28,18 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 
 ## Programmdokumentation
 
+[Signum Suite – Dokumentation](docs/signum-suite-de.md)
+
 Die Offline-Hilfe ist über **Hilfe** oder F1 erreichbar. Beim Start aus dem Python-Quellcode wird für die Hilfe zusätzlich `python -m pip install Markdown` benötigt.
 
-[Textfinder](docs/signum-textfinder-de.md) · [Textcounter](docs/signum-textcounter-de.md) · [Analyzer](docs/signum-analyzer-de.md) · [Einstellungen](docs/signum-settings-de.md)
+[Textfinder](docs/signum-textfinder-de.md) · [Textcounter](docs/signum-textcounter-de.md) · [Analyzer](docs/signum-analyzer-de.md) · [Einstellungen](docs/signum-settings-de.md) · [Dateiformate und Dateiversionen](docs/signum-formats-de.md)
 
-## Funktionen
+## Funktionen des Textfinders
 
 - Durchsucht einen gewählten Ordner nach `.TB2`- und `.TBL`-Dateien, auf Wunsch einschließlich Unterordnern.
-- Sucht Klartext und mehrere bislang empirisch beobachtete Glyphen-/Datensatzmuster; optional Ganzwortsuche mit optimierter Grenzprüfung.
-- Erkannte JPEG-Bereiche werden übersprungen, damit Bildmetadaten keine Texttreffer erzeugen.
-- Filtert erkennbare eingebettete Ressourcen- und Netzwerkdateipfade, um Fehlalarme zu reduzieren.
+- Durchsucht gespeicherte Schriftzeilen mit einem versionsabhängigen strukturbasierten Parser; optional Ganzwortsuche.
+- Bilddaten und Ressourcenpfade werden nicht als Schrifttext durchsucht.
+- Meldet unbekannte Dateiversionen und Dateiköpfe mit exportierbarer Pfadliste.
 - Zeigt nach der Suche die benötigte Laufzeit an.
 - **Info**-Fenster mit Hinweisen und vollständiger MIT-Lizenz.
 - Ignoriert standardmäßig die Groß-/Kleinschreibung, auch bei deutschen Umlauten.
@@ -56,25 +56,24 @@ Nach einer Suche oder Prüfung einen Eintrag markieren und auf **Vorschau** klic
 - Die Spaltenbreiten passen sich dem Inhalt an und lassen sich manuell ändern. Lange Zeilen können horizontal gescrollt werden.
 - **Datei öffnen** öffnet den angezeigten Entwurf über die Windows-Dateizuordnung.
 - Der Reiter **Entwurf** zeigt eine gleichnamige JPG-Datei im selben Ordner proportional und an die Fenstergröße angepasst. Bei weniger als drei Zeichen pro Textzeile wird ein vorhandener Entwurf bevorzugt; kurze Textfragmente bleiben sichtbar. Fehlende, nicht lesbare oder möglicherweise veraltete JPG-Dateien werden durch einen Hinweis gekennzeichnet.
-- Die Vorschau liest die Datei im Hintergrund mit dem vorhandenen Textcounter-Parser. Sie verändert keine Dateien. Unbekannte Formate und Sonderzeichen können zu unvollständiger oder abweichender Darstellung führen.
+- Die Vorschau liest die Datei im Hintergrund mit dem gemeinsamen strukturbasierten Parser. Sie verändert keine Dateien. Unbekannte Formate und Sonderzeichen können zu unvollständiger oder abweichender Darstellung führen.
 
 ## Weitere Werkzeuge
 
-- **Textcounter:** Zeichen (ohne Leerzeichen) und Zeilen nach Schriftart zählen. Start über `TB2_Textcounter.py`, Build über `packaging/Build_EXE.bat`.
+- **Textcounter:** Zeichen (ohne Leerzeichen) und Zeilen nach Schriftart zählen. Start über `Signum_Textcounter.py`, Build über `packaging/Build_EXE.bat`.
 
-- **Signum Analyzer:** Dateiversionen, Zeichen und Zeilen analysieren, offene Prüffälle in Signum kontrollieren und bestätigte Fälle dauerhaft ignorieren. Start über `Start_TB2_Analyzer.bat`. [Anleitung](docs/signum-analyzer-de.md).
+- **Signum Analyzer:** Dateiversionen, Zeichen und Zeilen analysieren, offene Prüffälle in Signum kontrollieren und bestätigte Fälle dauerhaft ignorieren. Start über `Start_Signum-Analyzer.bat`. [Anleitung](docs/signum-analyzer-de.md).
 
 ### Interne Entwicklungswerkzeuge
 
-- **Negativtester:** Auffällige Dateien prüfen, filtern, ignorieren und als TXT/Diagnose-ZIP exportieren. Start über `tools/Start_Negativtester.bat`.
-- **Regressionstester:** Referenz erstellen und spätere Erkennungsergebnisse einschließlich Zeichenfolgen vergleichen. Start über `tools/Start_Regressiontester.bat`; kompakte JSON-Berichte enthalten Abweichungen und Summen.
+- **Negativtester:** Auffällige Dateien prüfen, filtern, ignorieren und als TXT/Diagnose-ZIP exportieren. Start über `tools/Start_Signum-Negativtester.bat`.
+- **Regressionstester:** Referenz erstellen und spätere Erkennungsergebnisse einschließlich Zeichenfolgen vergleichen. Start über `tools/Start_Signum-Regressiontester.bat`; kompakte JSON-Berichte enthalten Abweichungen und Summen.
 
 ## Einstellungen und Ignorierliste
 
-
 Unter **Einstellungen → Allgemein** lässt sich **Letzte Fenstergröße merken** deaktivieren (standardmäßig aktiv). Die Fenstergrößen werden individuell gespeichert; Fensterpositionen werden nicht gespeichert. Bei deaktivierter Option öffnen sich die Fenster mit ihrer Mindestgröße. Vorhandene Größen bleiben erhalten und werden nach erneuter Aktivierung beim nächsten Öffnen wieder verwendet.
 
-Unter `%LOCALAPPDATA%\Signum Textfinder` liegen die gemeinsamen Einstellungen (`settings.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Eine vorhandene `TB2-Textfinder.json` wird automatisch übernommen, sofern noch keine `settings.json` existiert. Die alte Datei bleibt unverändert. Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
+Unter `%LOCALAPPDATA%\Signum Suite` liegen die gemeinsamen Einstellungen (`settings.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Eine vorhandene `TB2-Textfinder.json` wird automatisch übernommen, sofern noch keine `settings.json` existiert. Die alte Datei bleibt unverändert. Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
 
 ## Ersteinrichtung und Verzeichnisse
 
@@ -86,7 +85,7 @@ Beim ersten Start ohne gültigen Signum-Stammordner führt ein Willkommensdialog
 
 ## Ressourcenkatalog
 
-Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Textfinder` erfasst FNT-, FN2-, FN3-, STN-, ORN- und BAU-Dateien mit relativen Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.
+Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Suite` erfasst FNT-, FN2-, FN3-, STN-, ORN- und BAU-Dateien mit relativen Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.
 
 - Beim Programmstart werden neue, geänderte und entfernte Ressourcen automatisch berücksichtigt. Unveränderte Dateien werden anhand von Pfad, Größe und Änderungszeitpunkt erkannt und nicht erneut gehasht.
 - Ein fehlender, inkompatibler oder einem anderen Stammordner zugeordneter Katalog wird bei gültigem Stammordner neu aufgebaut, auch wenn die automatische Prüfung deaktiviert ist.
@@ -94,7 +93,13 @@ Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Text
 - **Ressourcenkatalog neu erstellen** berechnet alle Prüfsummen erneut, unabhängig von der automatischen Prüfung. Änderungen am Stammordner müssen vorher gespeichert werden.
 - Bei längeren automatischen Prüfungen erscheint nach 1,5 Sekunden eine Fortschrittsanzeige. Bei Lesefehlern bleibt der bisherige Katalog erhalten.
 
+Der Katalog enthält zusätzlich erkannte Zeichentabellen der Signum-Schriften (Schema 4).
+
 Die Ressourcen selbst werden bei der Katalogerstellung nicht verändert. Die internen Entwicklungswerkzeuge behalten ihren eigenen Ressourcendialog für Diagnosezwecke.
+
+## Schriftbasierte Glyphenvalidierung
+
+Für die historischen Dateiversionen `ABCD0350` und `ABCD0725` prüft die Glyphenvalidierung gespeicherte Zeichen anhand der Zeichentabellen eindeutig zugeordneter Signum-Schriften im passenden Ressourcenkatalog. Bekannte Zeichenersetzungen werden berücksichtigt. Nachweislich nicht darstellbare Zeichen werden bei der Zählung ausgeschlossen; ungeklärte Zeichen bleiben erhalten und können Warnungen auslösen. Ohne geeigneten Katalog bleibt die strukturbasierte Zählung unverändert. Die Textsuche verwendet weiterhin die ursprünglichen gespeicherten Zeichen. Dateien werden nicht verändert.
 
 ## Textcounter: identische Schriften
 
@@ -108,22 +113,20 @@ Der Textcounter fasst eindeutig zugeordnete Signum-Schriften mit identischen SHA
 
 ## Sprachen und Übersetzungen
 
-Die Programmoberfläche steht in Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch und Polnisch zur Verfügung. Die Sprache lässt sich im gemeinsamen Einstellungsdialog ohne Neustart wechseln.
+Die Programmoberfläche steht in Deutsch und Englisch zur Verfügung. Die Sprache lässt sich im gemeinsamen Einstellungsdialog ohne Neustart wechseln.
 
-**Hinweis:** Die Übersetzungen aus dem Deutschen wurden mithilfe künstlicher Intelligenz (KI) erstellt und können sprachliche oder fachliche Fehler enthalten. Korrekturvorschläge sind willkommen und können über [GitHub Issues](https://github.com/ropaha/TB2-Textfinder/issues) gemeldet werden.
+**Hinweis:** Die Übersetzungen aus dem Deutschen wurden mithilfe künstlicher Intelligenz (KI) erstellt und können sprachliche oder fachliche Fehler enthalten. Korrekturvorschläge sind willkommen und können über [GitHub Issues](https://github.com/ropaha/Signum-Suite/issues) gemeldet werden.
 
 ## Programmoberfläche
 
-![Schematische Vorschau der Programmoberfläche](images/screenshot.svg)
-
-*Hinweis: Dies ist eine schematische Vorschau, kein echter Screenshot eines laufenden Programms. Das tatsächliche Erscheinungsbild kann je nach Version und Windows-Design abweichen.*
+![Programmoberfläche des Signum Textfinders](images/screenshots/signum-textfinder-de.png)
 
 ## Starten
 
 Voraussetzung: Windows und Python 3.10 oder neuer mit Tkinter.
 
 1. Dieses Repository herunterladen oder klonen.
-2. `Start_TB2_Textfinder.bat` doppelt anklicken.
+2. `Start_Signum-Textfinder.bat` doppelt anklicken.
 3. Suchbegriff und Ordner auswählen und auf **Suchen** klicken.
 
 Für den direkten Start des Python-Skripts werden keine zusätzlichen Pakete benötigt. Die Hauptprogramme benötigen das Paket `tb2/` im Projektordner.
@@ -132,8 +135,8 @@ Für den direkten Start des Python-Skripts werden keine zusätzlichen Pakete ben
 
 ### Fertige EXE aus einem GitHub-Release
 
-1. Unter [Releases](https://github.com/ropaha/TB2-Textfinder/releases) die gewünschte Version öffnen.
-2. Unter **Assets** `TB2_Textfinder.exe`, `TB2_Textcounter.exe` oder `TB2_Analyzer.exe` herunterladen.
+1. Unter [Releases](https://github.com/ropaha/Signum-Suite/releases) die gewünschte Version öffnen.
+2. Unter **Assets** `Signum-Textfinder.exe`, `Signum-Textcounter.exe` oder `Signum-Analyzer.exe` herunterladen.
 3. Die heruntergeladene EXE unter Windows starten. Eine Python-Installation ist dafür nicht erforderlich.
 
 **Hinweis zu Microsoft Defender SmartScreen:** Windows kann beim Start einer heruntergeladenen EXE die Meldung **„Der Computer wurde durch Windows geschützt“** mit **„Unbekannter Herausgeber“** anzeigen. Die Programme sind derzeit nicht digital signiert. Außerdem können Browser Downloads als Dateien aus dem Internet kennzeichnen (Mark of the Web), wodurch Windows eine Reputationsprüfung auslöst. Eine solche Warnung bedeutet nicht automatisch, dass die Datei schädlich ist. Prüfe die Downloadquelle und führe nur Dateien aus, denen du vertraust.
@@ -145,13 +148,13 @@ GitHub stellt unter **Assets** für jede veröffentlichte EXE-Datei eine SHA-256
 **PowerShell:**
 
 ```powershell
-Get-FileHash "C:\Pfad\TB2_Textfinder.exe" -Algorithm SHA256
+Get-FileHash "C:\Pfad\Signum-Textfinder.exe" -Algorithm SHA256
 ```
 
 **Alternativ über die Windows-Eingabeaufforderung (CMD):**
 
 ```cmd
-certutil -hashfile "C:\Pfad\TB2_Textfinder.exe" SHA256
+certutil -hashfile "C:\Pfad\Signum-Textfinder.exe" SHA256
 ```
 
 Vergleiche den ausgegebenen 64-stelligen Hexadezimalwert mit der auf GitHub angegebenen SHA-256-Prüfsumme (ohne das Präfix `sha256:`). Groß- und Kleinschreibung spielen dabei keine Rolle.
@@ -159,7 +162,7 @@ Vergleiche den ausgegebenen 64-stelligen Hexadezimalwert mit der auf GitHub ange
 **Automatischer Vergleich mit PowerShell:**
 
 ```powershell
-(Get-FileHash "C:\Pfad\TB2_Textfinder.exe" -Algorithm SHA256).Hash -eq "ERWARTETER-HASH"
+(Get-FileHash "C:\Pfad\Signum-Textfinder.exe" -Algorithm SHA256).Hash -eq "ERWARTETER-HASH"
 ```
 
 - `True`: Die Prüfsummen stimmen überein.
@@ -169,29 +172,21 @@ Vergleiche den ausgegebenen 64-stelligen Hexadezimalwert mit der auf GitHub ange
 
 ### EXE lokal aus dem Quellcode erstellen
 
-1. Auf der [Repository-Startseite](https://github.com/ropaha/TB2-Textfinder) **Code → Download ZIP** wählen und das ZIP entpacken (alternativ das Repository klonen).
-2. Python 3.10 oder neuer installieren.
+1. Auf der [Repository-Startseite](https://github.com/ropaha/Signum-Suite) **Code → Download ZIP** wählen und das ZIP entpacken (alternativ das Repository klonen).
+2. Python 3.12 installieren (nur für den EXE-Build).
 3. Im Projektordner den Unterordner `packaging` öffnen und die Datei `Build_EXE.bat` per Doppelklick starten. Dadurch werden alle drei Anwenderprogramme erstellt.
 4. Beim ersten Lauf wird eine Internetverbindung benötigt, um die Build-Abhängigkeiten zu installieren.
-5. Die fertigen Dateien liegen unter `dist\\TB2_Textfinder.exe`, `dist\\TB2_Textcounter.exe` und `dist\\TB2_Analyzer.exe`.
+5. Die fertigen Dateien liegen unter `dist\\Signum-Textfinder.exe`, `dist\\Signum-Textcounter.exe` und `dist\\Signum-Analyzer.exe`.
 
-Die Build-Skripte verwenden eine lokale virtuelle Umgebung unter `.venv`, installieren PyInstaller und erstellen eigenständige EXE-Dateien ohne zusätzliches Konsolenfenster.
+Die Build-Skripte verwenden eine lokale virtuelle Umgebung unter `.venv` mit Python 3.12. Eine vorhandene Umgebung mit einer anderen Python-Version muss vor dem Build umbenannt oder entfernt werden. Die Skripte installieren PyInstaller und erstellen eigenständige EXE-Dateien ohne zusätzliches Konsolenfenster.
 
 **Warum lokal oft keine SmartScreen-Warnung erscheint:** Eine selbst erstellte EXE trägt normalerweise keine Internet-Downloadkennzeichnung. Das bedeutet jedoch **nicht**, dass sie automatisch sicherer ist. Je nach Windows-Konfiguration und Dateibehandlung kann auch bei lokal erstellten Dateien eine Sicherheitswarnung auftreten. Die Build-Skripte führen Python-Code aus und installieren Abhängigkeiten; verwende daher nur eine vertrauenswürdige Quelle.
 
 Der manuelle GitHub-Actions-Test-Build stellt alle drei EXE-Dateien als gemeinsames Artefakt bereit. Der offizielle Release-Workflow veröffentlicht alle drei als einzelne Release-Assets. Negativtester und Regressionstester werden ab 2.0.0 nur als Python-Entwicklungswerkzeuge bereitgestellt. Frühere Releases bleiben unverändert. Alte EXEs in `dist` werden nicht automatisch gelöscht.
 
-## Bisher untersuchte TB2-Muster
+## Unterstützte Dateiformate
 
-Die folgenden Muster wurden anhand der bislang vorliegenden Beispieldateien empirisch beobachtet:
-
-- Datensatzabstand `0x6A` (106 Bytes) mit Marker `81 00 00`.
-- Ein weiteres beobachtetes Markermuster mit 106-Byte-Abstand.
-- Älteres Muster mit Abstand `0x50` (80 Bytes) und Marker `81 00 00`.
-- Frühes Muster mit Abstand `0x50` (80 Bytes) und Marker `81 7C E9 E4 58 09`.
-- Ein-Byte-Zeichenkodierungen wie CP850, CP437, CP1252 und Latin-1 werden bei den Glyphenprofilen berücksichtigt.
-
-Dies ist **keine vollständige oder offizielle Spezifikation** des TB2-Dateiformats. Die Beobachtungen beruhen auf einer begrenzten Zahl von Beispieldateien. Ein Nichttreffer beweist daher nicht, dass der gesuchte Text in einer Datei fehlt.
+Siehe [Dateiformate und Dateiversionen](docs/signum-formats-de.md) für die unterstützten Kennungen, die Grenzen der Erkennung und den Export unbekannter Versionen. Historische Musteranalysen bleiben im Forschungsbereich erhalten.
 
 ## Tests
 
@@ -204,7 +199,7 @@ py -3 -m pytest -q
 
 ## Fehler melden
 
-Programm- und Erkennungsfehler können über die [GitHub-Issue-Vorlage](https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_report.yml) gemeldet werden. Ohne GitHub-Konto ist eine Meldung per E-Mail an [textfinder@hagen.me](mailto:textfinder@hagen.me) möglich.
+Programm- und Erkennungsfehler können über die [GitHub-Issue-Vorlage](https://github.com/ropaha/Signum-Suite/issues/new?template=bug_report.yml) gemeldet werden. Ohne GitHub-Konto ist eine Meldung per E-Mail an [textfinder@hagen.me](mailto:textfinder@hagen.me) möglich.
 
 Bitte Programmname, Version (Infofenster), Fehlerbeschreibung, erwartetes und tatsächliches Ergebnis sowie möglichst die Windows- und Signum-Version angeben.
 
@@ -230,4 +225,4 @@ Dieses Projekt ist ein unabhängiges Community-Projekt zur Untersuchung von TB2-
 
 ## Zentrales Buildsystem
 
-`packaging/build.py` enthält die gemeinsame PyInstaller-Konfiguration für lokale Builds und beide GitHub-Workflows. `packaging/Build_EXE.bat` bleibt als einziger Build-Starter erhalten. Alternativ: `python packaging/build.py all --local`; einzelne Ziele: `textfinder`, `textcounter`, `analyzer`. Mit `--dry-run` werden die Befehle ohne Build angezeigt.
+`packaging/build.py` enthält die gemeinsame PyInstaller-Konfiguration für lokale Builds und beide GitHub-Workflows. `packaging/Build_EXE.bat` bleibt als einziger Build-Starter erhalten. Alternativ: `py -3.12 packaging/build.py all --local`; einzelne Ziele: `textfinder`, `textcounter`, `analyzer`. Mit `--dry-run` werden die Befehle ohne Build angezeigt.

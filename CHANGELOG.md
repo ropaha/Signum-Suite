@@ -1,8 +1,38 @@
 # Changelog
 
-Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier dokumentiert.
+Alle wesentlichen Änderungen an den Signum-Programmen werden hier dokumentiert.
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
+
+## [3.0.0] – Release
+
+- Gemeinsames Anwendungsverzeichnis `%LOCALAPPDATA%\Signum Suite`: einmalige, atomare Übernahme vorhandener Einstellungen, Ignorierliste und kompatibler Ressourcenkataloge. Der bisherige Ordner bleibt unverändert; vorhandene neue Daten haben Vorrang. Offline-Hilfe wird neu erzeugt.
+- Einheitliche datierte, sprachabhängige und editierbare Exportdateinamen für Trefferlisten, Prüfberichte, Diagnose-ZIPs, unbekannte Dateiversionen, Ressourcenkataloge und Regressionstest-Berichte.
+- Textfinder: TXT-Trefferbericht mit unveränderlichen Suchparametern, Programmversion, Suchzeitpunkt, Ergebnisstatistik, Gesamtdauer einschließlich Verzeichnissuche und vollständigen Trefferpfaden. Auch abgebrochene Suchen und Suchen ohne Treffer sind exportierbar; die Zwischenablage enthält weiterhin nur Pfade.
+- Gemeinsame deutsch- und englischsprachige Suite-Dokumentation mit Inhaltsverzeichnis, Ressourcenkatalog-Anleitung, Sprachwechsel und Kennzeichnung externer Links in der Offline-Hilfe.
+- Offline-Hilfe: versions- und inhaltsabhängiger Cache für EXE-Bundles; atomare Bereitstellung bei gleichzeitigen Programmstarts.
+- Textfinder: nicht vollständig lesbare Dokumente werden mit Dateipfad und Parserdiagnose unter Zugriffsproblemen aufgeführt. Dokumentation der zeilenweisen Suche und des gespeicherten Zeichenvorrats präzisiert.
+- Gemeinsame Formatkennung und Real48-Dekodierung; robustere Verarbeitung fehlerhafter Motion-Photo-Metadaten.
+- CI und Windows-Build: GitHub Actions auf konkrete Commit-SHAs festgelegt, Windows-Build-Abhängigkeiten mit Prüfsummen fixiert.
+- Offizielle Releases: Release-Notes kombinieren den passenden CHANGELOG-Abschnitt mit automatisch erzeugten GitHub-Pull-Request-Notizen; Validierung vor der Tag-Erstellung.
+
+- Signum Suite als gemeinsamer Projektname für Textfinder, Textcounter und Analyzer; Repository, Projektbanner und Release-Titel angepasst. Bestehende Programmnamen bleiben erhalten.
+
+- Einheitliche Signum-Dateinamen für Python-Programme (`Signum_`), BAT-Startdateien und Windows-EXEs (`Signum-`); Build, CI, Übersetzungen und Offline-Hilfe entsprechend angepasst. Bestehende Einstellungen und strukturbasierte Regressionstest-Referenzen bleiben verwendbar.
+
+- Regressionstester: getrennte Speicherfunktionen für Referenz, Vergleichsbericht und Kompaktbericht mit datierten Dateinamensvorschlägen; aktueller Vergleichslauf kann ohne erneuten Scan als neue Referenz gespeichert werden. Präzise Hinweise beim Laden ungeeigneter JSON-Dateien; bestehende Referenzen werden nicht überschrieben.
+
+- Gemeinsamer strukturbasierter Parser für elf Dateikennungen; Textsuche und Zeichenzählung verwenden gespeicherte Schriftzeilen statt globaler Mustererkennung. Historische Implementierungen und Tests bleiben im Forschungsbereich erhalten.
+- Nicht vollständig lesbare Dokumente werden als Fehler oder Warnungen ausgewiesen, ohne unsichere Teilzählungen oder Suchtreffer.
+- Textfinder, Textcounter und Analyzer melden unbekannte Dateiversionen und Dateiköpfe in einem gemeinsamen Dialog mit UTF-8-TXT-Export vollständiger Pfade, auch nach Abbruch.
+- Oberfläche auf Deutsch und Englisch reduziert; Gettext-Architektur bleibt erhalten. Bisherige Sprachpräferenzen für entfernte Sprachen fallen auf Englisch zurück, sofern der Katalog verfügbar ist. Vollständigkeitsprüfung des englischen Katalogs und zweisprachige Offline-Hilfe.
+- Ressourcenkatalog Schema 4 mit Zeichentabellen der Signum-Schriften; separater FNT.json-Export entfällt.
+- Gemeinsame Glyphenvalidierung für ABCD0350 und ABCD0725 in Textcounter, Analyzer, Negativtester und Regressionstester. Nachweislich nicht darstellbare Zeichen werden nicht gezählt; die Textsuche behält Originalzeichen bei. Ungeklärte Fälle bleiben prüfbar.
+- Lokaler Bestandsvergleich mit 14.611 Dateien: 42 neu sicher gezählte Dateien, 54 korrigierte Zeichen, unveränderte Zeilenzahlen bei den Erkennungskorrekturen und keine Erkennungsverluste. Regressionstester dokumentiert Glyphenvalidierung und Katalogprüfsumme.
+
+- Textfinder: 106-Byte-Zeichen mit Marker `0x80` werden auch bei der normalen Suche und Ganzwortsuche erkannt.
+
+- Infofenster: „Was ist neu?“ öffnet das lokale HTML-Changelog im Standardbrowser statt eines separaten Fensters.
 
 ## [2.5.0] – Release (2026-12-14)
 
