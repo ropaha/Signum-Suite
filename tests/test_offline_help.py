@@ -240,3 +240,12 @@ def test_external_link_labels():
     assert '<a href="local.html">Local</a>' in mark_external_links(content, "en")
     already = '<a href="https://example.org">Link (extern)</a>'
     assert mark_external_links(already, "de") == already
+
+
+def test_readme_versions_offline(bundle):
+    from tb2.version import APP_VERSION
+    for name, label in (("README.html", "Programmversion"),
+                        ("README_EN.html", "Application version")):
+        page = bundle / name
+        assert f"<strong>{label}:</strong> {APP_VERSION}" in page.read_text(encoding="utf-8")
+        assert not any("img.shields.io" in link for link in parse(page).links)
