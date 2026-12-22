@@ -17,4 +17,4 @@ def export_filename(kind, extension, *, now=None):
         "unsupported": _("Nicht-unterstützte-Dateien"),
         "resources": _("Ressourcenkatalog"),
     }
-    return dated_filename(prefixes[kind], extension, now=now)
+    return dated_filename(prefixes[kind].replace(" ", "-"), extension, now=now)
