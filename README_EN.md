@@ -3,7 +3,7 @@
 A collection of independent Windows tools for Signum and SignumNext: Signum Textfinder for text search, Signum Textcounter for character counting and Signum Analyzer for document analysis.
 
 <!-- version-display -->
-[![Latest release](https://img.shields.io/github/v/release/ropaha/Signum-Suite)](https://github.com/ropaha/Signum-Suite/releases/latest) [![Development version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fropaha%2FSignum-Suite%2Fdev%2Ftb2%2Fversion.py&search=APP_VERSION%20%3D%20%22([^%22]+)%22&replace=%241&label=dev)](https://github.com/ropaha/Signum-Suite/blob/dev/tb2/version.py)
+[![Latest release](https://img.shields.io/github/v/release/ropaha/Signum-Suite)](https://github.com/ropaha/Signum-Suite/releases/latest) [![Development version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fropaha%2FSignum-Suite%2Fdev%2Ftb2%2Fversion.py&search=APP_VERSION%20%3D%20%22%28%5B%5E%22%5D%2B%29%22&replace=%241&label=dev&color=blue)](https://github.com/ropaha/Signum-Suite/blob/dev/tb2/version.py)
 <!-- /version-display -->
 
 ![Signum Suite project banner](images/banner.svg)
