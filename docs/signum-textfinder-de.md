@@ -56,3 +56,7 @@ Bei Problemen siehe [Fehler melden](../README.md#fehler-melden).
 Weitere Informationen zum gemeinsamen Dialog: [Einstellungen](signum-settings-de.md).
 
 Weitere Informationen: [Dateiformate und Dateiversionen](signum-formats-de.md).
+
+## Trefferbericht
+
+„TXT speichern …“ exportiert die tatsächlich ausgeführte Suche mit Zeitpunkt, Programmversion, Suchtext, Ordner, Suchoptionen, Ergebnisstatistik, Gesamtdauer einschließlich Verzeichnissuche und Trefferpfaden. Auch abgebrochene Suchen und Suchen ohne Treffer können gespeichert werden. „Pfade kopieren“ kopiert weiterhin nur die Dateipfade.

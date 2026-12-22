@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: Signum_Textfinder.py:402
+#: Signum_Textfinder.py:411
 #, python-brace-format
 msgid " {errors} Datei(en) konnten nicht verarbeitet werden."
 msgstr " {errors} file(s) could not be processed."
@@ -33,7 +33,7 @@ msgstr " | Duration: {seconds} s"
 msgid " | Geprüfte Dokumente: {count}"
 msgstr " | Documents checked: {count}"
 
-#: Signum_Analyzer.py:373 Signum_Textcounter.py:296 Signum_Textfinder.py:274
+#: Signum_Analyzer.py:373 Signum_Textcounter.py:296 Signum_Textfinder.py:281
 #: tb2/resource_catalog_dialog.py:116 tb2/resource_startup.py:48
 #: tb2/resource_startup.py:164 tb2/settings_dialog.py:172
 #: tools/Signum_Regressiontester.py:562 tools/Signum_Negativtester.py:690
@@ -41,7 +41,7 @@ msgstr " | Documents checked: {count}"
 msgid "Abbrechen"
 msgstr "Cancel"
 
-#: Signum_Textfinder.py:247 tools/Signum_Negativtester.py:359
+#: Signum_Textfinder.py:250 tools/Signum_Negativtester.py:359
 msgid ""
 "Abbruch angefordert – laufender Verzeichniszugriff bzw. aktuelle Datei "
 "wird abgeschlossen …"
@@ -56,11 +56,12 @@ msgid "Abbruch angefordert. Nach Ende erneut schließen."
 msgstr "Cancellation requested. Close again when finished."
 
 #: Signum_Analyzer.py:335 Signum_Analyzer.py:444 Signum_Textcounter.py:283
-#: Signum_Textcounter.py:309 Signum_Textfinder.py:238 Signum_Textfinder.py:246
+#: Signum_Textcounter.py:309 Signum_Textfinder.py:241 Signum_Textfinder.py:249
 #: tools/Signum_Regressiontester.py:506 tools/Signum_Negativtester.py:325
 msgid "Abbruch läuft …"
 msgstr "Canceling …"
 
+#: tb2/search_report.py:43
 #: Signum_Textcounter.py:345
 msgid "Abgebrochen"
 msgstr "Canceled"
@@ -69,7 +70,7 @@ msgstr "Canceled"
 msgid "Abgebrochen – kein Ergebnis gespeichert."
 msgstr "Canceled – no result saved."
 
-#: Signum_Textfinder.py:395
+#: Signum_Textfinder.py:404
 #, python-brace-format
 msgid ""
 "Abgebrochen: {processed}/{total} Dateien geprüft, {found} Treffer – "
@@ -97,7 +98,7 @@ msgstr "Current"
 msgid "Alle"
 msgstr "All"
 
-#: Signum_Textfinder.py:533
+#: Signum_Textfinder.py:542
 msgid "Alle Dateien"
 msgstr "All files"
 
@@ -211,7 +212,7 @@ msgstr "Ready. Select a folder and start checking."
 msgid "Bereit. Ordner auswählen und Zählung starten."
 msgstr "Ready. Select a folder and start counting."
 
-#: Signum_Textfinder.py:135
+#: Signum_Textfinder.py:138
 msgid "Bereit. Suchtext und Ordner auswählen."
 msgstr "Ready. Enter search text and select a folder."
 
@@ -240,7 +241,7 @@ msgstr "Please select a candidate."
 msgid "Bitte einen Ordner auswählen."
 msgstr "Please select a folder."
 
-#: Signum_Textfinder.py:263
+#: Signum_Textfinder.py:266
 msgid "Bitte einen Suchtext eingeben."
 msgstr "Please enter search text."
 
@@ -248,7 +249,7 @@ msgstr "Please enter search text."
 msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
 msgstr "Please select a TBL directory or one of its subdirectories."
 
-#: Signum_Analyzer.py:338 Signum_Textcounter.py:287 Signum_Textfinder.py:258
+#: Signum_Analyzer.py:338 Signum_Textcounter.py:287 Signum_Textfinder.py:261
 #: tb2/directory_validation.py:33 tb2/settings_dialog.py:105
 #: tb2/settings_dialog.py:149 tools/Signum_Negativtester.py:375
 msgid "Bitte einen gültigen Ordner auswählen."
@@ -292,7 +293,7 @@ msgstr ""
 msgid "Bitte zuerst den Signum-Ordner speichern."
 msgstr "Please save the Signum folder first."
 
-#: Signum_Textfinder.py:475
+#: Signum_Textfinder.py:484
 msgid "Bitte zuerst eine Datei in der Trefferliste markieren."
 msgstr "Please select a file in the results list first."
 
@@ -312,7 +313,7 @@ msgstr "Bytes"
 msgid "Das Öffnen über Dateizuordnung benötigt Windows."
 msgstr "Opening files using file associations requires Windows."
 
-#: Signum_Textfinder.py:506
+#: Signum_Textfinder.py:515
 msgid "Das Öffnen über die Dateizuordnung ist nur unter Windows verfügbar."
 msgstr "Opening files using file associations is only available on Windows."
 
@@ -320,16 +321,16 @@ msgstr "Opening files using file associations is only available on Windows."
 msgid "Datei"
 msgstr "File"
 
-#: Signum_Textfinder.py:474 tb2/file_preview.py:117
+#: Signum_Textfinder.py:483 tb2/file_preview.py:117
 msgid "Datei auswählen"
 msgstr "Select file"
 
-#: Signum_Textfinder.py:512
+#: Signum_Textfinder.py:521
 #, python-brace-format
 msgid "Datei geöffnet: {path}"
 msgstr "File opened: {path}"
 
-#: Signum_Textfinder.py:515
+#: Signum_Textfinder.py:524
 msgid "Datei konnte nicht geöffnet werden"
 msgstr "Could not open file"
 
@@ -352,7 +353,7 @@ msgstr ""
 "\n"
 "{path}"
 
-#: Signum_Textfinder.py:497 tools/Signum_Negativtester.py:976
+#: Signum_Textfinder.py:506 tools/Signum_Negativtester.py:976
 msgid "Datei nicht gefunden"
 msgstr "File not found"
 
@@ -368,7 +369,7 @@ msgstr "File changed"
 msgid "Datei wird gelesen …"
 msgstr "Reading file …"
 
-#: Signum_Textfinder.py:372
+#: Signum_Textfinder.py:379
 #, python-brace-format
 msgid "Datei {current}/{total}: {filename}"
 msgstr "File {current}/{total}: {filename}"
@@ -378,7 +379,7 @@ msgstr "File {current}/{total}: {filename}"
 msgid "Datei {current}/{total}: {name}"
 msgstr "File {current}/{total}: {name}"
 
-#: Signum_Textfinder.py:120 tb2/analyzer_resource_dialog.py:65
+#: Signum_Textfinder.py:123 tb2/analyzer_resource_dialog.py:65
 #: tb2/file_preview.py:93 tools/Signum_Regressiontester.py:392
 #: tools/Signum_Negativtester.py:211
 msgid "Datei öffnen"
@@ -415,7 +416,7 @@ msgstr "File formats – detected values, completeness not guaranteed"
 msgid "Dateiname"
 msgstr "File name"
 
-#: Signum_Analyzer.py:237 Signum_Textfinder.py:152 Signum_Textfinder.py:438
+#: Signum_Analyzer.py:237 Signum_Textfinder.py:155 Signum_Textfinder.py:447
 #: tools/Signum_Negativtester.py:263 tools/Signum_Negativtester.py:264
 msgid "Dateipfad"
 msgstr "File path"
@@ -429,7 +430,7 @@ msgstr ""
 "File discovery complete: {directories} folders, {total} TB2/TBL file(s). "
 "Checking …"
 
-#: Signum_Textfinder.py:364
+#: Signum_Textfinder.py:371
 #, python-brace-format
 msgid ""
 "Dateisuche abgeschlossen: {directories} Ordner, {total} TB2-/TBL-"
@@ -495,7 +496,7 @@ msgstr ""
 "\n"
 "Overwrite?"
 
-#: Signum_Textfinder.py:498
+#: Signum_Textfinder.py:507
 #, python-brace-format
 msgid ""
 "Die gefundene Datei ist nicht mehr vorhanden oder nicht erreichbar:\n"
@@ -543,7 +544,7 @@ msgstr ""
 "This file is a comparison report, not a reference. Please load a "
 "reference or save the comparison run as a new reference."
 
-#: Signum_Textfinder.py:355 tools/Signum_Negativtester.py:487
+#: Signum_Textfinder.py:362 tools/Signum_Negativtester.py:487
 #, python-brace-format
 msgid ""
 "Durchsuche Verzeichnisse: {directories} Ordner, {found} TB2-/TBL-"
@@ -552,7 +553,7 @@ msgstr ""
 "Scanning directories: {directories} folders, {found} TB2/TBL file(s) "
 "found …"
 
-#: Signum_Textfinder.py:288 tools/Signum_Negativtester.py:409
+#: Signum_Textfinder.py:295 tools/Signum_Negativtester.py:409
 msgid "Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"
 msgstr "Scanning directory structure for TB2/TBL files …"
 
@@ -560,7 +561,7 @@ msgstr "Scanning directory structure for TB2/TBL files …"
 msgid "E-Mail schreiben"
 msgstr "Write email"
 
-#: Signum_Analyzer.py:141 Signum_Textcounter.py:175 Signum_Textfinder.py:170
+#: Signum_Analyzer.py:141 Signum_Textcounter.py:175 Signum_Textfinder.py:173
 #: tb2/resource_startup.py:111 tb2/settings_dialog.py:36
 #: tb2/settings_dialog.py:148 tb2/settings_dialog.py:159
 #: tools/Signum_Regressiontester.py:314 tools/Signum_Negativtester.py:293
@@ -587,7 +588,7 @@ msgstr "Cannot read design."
 msgid "Ergebnis verändert"
 msgstr "Result changed"
 
-#: Signum_Textfinder.py:560 tools/Signum_Negativtester.py:1216
+#: Signum_Textfinder.py:570 tools/Signum_Negativtester.py:1216
 msgid "Ergebnisliste geleert."
 msgstr "Results cleared."
 
@@ -595,7 +596,7 @@ msgstr "Results cleared."
 msgid "Erkannt"
 msgstr "Detected"
 
-#: Signum_Textfinder.py:46
+#: Signum_Textfinder.py:48
 msgid ""
 "Erkannte JPEG-Daten werden übersprungen. Datei in der Trefferliste "
 "markieren und auf 'Datei öffnen' klicken – oder den Treffer doppelt "
@@ -710,7 +711,7 @@ msgstr "Error description:"
 msgid "Fertig"
 msgstr "Done"
 
-#: Signum_Textfinder.py:399
+#: Signum_Textfinder.py:408
 #, python-brace-format
 msgid "Fertig: {found} Treffer in {total} Datei(en) – {seconds} s."
 msgstr "Done: {found} matches in {total} file(s) – {seconds} s."
@@ -736,7 +737,7 @@ msgstr "TOTAL (detected characters)"
 msgid "Gefunden"
 msgstr "Found"
 
-#: Signum_Textfinder.py:144
+#: Signum_Textfinder.py:147
 msgid "Gefundene Dateien (vollständiger Pfad):"
 msgstr "Matching files (full path):"
 
@@ -783,7 +784,8 @@ msgstr ""
 "\n"
 "Copy the font under the missing name?"
 
-#: Signum_Textfinder.py:94
+#: tb2/search_report.py:38
+#: Signum_Textfinder.py:97
 msgid "Gesuchter Text:"
 msgstr "Search text:"
 
@@ -795,6 +797,7 @@ msgstr "Counted"
 msgid "GitHub-Issue öffnen"
 msgstr "Open GitHub issue"
 
+#: tb2/search_report.py:41
 #: tb2/settings_dialog.py:116
 msgid "Groß-/Kleinschreibung beachten"
 msgstr "Match case"
@@ -803,7 +806,7 @@ msgstr "Match case"
 msgid "Gültigen Quellordner wählen."
 msgstr "Select a valid source folder."
 
-#: Signum_Analyzer.py:144 Signum_Textcounter.py:178 Signum_Textfinder.py:173
+#: Signum_Analyzer.py:144 Signum_Textcounter.py:178 Signum_Textfinder.py:176
 #: tb2/help_viewer.py:91 tb2/settings_dialog.py:170
 msgid "Hilfe"
 msgstr "Help"
@@ -841,7 +844,7 @@ msgstr "Ignored files"
 msgid "Ignorierte Prüffälle berücksichtigen"
 msgstr "Include ignored review items"
 
-#: Signum_Analyzer.py:143 Signum_Textcounter.py:177 Signum_Textfinder.py:172
+#: Signum_Analyzer.py:143 Signum_Textcounter.py:177 Signum_Textfinder.py:175
 #: tools/Signum_Regressiontester.py:317 tools/Signum_Negativtester.py:295
 msgid "Info"
 msgstr "About"
@@ -901,7 +904,7 @@ msgstr "No text detected"
 msgid "Kein bekanntes Schriftformat"
 msgstr "No known font format"
 
-#: Signum_Textfinder.py:425
+#: Signum_Textfinder.py:434
 msgid "Keine Ergebnisse – Suche fehlgeschlagen."
 msgstr "No results – search failed."
 
@@ -912,7 +915,7 @@ msgid ""
 "{seconds} s"
 msgstr "No TB2/TBL files found ({count} folders searched). | Duration: {seconds} s"
 
-#: Signum_Textfinder.py:407
+#: Signum_Textfinder.py:416
 msgid "Keine TB2-/TBL-Dateien gefunden."
 msgstr "No TB2/TBL files found."
 
@@ -969,7 +972,7 @@ msgstr "May contain text; analysis required"
 msgid "Leer"
 msgstr "Empty"
 
-#: Signum_Textcounter.py:141 Signum_Textfinder.py:130 tools/Signum_Negativtester.py:223
+#: Signum_Textcounter.py:141 Signum_Textfinder.py:133 tools/Signum_Negativtester.py:223
 msgid "Leeren"
 msgstr "Clear"
 
@@ -1072,7 +1075,7 @@ msgstr "No results yet"
 msgid "Noch keine Ergebnisse."
 msgstr "No results yet."
 
-#: Signum_Textfinder.py:139 Signum_Textfinder.py:561
+#: Signum_Textfinder.py:142 Signum_Textfinder.py:571
 msgid "Noch keine Suche abgeschlossen."
 msgstr "No search completed yet."
 
@@ -1080,6 +1083,7 @@ msgstr "No search completed yet."
 msgid "Noch ohne Prüfsummen – bitte neu erfassen."
 msgstr "Checksums missing – please rebuild the catalog."
 
+#: tb2/search_report.py:42
 #: tb2/settings_dialog.py:115
 msgid "Nur ganze Wörter"
 msgstr "Whole words only"
@@ -1094,7 +1098,7 @@ msgid ""
 "lokal gespeichert."
 msgstr "Read-only access to Signum documents. Review decisions are stored locally."
 
-#: Signum_Textfinder.py:505
+#: Signum_Textfinder.py:514
 msgid "Nur unter Windows verfügbar"
 msgstr "Only available on Windows"
 
@@ -1122,11 +1126,11 @@ msgstr "Select folder …"
 msgid "Ordner auswählen."
 msgstr "Select a folder."
 
-#: Signum_Textcounter.py:287 Signum_Textfinder.py:258 tools/Signum_Negativtester.py:375
+#: Signum_Textcounter.py:287 Signum_Textfinder.py:261 tools/Signum_Negativtester.py:375
 msgid "Ordner fehlt"
 msgstr "Folder missing"
 
-#: Signum_Analyzer.py:324 Signum_Textcounter.py:189 Signum_Textfinder.py:212
+#: Signum_Analyzer.py:324 Signum_Textcounter.py:189 Signum_Textfinder.py:215
 #: tools/Signum_Regressiontester.py:493 tools/Signum_Negativtester.py:313
 msgid "Ordner mit TB2-/TBL-Dateien auswählen"
 msgstr "Select folder containing TB2/TBL files"
@@ -1143,7 +1147,8 @@ msgstr "Select folder …"
 msgid "Ordner öffnen"
 msgstr "Open folder"
 
-#: Signum_Textcounter.py:132 Signum_Textfinder.py:99
+#: tb2/search_report.py:39
+#: Signum_Textcounter.py:132 Signum_Textfinder.py:102
 #: tools/Signum_Regressiontester.py:273
 msgid "Ordner:"
 msgstr "Folder:"
@@ -1152,26 +1157,27 @@ msgstr "Folder:"
 msgid "Ornament"
 msgstr "Ornament"
 
-#: Signum_Textfinder.py:126 tools/Signum_Negativtester.py:217
+#: Signum_Textfinder.py:129 tools/Signum_Negativtester.py:217
 msgid "Pfade kopieren"
 msgstr "Copy paths"
 
-#: Signum_Textfinder.py:545
+#: Signum_Textfinder.py:554
 #, python-brace-format
 msgid "Pfadliste gespeichert: {path}"
 msgstr "Path list saved: {path}"
 
 #: Signum_Analyzer.py:140 Signum_Analyzer.py:440 Signum_Textcounter.py:174
-#: Signum_Textcounter.py:306 Signum_Textfinder.py:169 Signum_Textfinder.py:232
+#: Signum_Textcounter.py:306 Signum_Textfinder.py:172 Signum_Textfinder.py:235
 #: tools/Signum_Regressiontester.py:313 tools/Signum_Negativtester.py:292
 #: tools/Signum_Negativtester.py:344
 msgid "Programm beenden"
 msgstr "Exit"
 
-#: Signum_Textfinder.py:239 tools/Signum_Negativtester.py:351
+#: Signum_Textfinder.py:242 tools/Signum_Negativtester.py:351
 msgid "Programm wird nach Abbruch der laufenden Arbeit beendet …"
 msgstr "The program will exit after the current operation has been canceled …"
 
+#: tb2/search_report.py:37
 #: tools/Signum_Negativtester.py:267
 msgid "Programmversion"
 msgstr "Program version"
@@ -1449,12 +1455,12 @@ msgstr "Signum folder …"
 msgid "Signum-Ressourcen"
 msgstr "Signum resources"
 
-#: Signum_Analyzer.py:108 Signum_Textcounter.py:135 Signum_Textfinder.py:105
+#: Signum_Analyzer.py:108 Signum_Textcounter.py:135 Signum_Textfinder.py:108
 #: tools/Signum_Regressiontester.py:276 tools/Signum_Negativtester.py:200
 msgid "Signum-TBL-Ordner …"
 msgstr "Signum TBL folder …"
 
-#: Signum_Textfinder.py:233 tools/Signum_Negativtester.py:345
+#: Signum_Textfinder.py:236 tools/Signum_Negativtester.py:345
 msgid ""
 "Sind Sie sicher, dass Sie die Suche abbrechen und das Programm beenden "
 "möchten?"
@@ -1472,7 +1478,7 @@ msgstr "Other warning"
 msgid "Speichern"
 msgstr "Save"
 
-#: Signum_Textfinder.py:542 tb2/resource_startup.py:111 tb2/settings_dialog.py:159
+#: Signum_Textfinder.py:551 tb2/resource_startup.py:111 tb2/settings_dialog.py:159
 msgid "Speichern fehlgeschlagen"
 msgstr "Save failed"
 
@@ -1480,6 +1486,7 @@ msgstr "Save failed"
 msgid "Sprache"
 msgstr "Language"
 
+#: tb2/search_report.py:43
 #: tb2/analyzer_resource_dialog.py:39 tools/Signum_Negativtester.py:261
 #: tools/Signum_Negativtester.py:262
 msgid "Status"
@@ -1489,23 +1496,24 @@ msgstr "Status"
 msgid "Stein"
 msgstr "Stone"
 
-#: Signum_Textfinder.py:405
+#: Signum_Textfinder.py:414
 msgid "Suche abgebrochen."
 msgstr "Search canceled."
 
-#: Signum_Textfinder.py:405
+#: tb2/search_report.py:43
+#: Signum_Textfinder.py:414
 msgid "Suche abgeschlossen."
 msgstr "Search complete."
 
-#: Signum_Textfinder.py:426
+#: Signum_Textfinder.py:435
 msgid "Suche fehlgeschlagen"
 msgstr "Search failed"
 
-#: Signum_Textfinder.py:424
+#: Signum_Textfinder.py:433
 msgid "Suche fehlgeschlagen."
 msgstr "Search failed."
 
-#: Signum_Textfinder.py:287
+#: Signum_Textfinder.py:294
 msgid "Suche läuft – Ergebnis folgt nach Abschluss oder Abbruch."
 msgstr "Searching – results will follow on completion or cancellation."
 
@@ -1513,11 +1521,11 @@ msgstr "Searching – results will follow on completion or cancellation."
 msgid "Suche und Verarbeitung"
 msgstr "Search and processing"
 
-#: Signum_Textfinder.py:116 Signum_Textfinder.py:222
+#: Signum_Textfinder.py:119 Signum_Textfinder.py:225
 msgid "Suchen"
 msgstr "Search"
 
-#: Signum_Textfinder.py:263
+#: Signum_Textfinder.py:266
 msgid "Suchtext fehlt"
 msgstr "Search text missing"
 
@@ -1525,7 +1533,7 @@ msgstr "Search text missing"
 msgid "Systemschrift (nicht geprüft)"
 msgstr "System font (not checked)"
 
-#: Signum_Textfinder.py:128
+#: Signum_Textfinder.py:131
 msgid "TXT speichern …"
 msgstr "Save TXT …"
 
@@ -1570,7 +1578,7 @@ msgstr "Text may be incomplete."
 msgid "Textcounter-Prüfung"
 msgstr "Textcounter check"
 
-#: Signum_Textfinder.py:533 tools/Signum_Negativtester.py:1061
+#: Signum_Textfinder.py:542 tools/Signum_Negativtester.py:1061
 msgid "Textdatei"
 msgstr "Text file"
 
@@ -1582,7 +1590,7 @@ msgstr "Textfinder check"
 msgid "Trefferliste filtern:"
 msgstr "Filter results:"
 
-#: Signum_Textfinder.py:531
+#: Signum_Textfinder.py:540
 msgid "Trefferpfade speichern"
 msgstr "Save matching paths"
 
@@ -1606,7 +1614,7 @@ msgstr "Unknown structure (Textcounter)"
 msgid "Unbekannter Dateikopf"
 msgstr "Unknown file header"
 
-#: Signum_Textfinder.py:301
+#: Signum_Textfinder.py:308
 msgid "Unbekannter Ordner"
 msgstr "Unknown folder"
 
@@ -1627,6 +1635,7 @@ msgstr "Unsaved changes"
 msgid "Ungültiger Signum-Stammordner. Fehlende Unterverzeichnisse: {folders}"
 msgstr "Invalid Signum root directory. Missing subdirectories: {folders}"
 
+#: tb2/search_report.py:40
 #: tb2/settings_dialog.py:114
 msgid "Unterordner einbeziehen"
 msgstr "Include subfolders"
@@ -1696,7 +1705,7 @@ msgstr "Operation: Compare with reference {version} – {name}"
 msgid "Vorher"
 msgstr "Before"
 
-#: Signum_Textfinder.py:123 tools/Signum_Regressiontester.py:288
+#: Signum_Textfinder.py:126 tools/Signum_Regressiontester.py:288
 #: tools/Signum_Negativtester.py:213
 msgid "Vorschau"
 msgstr "Preview"
@@ -1717,7 +1726,7 @@ msgstr "Continue"
 msgid "Willkommen!"
 msgstr "Welcome!"
 
-#: Signum_Textfinder.py:516
+#: Signum_Textfinder.py:525
 #, python-brace-format
 msgid ""
 "Windows konnte für diese TB2-Datei keine passende Anwendung starten. "
@@ -1766,11 +1775,12 @@ msgstr "Folder to check:"
 msgid "Zugriffs- und Lesefehler"
 msgstr "Access and read errors"
 
-#: Signum_Textcounter.py:147 Signum_Textfinder.py:118 tools/Signum_Negativtester.py:209
+#: tb2/search_report.py:47
+#: Signum_Textcounter.py:147 Signum_Textfinder.py:121 tools/Signum_Negativtester.py:209
 msgid "Zugriffsprobleme"
 msgstr "Access issues"
 
-#: Signum_Textfinder.py:410 tools/Signum_Negativtester.py:536
+#: Signum_Textfinder.py:419 tools/Signum_Negativtester.py:536
 #, python-brace-format
 msgid "Zugriffsprobleme ({count})"
 msgstr "Access issues ({count})"
@@ -1821,7 +1831,7 @@ msgstr "{app_title} – Version {version}"
 msgid "{count} Abweichungen"
 msgstr "{count} differences"
 
-#: Signum_Textfinder.py:525
+#: Signum_Textfinder.py:534
 #, python-brace-format
 msgid "{count} Pfad/Pfade in die Zwischenablage kopiert."
 msgstr "{count} path(s) copied to clipboard."
@@ -1935,7 +1945,7 @@ msgstr "Open"
 msgid "Öffnen fehlgeschlagen"
 msgstr "Open failed"
 
-#: Signum_Textfinder.py:209
+#: Signum_Textfinder.py:212
 msgid "übersprungene Dateien/Verzeichnisse"
 msgstr "skipped files/directories"
 
@@ -2053,3 +2063,40 @@ msgstr "Unsupported-files"
 #~ msgid "{prefix} Datei(en) geprüft | {count} erkannt"
 #~ msgstr "{prefix} file(s) checked | {count} detected"
 
+
+
+#: tb2/search_report.py:34
+msgid "Ja"
+msgstr "Yes"
+
+#: tb2/search_report.py:34
+msgid "Nein"
+msgstr "No"
+
+#: tb2/search_report.py:36
+msgid "Zeitpunkt der Suche"
+msgstr "Search started"
+
+#: tb2/search_report.py:44
+msgid "Gefundene Dateien"
+msgstr "Files discovered"
+
+#: tb2/search_report.py:45
+msgid "Geprüfte Dateien"
+msgstr "Files checked"
+
+#: tb2/search_report.py:46
+msgid "Treffer"
+msgstr "Matches"
+
+#: tb2/search_report.py:48
+msgid "Suchdauer (s)"
+msgstr "Search duration (s)"
+
+#: tb2/search_report.py:50
+msgid "Signum Textfinder – Trefferliste"
+msgstr "Signum Textfinder – Search results"
+
+#: tb2/search_report.py:52
+msgid "Trefferpfade"
+msgstr "Matching paths"
