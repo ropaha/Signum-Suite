@@ -1,7 +1,5 @@
 # Signum Suite
 
-<p align="center"><img src="images/logo.svg" alt="Signum Suite Bandzugfeder-Logo" width="150"></p>
-
 Eine Sammlung unabhängiger Windows-Werkzeuge für Signum und SignumNext: Signum Textfinder zur Textsuche, Signum Textcounter zur Zeichenzählung und Signum Analyzer zur Dokumentanalyse.
 
 **Aktueller Entwicklungsstand:** 2.5.1-dev (letztes Release: 2.5.0). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
@@ -72,7 +70,6 @@ Nach einer Suche oder Prüfung einen Eintrag markieren und auf **Vorschau** klic
 - **Regressionstester:** Referenz erstellen und spätere Erkennungsergebnisse einschließlich Zeichenfolgen vergleichen. Start über `tools/Start_Signum-Regressiontester.bat`; kompakte JSON-Berichte enthalten Abweichungen und Summen.
 
 ## Einstellungen und Ignorierliste
-
 
 Unter **Einstellungen → Allgemein** lässt sich **Letzte Fenstergröße merken** deaktivieren (standardmäßig aktiv). Die Fenstergrößen werden individuell gespeichert; Fensterpositionen werden nicht gespeichert. Bei deaktivierter Option öffnen sich die Fenster mit ihrer Mindestgröße. Vorhandene Größen bleiben erhalten und werden nach erneuter Aktivierung beim nächsten Öffnen wieder verwendet.
 
