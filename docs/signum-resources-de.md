@@ -1,5 +1,7 @@
 # Signum Suite – Ressourcenkatalog
 
+[Inhaltsverzeichnis](signum-suite-de.md)
+
 ![Programmoberfläche](../images/screenshots/signum-settings-resources-de.png)
 
 Der gemeinsame Katalog erfasst Schriftdateien (FNT, FN2, FN3), Steine (STN), Ornamente (ORN) und Bausteine (BAU) mit Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.

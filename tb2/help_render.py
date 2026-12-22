@@ -62,7 +62,12 @@ def render_bundle(destination, root=ROOT):
         match = GUIDE.fullmatch(source.name)
         language = match.group(1) if match else ("en" if source.stem.endswith("_EN") else "de")
         prefix = "../" if relative.parent == Path("docs") else ""
-        content = markdown.markdown(source.read_text(encoding="utf-8"),
+        markdown_source = source.read_text(encoding="utf-8")
+        # The Markdown index link is for GitHub; HTML has shared navigation.
+        markdown_source = re.sub(
+            r"(?m)^\[(?:Inhaltsverzeichnis|Contents)\]\(signum-suite-(?:de|en)\.md\)\n",
+            "", markdown_source, count=1)
+        content = markdown.markdown(markdown_source,
                                     extensions=["extra", "toc"],
                                     extension_configs={"toc": {"slugify": slugify_unicode}})
         content = re.sub(r'href="((?![a-zA-Z]+:|//)[^"#]+)\.md(#[^"]*)?"',

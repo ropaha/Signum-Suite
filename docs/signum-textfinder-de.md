@@ -1,5 +1,7 @@
 # Signum Textfinder
 
+[Inhaltsverzeichnis](signum-suite-de.md)
+
 Die Suche liest die gespeicherten Schriftzeilen direkt aus der Dateistruktur. Ressourcenpfade und eingebettete Bilder werden nicht als Schrifttext durchsucht. Unvollständig lesbare Dokumente werden gesondert gemeldet.
 
 Lokales Anwenderprogramm zur Textsuche in TB2-/TBL-Dateien. Start über `Start_Signum-Textfinder.bat` oder `Signum-Textfinder.exe`.

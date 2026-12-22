@@ -1,5 +1,7 @@
 # Signum – Settings
 
+[Contents](signum-suite-en.md)
+
 Textfinder, Textcounter and Analyzer use a shared settings dialog. Settings are stored locally and shared across applications. Open the dialog using **Settings**.
 
 ## General {#settings-general}

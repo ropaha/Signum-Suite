@@ -1,5 +1,7 @@
 # Signum Suite – Resource catalog
 
+[Contents](signum-suite-en.md)
+
 ![Application interface](../images/screenshots/signum-settings-resources-en.png)
 
 The shared catalog records font files (FNT, FN2, FN3), stones (STN), ornaments (ORN) and building blocks (BAU), including paths, file sizes, modification times and SHA-256 checksums.

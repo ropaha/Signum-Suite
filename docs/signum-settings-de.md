@@ -1,5 +1,7 @@
 # Signum – Einstellungen
 
+[Inhaltsverzeichnis](signum-suite-de.md)
+
 Textfinder, Textcounter und Analyzer verwenden einen gemeinsamen Einstellungsdialog. Die Einstellungen werden lokal gespeichert und programmübergreifend genutzt. Der Dialog ist über **Einstellungen** erreichbar.
 
 ## Allgemein {#settings-general}
