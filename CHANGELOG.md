@@ -4,6 +4,8 @@ Alle wesentlichen Änderungen an den Signum-Programmen werden hier dokumentiert.
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
+## [Unreleased]
+
 ## [3.0.0] – Release
 
 - Gemeinsames Anwendungsverzeichnis `%LOCALAPPDATA%\Signum Suite`: einmalige, atomare Übernahme vorhandener Einstellungen, Ignorierliste und kompatibler Ressourcenkataloge. Der bisherige Ordner bleibt unverändert; vorhandene neue Daten haben Vorrang. Offline-Hilfe wird neu erzeugt.
