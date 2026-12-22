@@ -3,7 +3,7 @@
 Eine Sammlung unabhängiger Windows-Werkzeuge für Signum und SignumNext: Signum Textfinder zur Textsuche, Signum Textcounter zur Zeichenzählung und Signum Analyzer zur Dokumentanalyse.
 
 <!-- version-display -->
-[![Aktuelles Release](https://img.shields.io/github/v/release/ropaha/Signum-Suite)](https://github.com/ropaha/Signum-Suite/releases/latest) [![Entwicklungsstand](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fropaha%2FSignum-Suite%2Fdev%2Ftb2%2Fversion.py&search=APP_VERSION%20%3D%20%22([^%22]+)%22&replace=%241&label=dev)](https://github.com/ropaha/Signum-Suite/blob/dev/tb2/version.py)
+[![Aktuelles Release](https://img.shields.io/github/v/release/ropaha/Signum-Suite)](https://github.com/ropaha/Signum-Suite/releases/latest) [![Entwicklungsstand](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fropaha%2FSignum-Suite%2Fdev%2Ftb2%2Fversion.py&search=APP_VERSION%20%3D%20%22%28%5B%5E%22%5D%2B%29%22&replace=%241&label=dev&color=blue)](https://github.com/ropaha/Signum-Suite/blob/dev/tb2/version.py)
 <!-- /version-display -->
 
 [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
