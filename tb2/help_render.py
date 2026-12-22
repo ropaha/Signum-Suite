@@ -7,6 +7,8 @@ import shutil
 import markdown
 from markdown.extensions.toc import slugify_unicode
 
+from .version import APP_VERSION
+
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = re.compile(r"signum-(?:textfinder|textcounter|analyzer|settings|formats|suite|resources)-([a-z]{2,3}(?:-[a-zA-Z]{2})?)\.md")
 
@@ -63,6 +65,12 @@ def render_bundle(destination, root=ROOT):
         language = match.group(1) if match else ("en" if source.stem.endswith("_EN") else "de")
         prefix = "../" if relative.parent == Path("docs") else ""
         markdown_source = source.read_text(encoding="utf-8")
+        if relative.name in ("README.md", "README_EN.md"):
+            label = "Programmversion" if language == "de" else "Application version"
+            markdown_source = re.sub(
+                r"<!-- version-display -->.*?<!-- /version-display -->",
+                lambda _: f"**{label}:** {APP_VERSION}",
+                markdown_source, count=1, flags=re.DOTALL)
         # The Markdown index link is for GitHub; HTML has shared navigation.
         markdown_source = re.sub(
             r"(?m)^\[(?:Inhaltsverzeichnis|Contents)\]\(signum-suite-(?:de|en)\.md\)\n",
