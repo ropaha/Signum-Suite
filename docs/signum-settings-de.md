@@ -60,7 +60,7 @@ Weitere Informationen: [Signum Analyzer](signum-analyzer-de.md).
 
 **Speichern** übernimmt die geänderten Einstellungen. **Abbrechen**, Escape oder das Schließen des Fensters verwirft nicht gespeicherte Änderungen nach einer Sicherheitsabfrage, sofern Änderungen vorliegen. Ein bereits ausgeführter manueller Katalogneuaufbau ist davon unabhängig.
 
-Die gemeinsamen Einstellungen liegen unter `%LOCALAPPDATA%\Signum Textfinder\settings.json`. Eine vorhandene `TB2-Textfinder.json` wird automatisch übernommen, wenn die neue Datei noch nicht existiert. Die alte Datei bleibt unverändert.
+Die gemeinsamen Einstellungen liegen unter `%LOCALAPPDATA%\Signum Suite\settings.json`. Eine vorhandene `TB2-Textfinder.json` wird automatisch übernommen, wenn die neue Datei noch nicht existiert. Die alte Datei bleibt unverändert.
 
 ## Programmanleitungen
 
@@ -69,3 +69,7 @@ Die gemeinsamen Einstellungen liegen unter `%LOCALAPPDATA%\Signum Textfinder\set
 - [Signum Analyzer](signum-analyzer-de.md)
 
 Weitere Informationen: [Dateiformate und Dateiversionen](signum-formats-de.md).
+
+## Migration auf Signum Suite
+
+Beim ersten Zugriff werden Einstellungen, Ignorierliste und ein Katalog mit aktuellem Schema aus dem bisherigen Ordner `%LOCALAPPDATA%\Signum Textfinder` übernommen. Ein bereits vorhandener neuer Ordner hat Vorrang. Der alte Ordner bleibt unverändert; die Offline-Hilfe wird neu erzeugt. Bei einem Kopierfehler wird die Migration nicht veröffentlicht und beim nächsten Zugriff erneut versucht.

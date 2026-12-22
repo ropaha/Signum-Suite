@@ -17,6 +17,6 @@ The resources themselves are not modified. Automatic catalog updates are indepen
 
 Textcounter groups unambiguously resolved fonts with identical SHA-256 checksums. Analyzer can check resource references. For historical file versions ABCD0350 and ABCD0725, recognized character tables (schema 4) also support glyph validation during counting. Without a suitable catalog, structure-based counting remains unchanged.
 
-The catalog is stored in `%LOCALAPPDATA%\Signum Textfinder\resources.json`. Read errors leave the previous catalog intact.
+The catalog is stored in `%LOCALAPPDATA%\Signum Suite\resources.json`. Read errors leave the previous catalog intact.
 
 Further information: [Settings](signum-settings-en.md#settings-resources) · [File formats and versions](signum-formats-en.md).

@@ -76,7 +76,7 @@ Nach einer Suche oder Prüfung einen Eintrag markieren und auf **Vorschau** klic
 
 Unter **Einstellungen → Allgemein** lässt sich **Letzte Fenstergröße merken** deaktivieren (standardmäßig aktiv). Die Fenstergrößen werden individuell gespeichert; Fensterpositionen werden nicht gespeichert. Bei deaktivierter Option öffnen sich die Fenster mit ihrer Mindestgröße. Vorhandene Größen bleiben erhalten und werden nach erneuter Aktivierung beim nächsten Öffnen wieder verwendet.
 
-Unter `%LOCALAPPDATA%\Signum Textfinder` liegen die gemeinsamen Einstellungen (`settings.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Eine vorhandene `TB2-Textfinder.json` wird automatisch übernommen, sofern noch keine `settings.json` existiert. Die alte Datei bleibt unverändert. Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
+Unter `%LOCALAPPDATA%\Signum Suite` liegen die gemeinsamen Einstellungen (`settings.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Eine vorhandene `TB2-Textfinder.json` wird automatisch übernommen, sofern noch keine `settings.json` existiert. Die alte Datei bleibt unverändert. Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
 
 ## Ersteinrichtung und Verzeichnisse
 
@@ -88,7 +88,7 @@ Beim ersten Start ohne gültigen Signum-Stammordner führt ein Willkommensdialog
 
 ## Ressourcenkatalog
 
-Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Textfinder` erfasst FNT-, FN2-, FN3-, STN-, ORN- und BAU-Dateien mit relativen Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.
+Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Suite` erfasst FNT-, FN2-, FN3-, STN-, ORN- und BAU-Dateien mit relativen Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.
 
 - Beim Programmstart werden neue, geänderte und entfernte Ressourcen automatisch berücksichtigt. Unveränderte Dateien werden anhand von Pfad, Größe und Änderungszeitpunkt erkannt und nicht erneut gehasht.
 - Ein fehlender, inkompatibler oder einem anderen Stammordner zugeordneter Katalog wird bei gültigem Stammordner neu aufgebaut, auch wenn die automatische Prüfung deaktiviert ist.

@@ -59,7 +59,7 @@ Under **Settings → General**, **Remember last window size** can be disabled (e
 
 - Negative tester: review suspicious files, filter results and export TXT/diagnostic ZIP reports; start with `tools/Start_Signum-Negativtester.bat`.
 - Regression tester: create and compare JSON references, including glyph sequence hashes; start with `tools/Start_Signum-Regressiontester.bat`.
-- Shared settings (`settings.json`) and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Textfinder`. An existing `TB2-Textfinder.json` is automatically migrated if `settings.json` does not exist; the old file remains unchanged. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
+- Shared settings (`settings.json`) and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Suite`. An existing `TB2-Textfinder.json` is automatically migrated if `settings.json` does not exist; the old file remains unchanged. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
 
 ## Initial setup and directories
 
@@ -71,7 +71,7 @@ On startup without a valid Signum root folder, a welcome dialog guides the user 
 
 ## Resource catalog
 
-The shared local catalog `resources.json` in `%LOCALAPPDATA%\Signum Textfinder` records FNT, FN2, FN3, STN, ORN and BAU files with relative paths, file sizes, modification times and SHA-256 checksums.
+The shared local catalog `resources.json` in `%LOCALAPPDATA%\Signum Suite` records FNT, FN2, FN3, STN, ORN and BAU files with relative paths, file sizes, modification times and SHA-256 checksums.
 
 - At startup, new, modified and removed resources are detected automatically. Unchanged files are identified by path, size and modification time and are not hashed again.
 - A missing, incompatible or differently rooted catalog is rebuilt when a valid root folder is configured, even if automatic checking is disabled.

@@ -17,6 +17,6 @@ Die Ressourcen selbst werden nicht verändert. Die automatische Katalogaktualisi
 
 Der Textcounter fasst eindeutig zugeordnete Schriften mit identischen SHA-256-Prüfsummen zusammen. Der Analyzer kann Ressourcenreferenzen überprüfen. Für die historischen Dateiversionen ABCD0350 und ABCD0725 dienen erkannte Zeichentabellen (Schema 4) außerdem der Glyphenvalidierung bei der Zeichenzählung. Ohne geeigneten Katalog bleibt die strukturbasierte Zählung unverändert.
 
-Der Katalog liegt unter `%LOCALAPPDATA%\Signum Textfinder\resources.json`. Bei Lesefehlern bleibt der bisherige Katalog erhalten.
+Der Katalog liegt unter `%LOCALAPPDATA%\Signum Suite\resources.json`. Bei Lesefehlern bleibt der bisherige Katalog erhalten.
 
 Weitere Informationen: [Einstellungen](signum-settings-de.md#settings-resources) · [Dateiformate und Dateiversionen](signum-formats-de.md).

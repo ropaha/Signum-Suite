@@ -111,7 +111,7 @@ def test_obsolete_search_mode_is_removed(monkeypatch, tmp_path):
 
 def test_settings_filename(monkeypatch, tmp_path):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    assert settings.settings_path() == tmp_path / "Signum Textfinder" / "settings.json"
+    assert settings.settings_path() == tmp_path / "Signum Suite" / "settings.json"
 
 
 def test_filename_migration_preserves_original(monkeypatch, tmp_path):
