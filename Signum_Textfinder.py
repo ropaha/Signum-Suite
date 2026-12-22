@@ -22,6 +22,7 @@ from tb2.settings_dialog import show_settings
 from tb2.help_viewer import open_help
 from tb2.resource_notice import ResourceNotice
 from tb2.formatting import format_number
+from tb2.export_names import export_filename
 from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.widget_state import set_widget_state
@@ -530,7 +531,7 @@ class App(tk.Tk):
             title=tr("Trefferpfade speichern"),
             defaultextension=".txt",
             filetypes=[(tr("Textdatei"), "*.txt"), (tr("Alle Dateien"), "*.*")],
-            initialfile="TB2_Treffer.txt",
+            initialfile=export_filename("hits", ".txt"),
             initialdir=load_export_folder() or None,
         )
         if not destination:

@@ -9,6 +9,7 @@ from .version import RESOURCE_SCHEMA_VERSION
 from .window_position import center_window
 from .i18n import _
 from .formatting import format_datetime, format_number
+from tb2.export_names import export_filename
 from .settings import load_option, load_export_folder, remember_export_folder
 
 def show_resource_catalog(parent):
@@ -122,7 +123,7 @@ def show_resource_catalog(parent):
         dialog.after(100, poll)
     def export():
         path = filedialog.asksaveasfilename(parent=dialog, initialdir=load_export_folder() or None,
-                                            initialfile="resources.json", defaultextension=".json",
+                                            initialfile=export_filename("resources", ".json"), defaultextension=".json",
                                             filetypes=[("JSON", "*.json")])
         if path:
             try:

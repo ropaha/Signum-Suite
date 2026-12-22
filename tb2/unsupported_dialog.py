@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from tb2.i18n import _
+from tb2.export_names import export_filename
 from tb2.settings import load_export_folder, remember_export_folder
 from tb2.unsupported_files import format_report
 from tb2.window_position import center_window
@@ -13,7 +14,7 @@ def save_report(parent, report):
     path = filedialog.asksaveasfilename(
         parent=parent, title=_("Liste speichern …"),
         initialdir=load_export_folder() or None,
-        initialfile="Signum_unsupported_files.txt",
+        initialfile=export_filename("unsupported", ".txt"),
         defaultextension=".txt", filetypes=[("TXT", "*.txt")])
     if not path:
         return False
