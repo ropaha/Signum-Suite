@@ -6,6 +6,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unreleased]
 
+## [3.0.0] – Release
+
 - Gemeinsames Anwendungsverzeichnis `%LOCALAPPDATA%\Signum Suite`: einmalige, atomare Übernahme vorhandener Einstellungen, Ignorierliste und kompatibler Ressourcenkataloge. Der bisherige Ordner bleibt unverändert; vorhandene neue Daten haben Vorrang. Offline-Hilfe wird neu erzeugt.
 - Einheitliche datierte, sprachabhängige und editierbare Exportdateinamen für Trefferlisten, Prüfberichte, Diagnose-ZIPs, unbekannte Dateiversionen, Ressourcenkataloge und Regressionstest-Berichte.
 - Textfinder: TXT-Trefferbericht mit unveränderlichen Suchparametern, Programmversion, Suchzeitpunkt, Ergebnisstatistik, Gesamtdauer einschließlich Verzeichnissuche und vollständigen Trefferpfaden. Auch abgebrochene Suchen und Suchen ohne Treffer sind exportierbar; die Zwischenablage enthält weiterhin nur Pfade.
